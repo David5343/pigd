@@ -9,6 +9,7 @@ use App\Models\Catalogs\State;
 use App\Models\Catalogs\Subdependency;
 use App\Models\SocioeconomicBenefits\Insured;
 use App\Models\SocioeconomicBenefits\Rank;
+use App\Services\SocioeconomicBenefits\InsuredCredentialMedia;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -116,10 +117,8 @@ class MembershipController extends Controller
             'nombreTitular' => $nombreTitular,
             'folioAfiliacion' => $titular->file_number,
             'estatusAfiliacion' => $titular->affiliationStatus?->name,
-            'fotoUrl' => $titular->photo
-                ? (str_starts_with($titular->photo, 'fotografias/titulares/' . $titular->id . '/')
-                    ? route('socioeconomic_benefits.insured-photo', $titular->id)
-                    : asset('photo/insureds/' . $titular->file_number . '.jpg'))
+            'fotoUrl' => app(InsuredCredentialMedia::class)->hasPhoto($titular)
+                ? route('socioeconomic_benefits.insured-photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
             'datosAdscripcion' => $datosAdscripcion,
             'datosPersonales' => $datosPersonales,

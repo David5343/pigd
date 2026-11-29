@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SocioeconomicBenefits;
 
 use App\Http\Controllers\Controller;
 use App\Models\SocioeconomicBenefits\Beneficiary;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -83,10 +84,8 @@ class BeneficiaryController extends Controller
             'nombreFamiliar' => $nombreFamiliar,
             'folioAfiliacion' => $familiar->file_number,
             'estatusAfiliacion' => $familiar->affiliate_status,
-            'fotoUrl' => $familiar->photo
-                ? (Str::startsWith($familiar->photo, 'fotografias/familiares/'.$familiar->id.'/')
-                    ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
-                    : asset('photo/beneficiaries/'.$familiar->file_number.'.jpg'))
+            'fotoUrl' => app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
+                ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
                 : asset('images/icono_no_imagen.png'),
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,

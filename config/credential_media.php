@@ -3,16 +3,32 @@
 $isWindows = PHP_OS_FAMILY === 'Windows';
 
 return [
-    'legacy_photo_root' => env(
-        'LEGACY_INSURED_PHOTOS_PATH',
-        $isWindows
-            ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\fotos_titular'
-            : '/mnt/nas/pigd/prestaciones/fotos_titular'
+    'nas_mount_root' => env('PIGD_NAS_MOUNT_ROOT', $isWindows ? null : '/mnt/nas'),
+    'insured_photo_root' => env(
+        'INSURED_PHOTOS_PATH',
+        env(
+            'LEGACY_INSURED_PHOTOS_PATH',
+            $isWindows
+                ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\fotos_titular'
+                : '/mnt/nas/pigd/prestaciones/fotos_titular'
+        )
     ),
-    'legacy_signature_root' => env(
-        'LEGACY_INSURED_SIGNATURES_PATH',
-        $isWindows
-            ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\firmas_titular'
-            : '/mnt/nas/pigd/prestaciones/firmas_titular'
+    'insured_signature_root' => env(
+        'INSURED_SIGNATURES_PATH',
+        env(
+            'LEGACY_INSURED_SIGNATURES_PATH',
+            $isWindows
+                ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\firmas_titular'
+                : '/mnt/nas/pigd/prestaciones/firmas_titular'
+        )
+    ),
+    'beneficiary_photo_root' => env(
+        'BENEFICIARY_PHOTOS_PATH',
+        env(
+            'LEGACY_BENEFICIARY_PHOTOS_PATH',
+            $isWindows
+                ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\fotos_familiar'
+                : '/mnt/nas/pigd/prestaciones/fotos_familiar'
+        )
     ),
 ];

@@ -189,16 +189,12 @@ class InsuredCredentialCreateForm extends Component
 
         $media = app(InsuredCredentialMedia::class);
 
-        if (blank($insured->photo)) {
-            $issues[] = 'Falta la fotografía del titular.';
-        } elseif (! $media->hasPhoto($insured)) {
-            $issues[] = 'No se encontró el archivo de fotografía del titular.';
+        if (! $media->hasPhoto($insured)) {
+            $issues[] = 'No se encontró la fotografía del titular en la carpeta compartida.';
         }
 
-        if (blank($insured->signature)) {
-            $issues[] = 'Falta la firma del titular.';
-        } elseif (! $media->hasSignature($insured)) {
-            $issues[] = 'No se encontró el archivo de firma del titular.';
+        if (! $media->hasSignature($insured)) {
+            $issues[] = 'No se encontró la firma del titular en la carpeta compartida.';
         }
 
         if (

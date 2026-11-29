@@ -3,11 +3,11 @@
 namespace App\Services\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Insured;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class InsuredCredentialMedia
 {
+    public function __construct(private readonly NasMediaStorage $nasMediaStorage) {}
+
     public function photoDataUri(Insured $insured): ?string
     {
         return $this->dataUri($this->photoPath($insured));
@@ -30,24 +30,12 @@ class InsuredCredentialMedia
 
     public function photoPath(Insured $insured): ?string
     {
-        return $this->resolvePath(
-            $insured->photo,
-            'fotografias/titulares/'.$insured->id.'/',
-            'fotografias/titulares/'.$insured->id.'/'.$insured->id.'.jpg',
-            config('credential_media.legacy_photo_root'),
-            $insured->file_number
-        );
+        return $this->nasMediaStorage->insuredPhotoPath($insured);
     }
 
     public function signaturePath(Insured $insured): ?string
     {
-        return $this->resolvePath(
-            $insured->signature,
-            'firmas/titulares/'.$insured->id.'/',
-            'firmas/titulares/'.$insured->id.'/'.$insured->id.'.jpg',
-            config('credential_media.legacy_signature_root'),
-            $insured->file_number
-        );
+        return $this->nasMediaStorage->insuredSignaturePath($insured);
     }
 
     public function publicAssetDataUri(string $relativePath): ?string
@@ -55,36 +43,6 @@ class InsuredCredentialMedia
         $path = public_path($relativePath);
 
         return $this->dataUri(is_file($path) ? $path : null);
-    }
-
-    private function resolvePath(
-        ?string $databasePath,
-        string $privatePrefix,
-        string $idBasedCopy,
-        ?string $legacyRoot,
-        ?string $fileNumber
-    ): ?string {
-        $disk = Storage::disk('local');
-
-        if (
-            filled($databasePath)
-            && Str::startsWith($databasePath, $privatePrefix)
-            && $disk->exists($databasePath)
-        ) {
-            return $disk->path($databasePath);
-        }
-
-        if ($disk->exists($idBasedCopy)) {
-            return $disk->path($idBasedCopy);
-        }
-
-        if (blank($fileNumber) || blank($legacyRoot)) {
-            return null;
-        }
-
-        $legacyPath = rtrim($legacyRoot, '\\/').DIRECTORY_SEPARATOR.$fileNumber.'.jpg';
-
-        return is_file($legacyPath) ? $legacyPath : null;
     }
 
     private function dataUri(?string $path): ?string

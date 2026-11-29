@@ -3,27 +3,18 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Insured;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use RuntimeException;
 use Throwable;
 
 class InsuredPhotoCapture extends Component
 {
     use WithFileUploads;
-
-    private const PHOTO_DIRECTORIES = [
-        'fotografias/titulares',
-        'fotografias/familiares',
-        'fotografias/pensionados',
-        'fotografias/familiares-de-pensionados',
-    ];
 
     public bool $isOpen = false;
 
@@ -43,10 +34,6 @@ class InsuredPhotoCapture extends Component
         $this->authorizePhotoAccess();
 
         $record = Insured::findOrFail($insuredId);
-
-        foreach (self::PHOTO_DIRECTORIES as $directory) {
-            Storage::disk('local')->makeDirectory($directory);
-        }
 
         $this->titular = [
             'id' => $record->id,
@@ -82,51 +69,14 @@ class InsuredPhotoCapture extends Component
 
             $titularId = $this->titular['id'] ?? null;
             $titular = Insured::findOrFail($titularId);
-            $directory = 'fotografias/titulares/'.$titular->id;
+            $fileName = app(NasMediaStorage::class)->storeInsuredPhoto($this->photo, $titular);
 
-            Storage::disk('local')->makeDirectory($directory);
-
-            $extension = match ($this->photo->getMimeType()) {
-                'image/jpeg' => 'jpg',
-                'image/png' => 'png',
-                'image/webp' => 'webp',
-                default => throw ValidationException::withMessages([
-                    'photo' => 'El formato de la fotografía no es compatible.',
-                ]),
-            };
-
-            $newPath = $this->photo->storeAs(
-                $directory,
-                Str::uuid().'.'.$extension,
-                'local'
-            );
-
-            if (! $newPath) {
-                throw new RuntimeException('No se pudo almacenar la fotografía.');
-            }
-
-            try {
-                $oldPath = DB::transaction(function () use ($titular, $newPath): ?string {
-                    $lockedTitular = Insured::query()->lockForUpdate()->findOrFail($titular->id);
-                    $previousPhoto = $lockedTitular->photo;
-                    $lockedTitular->photo = $newPath;
-                    $lockedTitular->modified_by = auth()->user()->email;
-                    $lockedTitular->save();
-
-                    return $previousPhoto;
-                }, 3);
-            } catch (Throwable $exception) {
-                Storage::disk('local')->delete($newPath);
-                throw $exception;
-            }
-
-            if (
-                filled($oldPath)
-                && Str::startsWith($oldPath, $directory.'/')
-                && $oldPath !== $newPath
-            ) {
-                Storage::disk('local')->delete($oldPath);
-            }
+            DB::transaction(function () use ($titular, $fileName): void {
+                $lockedTitular = Insured::query()->lockForUpdate()->findOrFail($titular->id);
+                $lockedTitular->photo = $fileName;
+                $lockedTitular->modified_by = auth()->user()->email;
+                $lockedTitular->save();
+            }, 3);
 
             $this->photo = null;
             $this->currentPhotoUrl = route('socioeconomic_benefits.insured-photo', $titular->id);
@@ -161,17 +111,9 @@ class InsuredPhotoCapture extends Component
 
     private function photoUrl(Insured $titular): string
     {
-        if (blank($titular->photo)) {
-            return asset('images/icono_no_imagen.png');
-        }
-
-        $privatePhotoPrefix = 'fotografias/titulares/'.$titular->id.'/';
-
-        if (Str::startsWith($titular->photo, $privatePhotoPrefix)) {
-            return route('socioeconomic_benefits.insured-photo', $titular->id);
-        }
-
-        return asset('photo/insureds/'.$titular->file_number.'.jpg');
+        return app(NasMediaStorage::class)->insuredPhotoPath($titular)
+            ? route('socioeconomic_benefits.insured-photo', $titular->id)
+            : asset('images/icono_no_imagen.png');
     }
 
     public function render()

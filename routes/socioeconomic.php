@@ -17,6 +17,7 @@ use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryPhotoController;
 use App\Http\Controllers\SocioeconomicBenefits\InsuredCredentialPdfController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerBeneficiaryController;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/photo', [InsuredPhotoController::class, 'show'])
@@ -90,20 +91,44 @@ Route::group(['middleware' => ['role:JefaturaCoordinacion|PrestacionesSocioEcono
         });
 
 Route::get('/photo/insureds/{filename}', function ($filename) {
-    $path = "/mnt/nas/pigd/prestaciones/fotos_titular/" . $filename;
+    abort_unless(preg_match('/^[A-Za-z0-9_-]{1,15}\.jpg$/i', $filename) === 1, 404);
 
-    if (!file_exists($path)) {
-        abort(404);
-    }
+    $path = app(NasMediaStorage::class)->insuredPhotoPathForFileNumber(substr($filename, 0, -4));
+    abort_unless($path, 404);
+    $stream = @fopen($path, 'rb');
 
-    return response()->file($path);
+    abort_unless($stream !== false, 404);
+
+    return response()->stream(static function () use ($stream): void {
+        try {
+            fpassthru($stream);
+        } finally {
+            fclose($stream);
+        }
+    }, 200, [
+        'Content-Type' => 'image/jpeg',
+        'Cache-Control' => 'private, no-store',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
 });
 Route::get('/photo/beneficiaries/{filename}', function ($filename) {
-    $path = "/mnt/nas/pigd/prestaciones/fotos_familiar/" . $filename;
+    abort_unless(preg_match('/^[A-Za-z0-9_-]{1,15}\.jpg$/i', $filename) === 1, 404);
 
-    if (!file_exists($path)) {
-        abort(404);
-    }
+    $path = app(NasMediaStorage::class)->beneficiaryPhotoPathForFileNumber(substr($filename, 0, -4));
+    abort_unless($path, 404);
+    $stream = @fopen($path, 'rb');
 
-    return response()->file($path);
+    abort_unless($stream !== false, 404);
+
+    return response()->stream(static function () use ($stream): void {
+        try {
+            fpassthru($stream);
+        } finally {
+            fclose($stream);
+        }
+    }, 200, [
+        'Content-Type' => 'image/jpeg',
+        'Cache-Control' => 'private, no-store',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
 });

@@ -3,6 +3,7 @@
 namespace App\Services\MedicalCoordination;
 
 use App\Models\SocioeconomicBenefits\Beneficiary;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Carbon\Carbon;
 
 class BeneficiaryExpedientData
@@ -73,10 +74,8 @@ class BeneficiaryExpedientData
             'folioAfiliacion' => $familiar->file_number,
             'tipoDerechohabiente' => 'Familiar',
             'estatusAfiliacion' => $familiar->affiliate_status,
-            'fotoUrl' => $familiar->photo
-                ? (str_starts_with($familiar->photo, 'fotografias/familiares/'.$familiar->id.'/')
-                    ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
-                    : url($familiar->photo))
+            'fotoUrl' => app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
+                ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
                 : asset('images/icono_no_imagen.png'),
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,

@@ -3,16 +3,14 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Beneficiary;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use RuntimeException;
 use Throwable;
 
 class BeneficiaryPhotoCapture extends Component
@@ -74,47 +72,14 @@ class BeneficiaryPhotoCapture extends Component
 
         try {
             $beneficiary = Beneficiary::findOrFail($this->familiar['id']);
-            $directory = 'fotografias/familiares/'.$beneficiary->id;
-            $disk = Storage::disk('local');
-            $disk->makeDirectory($directory);
+            $fileName = app(NasMediaStorage::class)->storeBeneficiaryPhoto($this->photo, $beneficiary);
 
-            $extension = match ($this->photo->getMimeType()) {
-                'image/jpeg' => 'jpg',
-                'image/png' => 'png',
-                'image/webp' => 'webp',
-                default => throw ValidationException::withMessages([
-                    'photo' => 'El formato de la fotografía no es compatible.',
-                ]),
-            };
-
-            $newPath = $this->photo->storeAs($directory, Str::uuid().'.'.$extension, 'local');
-
-            if (! $newPath) {
-                throw new RuntimeException('No se pudo almacenar la fotografía.');
-            }
-
-            try {
-                $oldPath = DB::transaction(function () use ($beneficiary, $newPath): ?string {
-                    $lockedBeneficiary = Beneficiary::query()->lockForUpdate()->findOrFail($beneficiary->id);
-                    $previousPhoto = $lockedBeneficiary->photo;
-                    $lockedBeneficiary->photo = $newPath;
-                    $lockedBeneficiary->modified_by = auth()->user()->email;
-                    $lockedBeneficiary->save();
-
-                    return $previousPhoto;
-                }, 3);
-            } catch (Throwable $exception) {
-                $disk->delete($newPath);
-                throw $exception;
-            }
-
-            if (
-                filled($oldPath)
-                && Str::startsWith($oldPath, $directory.'/')
-                && $oldPath !== $newPath
-            ) {
-                $disk->delete($oldPath);
-            }
+            DB::transaction(function () use ($beneficiary, $fileName): void {
+                $lockedBeneficiary = Beneficiary::query()->lockForUpdate()->findOrFail($beneficiary->id);
+                $lockedBeneficiary->photo = $fileName;
+                $lockedBeneficiary->modified_by = auth()->user()->email;
+                $lockedBeneficiary->save();
+            }, 3);
 
             $this->photo = null;
             $this->currentPhotoUrl = route('socioeconomic_benefits.beneficiary-photo', $beneficiary->id);
@@ -152,17 +117,9 @@ class BeneficiaryPhotoCapture extends Component
 
     private function photoUrl(Beneficiary $beneficiary): string
     {
-        if (blank($beneficiary->photo)) {
-            return asset('images/icono_no_imagen.png');
-        }
-
-        $privatePhotoPrefix = 'fotografias/familiares/'.$beneficiary->id.'/';
-
-        if (Str::startsWith($beneficiary->photo, $privatePhotoPrefix)) {
-            return route('socioeconomic_benefits.beneficiary-photo', $beneficiary->id);
-        }
-
-        return asset('photo/beneficiaries/'.$beneficiary->file_number.'.jpg');
+        return app(NasMediaStorage::class)->beneficiaryPhotoPath($beneficiary)
+            ? route('socioeconomic_benefits.beneficiary-photo', $beneficiary->id)
+            : asset('images/icono_no_imagen.png');
     }
 
     public function render()

@@ -4,29 +4,28 @@ namespace App\Http\Controllers\SocioeconomicBenefits;
 
 use App\Http\Controllers\Controller;
 use App\Models\SocioeconomicBenefits\Insured;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 
 class InsuredSignatureController extends Controller
 {
-    public function show(int $insuredId)
+    public function show(int $insuredId, NasMediaStorage $nasMediaStorage)
     {
         $titular = Insured::findOrFail($insuredId);
-        $path = $titular->signature;
-        $expectedPrefix = 'firmas/titulares/'.$titular->id.'/';
+        $path = $nasMediaStorage->insuredSignaturePath($titular);
 
-        abort_unless(
-            filled($path)
-                && Str::startsWith($path, $expectedPrefix)
-                && ! Str::contains($path, ['../', '..\\']),
-            404
-        );
+        abort_unless($path, 404);
+        $stream = @fopen($path, 'rb');
 
-        $disk = Storage::disk('local');
+        abort_unless($stream !== false, 404);
 
-        abort_unless($disk->exists($path), 404);
-
-        return response()->file($disk->path($path), [
+        return response()->stream(static function () use ($stream): void {
+            try {
+                fpassthru($stream);
+            } finally {
+                fclose($stream);
+            }
+        }, 200, [
+            'Content-Type' => 'image/jpeg',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

@@ -3,6 +3,7 @@
 namespace App\Services\MedicalCoordination;
 
 use App\Models\SocioeconomicBenefits\Insured;
+use App\Services\SocioeconomicBenefits\InsuredCredentialMedia;
 use Carbon\Carbon;
 
 class InsuredExpedientData
@@ -47,7 +48,7 @@ class InsuredExpedientData
         $datosPersonales = [
             'Fecha de nacimiento' => $this->formatDate($titular->birthday),
             'Edad' => filled($titular->birthday)
-                ? Carbon::parse($titular->birthday)->age . ' años'
+                ? Carbon::parse($titular->birthday)->age.' años'
                 : null,
             'Lugar de nacimiento' => $titular->birthplaceCounty?->name,
             'Sexo' => $titular->sex,
@@ -104,10 +105,8 @@ class InsuredExpedientData
             'folioAfiliacion' => $titular->file_number,
             'tipoDerechohabiente' => 'Titular',
             'estatusAfiliacion' => $titular->affiliationStatus?->name,
-            'fotoUrl' => $titular->photo
-                ? (str_starts_with($titular->photo, 'fotografias/titulares/' . $titular->id . '/')
-                    ? route('socioeconomic_benefits.insured-photo', $titular->id)
-                    : asset('photo/insureds/' . $titular->file_number . '.jpg'))
+            'fotoUrl' => app(InsuredCredentialMedia::class)->hasPhoto($titular)
+                ? route('socioeconomic_benefits.insured-photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
         ];
     }

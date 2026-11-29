@@ -3,16 +3,14 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Insured;
+use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use RuntimeException;
 use Throwable;
 
 class InsuredSignatureCapture extends Component
@@ -79,42 +77,14 @@ class InsuredSignatureCapture extends Component
 
             $titularId = $this->titular['id'] ?? null;
             $titular = Insured::findOrFail($titularId);
-            $directory = 'firmas/titulares/'.$titular->id;
-            $disk = Storage::disk('local');
-            $disk->makeDirectory($directory);
+            $fileName = app(NasMediaStorage::class)->storeInsuredSignature($this->signatureImage, $titular);
 
-            $newPath = $this->signatureImage->storeAs(
-                $directory,
-                Str::uuid().'.png',
-                'local'
-            );
-
-            if (! $newPath) {
-                throw new RuntimeException('No se pudo almacenar la firma.');
-            }
-
-            try {
-                $oldPath = DB::transaction(function () use ($titular, $newPath): ?string {
-                    $lockedTitular = Insured::query()->lockForUpdate()->findOrFail($titular->id);
-                    $previousSignature = $lockedTitular->signature;
-                    $lockedTitular->signature = $newPath;
-                    $lockedTitular->modified_by = auth()->user()->email;
-                    $lockedTitular->save();
-
-                    return $previousSignature;
-                }, 3);
-            } catch (Throwable $exception) {
-                $disk->delete($newPath);
-                throw $exception;
-            }
-
-            if (
-                filled($oldPath)
-                && Str::startsWith($oldPath, $directory.'/')
-                && $oldPath !== $newPath
-            ) {
-                $disk->delete($oldPath);
-            }
+            DB::transaction(function () use ($titular, $fileName): void {
+                $lockedTitular = Insured::query()->lockForUpdate()->findOrFail($titular->id);
+                $lockedTitular->signature = $fileName;
+                $lockedTitular->modified_by = auth()->user()->email;
+                $lockedTitular->save();
+            }, 3);
 
             $this->signatureImage = null;
             $this->currentSignatureUrl = route('socioeconomic_benefits.insured-signature', $titular->id);
@@ -152,9 +122,7 @@ class InsuredSignatureCapture extends Component
 
     private function signatureUrl(Insured $titular): ?string
     {
-        $signaturePrefix = 'firmas/titulares/'.$titular->id.'/';
-
-        return filled($titular->signature) && Str::startsWith($titular->signature, $signaturePrefix)
+        return app(NasMediaStorage::class)->insuredSignaturePath($titular)
             ? route('socioeconomic_benefits.insured-signature', $titular->id)
             : null;
     }
