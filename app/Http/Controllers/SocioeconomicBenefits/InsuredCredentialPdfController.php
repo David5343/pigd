@@ -47,7 +47,7 @@ class InsuredCredentialPdfController extends Controller
         $fullName = collect([$titular->last_name_1, $titular->last_name_2, $titular->name])
             ->filter(fn ($part) => filled($part))
             ->implode(' ');
-        $barcodeDataUri = app(Code128Barcode::class)->toDataUri($titular->file_number);
+        $barcodeDataUri = app(Code128Barcode::class)->toDataUri($titular->curp);
 
         return Pdf::setOption([
             'defaultFont' => 'DejaVu Sans',

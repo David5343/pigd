@@ -48,7 +48,7 @@
         .photo-frame {
             position: absolute;
             top: 21%;
-            left: 0.8%;
+            left: -0.8%;
             width: 14%;
             height: 59%;
             overflow: hidden;
@@ -66,7 +66,7 @@
             top: 25%;
             left: 15%;
             width: 38%;
-            font-size: 7.5pt;
+            font-size: 6.8pt;
             font-weight: bold;
             line-height: 1.35;
         }
@@ -85,7 +85,7 @@
             top: 64%;
             left: 15%;
             width: 38%;
-            font-size: 7.2pt;
+            font-size: 6.5pt;
             font-weight: bold;
         }
 
@@ -94,7 +94,7 @@
             top: 63%;
             left: 15%;
             width: 22%;
-            font-size: 7.2pt;
+            font-size: 6.5pt;
             font-weight: bold;
         }
 
@@ -103,7 +103,7 @@
             top: 72%;
             left: 15%;
             width: 24%;
-            font-size: 7.2pt;
+            font-size: 6.5pt;
             font-weight: bold;
         }
 
@@ -112,8 +112,14 @@
             top: 72%;
             left: 40%;
             width: 13%;
-            font-size: 7.2pt;
+            font-size: 6.5pt;
             font-weight: bold;
+            text-align: center;
+        }
+
+        .blood-type-label,
+        .blood-type-value {
+            display: block;
         }
 
         .full-name {
@@ -121,7 +127,7 @@
             top: 88%;
             left: 3%;
             width: 50%;
-            font-size: 9pt;
+            font-size: 8pt;
             font-weight: bold;
             text-transform: uppercase;
         }
@@ -143,7 +149,7 @@
         .signature-box {
             position: absolute;
             top: 25%;
-            height: 42%;
+            height: 38%;
             border: 1px solid #111;
             background: rgba(255, 255, 255, 0.7);
             text-align: center;
@@ -151,17 +157,35 @@
 
         .holder-signature-box {
             left: 58%;
-            width: 18%;
+            width: 17%;
         }
 
         .authority-signature-box {
             left: 80%;
-            width: 18%;
+            width: 17%;
         }
 
         .signature-image {
-            width: 100%;
-            height: 100%;
+            position: absolute;
+            top: 3%;
+            left: 3%;
+            width: 94%;
+            height: 94%;
+        }
+
+        .credential-id {
+            position: absolute;
+            top: 42.1%;
+            left: 52.4%;
+            width: 36pt;
+            height: 6pt;
+            transform: rotate(-90deg);
+            transform-origin: center center;
+            font-size: 4pt;
+            font-weight: bold;
+            line-height: 6pt;
+            text-align: center;
+            white-space: nowrap;
         }
 
         .signature-label {
@@ -208,7 +232,8 @@
                 VIGENCIA: {{ Carbon\Carbon::parse($credential->expires_at)->format('d/m/Y') }}
             </div>
             <div class="blood-type">
-                TIPO DE SANGRE: {{ $titular->blood_type }}
+                <span class="blood-type-label">TIPO DE SANGRE:</span>
+                <span class="blood-type-value">{{ $titular->blood_type }}</span>
             </div>
 
             <div class="full-name">{{ $fullName }}</div>
@@ -220,6 +245,7 @@
             <div class="signature-box holder-signature-box">
                 <img class="signature-image" src="{{ $signatureDataUri }}" alt="">
             </div>
+            <div class="credential-id">{{ $credential->id }}</div>
             <div class="signature-box authority-signature-box">
                 <img class="signature-image" src="{{ $authoritySignatureDataUri }}" alt="">
             </div>
