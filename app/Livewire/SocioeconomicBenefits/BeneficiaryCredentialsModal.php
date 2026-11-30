@@ -2,7 +2,7 @@
 
 namespace App\Livewire\SocioeconomicBenefits;
 
-use App\Services\MedicalCoordination\BeneficiaryExpedientData;
+use App\Services\SocioeconomicBenefits\BeneficiaryExpedientData;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;

@@ -69,8 +69,7 @@ class InsuredCredentialCreateForm extends Component
         $this->resetValidation();
 
         if ($wasOpen) {
-            $this->dispatch('credential-create-closed')
-                ->to(\App\Livewire\MedicalCoordination\InsuredCredentialsModal::class);
+            $this->dispatch('credential-create-closed');
         }
     }
 
@@ -127,7 +126,7 @@ class InsuredCredentialCreateForm extends Component
                 'credential-created',
                 insuredId: $insuredId,
                 message: 'La credencial se registró correctamente con vigencia hasta '.Carbon::parse($credential->expires_at)->format('d/m/Y').'.'
-            )->to(\App\Livewire\MedicalCoordination\InsuredCredentialsModal::class);
+            );
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;

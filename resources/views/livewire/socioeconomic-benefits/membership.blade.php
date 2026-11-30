@@ -186,10 +186,10 @@
             {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
         </section>
 
-        <livewire:medical-coordination.insured-expedient-modal />
+        <livewire:socioeconomic-benefits.insured-expedient-modal />
         <livewire:socioeconomic-benefits.insured-families-modal />
-        <livewire:medical-coordination.insured-credentials-modal />
-        <livewire:medical-coordination.beneficiary-expedient-modal />
+        <livewire:socioeconomic-benefits.insured-credentials-modal />
+        <livewire:socioeconomic-benefits.beneficiary-expedient-modal />
         <livewire:socioeconomic-benefits.insured-photo-capture />
         <livewire:socioeconomic-benefits.insured-signature-capture />
         <livewire:socioeconomic-benefits.membership-edit

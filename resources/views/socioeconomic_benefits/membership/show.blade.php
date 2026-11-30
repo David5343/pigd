@@ -145,7 +145,7 @@
                                             </td>
                                             <td class="whitespace-nowrap px-3 py-3 text-center">
                                                 <button type="button"
-                                                    x-on:click="$dispatch('open-medical-beneficiary-expedient', { beneficiaryId: {{ $familiar['id'] }}, origin: 'socioeconomic' })"
+                                                    x-on:click="$dispatch('open-socioeconomic-beneficiary-expedient', { beneficiaryId: {{ $familiar['id'] }} })"
                                                     title="Abrir expediente electrónico del familiar"
                                                     aria-label="Abrir expediente electrónico de {{ $familiar['nombre'] ?: 'familiar' }}"
                                                     aria-haspopup="dialog"
@@ -243,5 +243,5 @@
         </div>
     </main>
 
-    <livewire:medical-coordination.beneficiary-expedient-modal />
+    <livewire:socioeconomic-benefits.beneficiary-expedient-modal />
 </x-app-layout>
