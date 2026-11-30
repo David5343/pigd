@@ -80,9 +80,9 @@
             }"
             wire:click.self="close" wire:keydown.escape.window="close"
             role="dialog" aria-modal="true" aria-labelledby="insured-photo-modal-title"
-            class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <section class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
-                <header class="flex items-start justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4 sm:px-6">
+            class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-4">
+            <section class="flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-3 sm:px-6 sm:py-4">
                     <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">
                             Prestaciones Socioeconómicas
@@ -106,21 +106,23 @@
                     </button>
                 </header>
 
-                <div class="space-y-5 p-5 sm:p-6">
-                    <div class="flex rounded-lg border border-[#E7DFD9] bg-[#F7F3EC] p-1" role="tablist"
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-4">
+                    <div class="relative">
+                    <div class="absolute inset-x-2 top-2 z-20 flex rounded-lg border border-white/70 bg-white/90 p-1 shadow-md backdrop-blur"
+                        role="tablist"
                         aria-label="Origen de la fotografía">
                         <button type="button" role="tab" aria-controls="webcam-panel"
                             x-bind:aria-selected="(source === 'webcam').toString()"
                             x-on:click="selectSource('webcam')"
                             x-bind:class="source === 'webcam' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
                             Webcam
                         </button>
                         <button type="button" role="tab" aria-controls="mobile-camera-panel"
                             x-bind:aria-selected="(source === 'mobile').toString()"
                             x-on:click="selectSource('mobile')"
                             x-bind:class="source === 'mobile' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
                             Cámara del móvil
                         </button>
                     </div>
@@ -166,7 +168,8 @@
                         </p>
                     </div>
 
-                    <div x-cloak x-show="source === 'mobile'" id="mobile-camera-panel" role="tabpanel">
+                    <div x-cloak x-show="source === 'mobile'" id="mobile-camera-panel" role="tabpanel"
+                        class="rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-4 pt-14">
                         <label for="mobile-photo" class="mb-2 block text-sm font-medium text-slate-700">
                             Toma una foto con la cámara o selecciona una imagen
                         </label>
@@ -175,6 +178,7 @@
                         <p class="mt-2 text-xs leading-5 text-slate-500">
                             En móviles compatibles se abrirá la cámara trasera. El navegador también puede ofrecer elegir una imagen existente.
                         </p>
+                    </div>
                     </div>
 
                     <div wire:loading wire:target="photo" class="text-sm text-slate-500" role="status">
@@ -200,7 +204,7 @@
                         <div class="rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-3">
                             <p class="mb-2 text-sm font-medium text-[#651F34]">Fotografía actual</p>
                             <img src="{{ $currentPhotoUrl }}" alt="Fotografía actual del titular"
-                                class="mx-auto max-h-64 rounded-lg object-contain shadow-sm">
+                                class="mx-auto max-h-40 max-w-40 rounded-lg object-contain shadow-sm">
                         </div>
                     @endif
 
@@ -223,19 +227,20 @@
                         </p>
                     @endif
 
-                    <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-                        <button type="button" wire:click="close"
-                            class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                            Cerrar
-                        </button>
-                        <button type="button" wire:click="savePhoto" wire:loading.attr="disabled"
-                            wire:target="savePhoto,photo"
-                            @disabled(! $photo)
-                            class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300">
-                            Guardar fotografía
-                        </button>
-                    </div>
                 </div>
+
+                <footer class="flex shrink-0 flex-col-reverse justify-end gap-2 border-t border-[#E7DFD9] bg-white p-3 sm:flex-row sm:p-4">
+                    <button type="button" wire:click="close"
+                        class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                        Cerrar
+                    </button>
+                    <button type="button" wire:click="savePhoto" wire:loading.attr="disabled"
+                        wire:target="savePhoto,photo"
+                        @disabled(! $photo)
+                        class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300">
+                        Guardar fotografía
+                    </button>
+                </footer>
             </section>
         </div>
     @endif
