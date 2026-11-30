@@ -31,6 +31,8 @@ class MedicationSetPrice extends Component
     public $price_decimal;
     public function openModalPrice($medicationId)
     {
+        abort_unless(auth()->user()?->can('medical.catalogs.medications.prices.update'), 403);
+
         $this->selectedMedicationId = $medicationId;
         $row = Medication::find($this->selectedMedicationId);
         if (!$row) {
@@ -57,6 +59,7 @@ class MedicationSetPrice extends Component
     }
     public function guardarPrecio()
     {
+        abort_unless(auth()->user()?->can('medical.catalogs.medications.prices.update'), 403);
         
         $this->validate([
             'selectedYearId' => 'required|exists:catalog_years,id',

@@ -4,6 +4,7 @@
             PIGD
         </h1>
         <div class="text-right">
+            @can('medical.catalogs.medication-units.create')
             <a href="{{ route('medication_unit.create') }}"
                 class="inline-flex items-center gap-2 rounded px-6 pb-2 pt-2.5 text-xs font-medium uppercase leading-normal bg-neutral-100 text-neutral-700 transition duration-150 ease-in-out hover:bg-blue-300 hover:text-blue-600 focus:text-blue-600 focus:outline-none focus:ring-0 active:text-primary-700 dark:hover:bg-neutral-700">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -13,6 +14,7 @@
                 </svg>
                 NUEVA UNIDAD DE MEDIDA
             </a>
+            @endcan
         </div>
         <div class="flex flex-col">
             <div class="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -38,6 +40,7 @@
                                             <td class="whitespace-nowrap px-6 py-4 font-medium">{{ $item->id }}</td>
                                             <td class="whitespace-nowrap px-6 py-4 font-medium">{{ $item->name }}</td>
                                             <td class="whitespace-nowrap px-6 py-4">
+                                                @can('medical.catalogs.medication-units.edit')
                                                 <a
                                                     href="{{ url('medical_coordination/catalogs/medication_unit/' . $item->id . '/edit') }}">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -47,6 +50,7 @@
                                                             d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
                                                     </svg>
                                                 </a>
+                                                @endcan
                                             </td>
                                         </tr>
                                     @endforeach
@@ -103,5 +107,4 @@
     </div>
     <div class="bg-gray-200 bg-opacity-25 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 p-6 lg:p-8"></div>
 </div>
-
 

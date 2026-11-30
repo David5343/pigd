@@ -53,9 +53,9 @@
                 ['label' => 'Memorándums', 'route' => 'dashboard'],
                 ['label' => 'Circulares', 'route' => 'dashboard'],
                 ['heading' => 'Catálogos'],
-                ['label' => 'Unidades de medida', 'route' => 'medication_unit.index'],
-                ['label' => 'Años de catálogo', 'route' => 'catalog_year.index'],
-                ['label' => 'Medicamentos', 'route' => 'medication.index'],
+                ['label' => 'Unidades de medida', 'route' => 'medication_unit.index', 'permission' => 'medical.catalogs.medication-units.index'],
+                ['label' => 'Años de catálogo', 'route' => 'catalog_year.index', 'permission' => 'medical.catalogs.catalog-years.index'],
+                ['label' => 'Medicamentos', 'route' => 'medication.index', 'permission' => 'medical.catalogs.medications.index'],
                 ['heading' => 'Gestión'],
                 ['label' => 'Facturas', 'route' => 'dashboard'],
                 ['label' => 'Reembolsos', 'route' => 'dashboard'],
@@ -203,7 +203,7 @@
                                 <div class="{{ $loop->first ? '' : 'mt-2 border-t border-slate-100 pt-2' }} px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                                     {{ $item['heading'] }}
                                 </div>
-                            @elseif (! isset($section['permission']) || auth()->user()?->can($item['route']))
+                            @elseif ((! isset($section['permission']) && ! isset($item['permission'])) || auth()->user()?->can($item['permission'] ?? $item['route']))
                                 <a href="{{ route($item['route']) }}"
                                     class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 focus:bg-teal-50 focus:text-teal-800 focus:outline-none">
                                     {{ $item['label'] }}
@@ -322,7 +322,7 @@
                                 <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-200/70">
                                     {{ $item['heading'] }}
                                 </p>
-                            @elseif (! isset($section['permission']) || auth()->user()?->can($item['route']))
+                            @elseif ((! isset($section['permission']) && ! isset($item['permission'])) || auth()->user()?->can($item['permission'] ?? $item['route']))
                                 <a href="{{ route($item['route']) }}"
                                     class="block rounded-lg px-3 py-2 text-sm text-teal-50 transition hover:bg-white/10 hover:text-white">
                                     {{ $item['label'] }}

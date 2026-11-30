@@ -22,6 +22,8 @@ class MedicationImport extends Component
     }
     public function import()
     {
+        abort_unless(auth()->user()?->can('medical.catalogs.medications.import'), 403);
+
         $this->validate([
             'file' => 'required|file|mimes:xlsx,csv,xls',
         ]);

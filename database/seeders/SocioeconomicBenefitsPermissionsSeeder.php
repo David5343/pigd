@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 class SocioeconomicBenefitsPermissionsSeeder extends Seeder
 {
@@ -73,18 +74,17 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
 
     public function run(): void
     {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         DB::transaction(function (): void {
             foreach (self::PERMISSIONS as $name) {
-                Permission::firstOrCreate(
-                    [
-                        'name' => $name,
-                        'guard_name' => 'web',
-                    ],
-                    [
-                        'category' => 'Prestaciones',
-                    ]
+                Permission::updateOrCreate(
+                    ['name' => $name, 'guard_name' => 'web'],
+                    ['category' => 'PrestacionesSocioEconomicas']
                 );
             }
         });
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

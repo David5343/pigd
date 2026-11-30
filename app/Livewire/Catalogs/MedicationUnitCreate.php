@@ -17,6 +17,7 @@ class MedicationUnitCreate extends Component
     public $name = '';
     public function guardar()
     {
+        abort_unless(auth()->user()?->can('medical.catalogs.medication-units.create'), 403);
 
         $this->validate();
 

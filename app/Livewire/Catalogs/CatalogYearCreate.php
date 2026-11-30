@@ -17,6 +17,7 @@ class CatalogYearCreate extends Component
     public $name = '';
     public function guardar()
     {
+        abort_unless(auth()->user()?->can('medical.catalogs.catalog-years.create'), 403);
 
         $this->validate();
 

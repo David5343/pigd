@@ -40,6 +40,7 @@ class MedicationCreate extends Component
     }
     public function guardar()
     {
+        abort_unless(auth()->user()?->can('medical.catalogs.medications.create'), 403);
 
         $this->validate();
 
