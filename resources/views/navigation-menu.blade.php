@@ -128,7 +128,6 @@
         [
             'label' => 'Prestaciones',
             'icon' => 'benefits',
-            'route' => 'socioeconomic-benefits.index',
             'permission' => 'socioeconomic-benefits.index',
             'items' => [
                 ['heading' => 'Documentos'],

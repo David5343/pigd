@@ -1,10 +1,3 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl leading-tight text-[#651F34]">
-            Prestaciones Socioeconómicas / Dashboard
-        </h2>
-    </x-slot>
-
     <div x-data="{
         modalAbierto: false,
         tipoSeleccionado: null,
@@ -93,4 +86,3 @@
             </div>
         </div>
     </div>
-</x-app-layout>

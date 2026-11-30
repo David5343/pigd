@@ -10,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
 class SocioeconomicBenefitsPermissionsSeeder extends Seeder
 {
     private const PERMISSIONS = [
-        'socioeconomic-benefits.index',
+        'socioeconomic-benefits.index', // Visibilidad del dropdown de Prestaciones.
 
         'socioeconomic-benefits.insureds.index',
         'socioeconomic-benefits.insureds.create',
@@ -63,7 +63,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.catalogs.ranks.edit',
         'socioeconomic-benefits.catalogs.ranks.update',
 
-        'socioeconomic-benefits.reports.index',
+        'socioeconomic-benefits.reports.index', // Índice de reportes y gráficas.
         'socioeconomic-benefits.reports.insureds-altas',
         'socioeconomic-benefits.reports.insureds-bajas',
         'socioeconomic-benefits.reports.beneficiaries-altas',

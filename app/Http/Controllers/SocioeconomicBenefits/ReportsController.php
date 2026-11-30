@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\SocioeconomicBenefits;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 
 class ReportsController extends Controller
 {
-    public function index()
+    public function index(SocioeconomicBenefitsDashboardController $dashboard)
     {
-        return view('socioeconomic_benefits.reports.index');
+        return view(
+            'socioeconomic_benefits.reports.index',
+            $dashboard->chartData(),
+        );
 
     }
 }

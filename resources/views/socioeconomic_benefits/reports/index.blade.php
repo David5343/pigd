@@ -4,10 +4,14 @@
             {{ __('Prestaciones SocioEconómicas/Afiliación/Reportes') }}
         </h2>
     </x-slot>
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
-                {{-- <@livewire('socioeconomic-benefits.membership', ['user' => $user], key($user->id)) /> --}}
+
+    <div class="space-y-8 py-8">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            @include('socioeconomic_benefits.reports.partials.dashboard-charts')
+        </div>
+
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="overflow-hidden rounded-xl bg-white shadow-xl">
                 <livewire:socioeconomic-benefits.reports-menu />
             </div>
         </div>

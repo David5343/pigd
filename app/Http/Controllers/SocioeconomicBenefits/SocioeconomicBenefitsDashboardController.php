@@ -11,6 +11,11 @@ class SocioeconomicBenefitsDashboardController extends Controller
 {
     public function index()
     {
+        return redirect()->route('socioeconomic-benefits.reports.index');
+    }
+
+    public function chartData(): array
+    {
         $graficaGeneral = $this->crearGrafica(
             'Total de activos por tipo de derechohabiente',
             $this->activosPorTipoDeDerechohabiente(),
@@ -113,12 +118,12 @@ class SocioeconomicBenefitsDashboardController extends Controller
             ],
         ];
 
-        return view('socioeconomic_benefits.index', compact(
+        return compact(
             'graficaGeneral',
             'graficaTitularesSecretariaSexo',
             'graficaTitularesFiscaliaSexo',
             'graficasPorTipo',
-        ));
+        );
     }
 
     private function activosPorTipoDeDerechohabiente(): Collection
