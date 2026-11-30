@@ -105,8 +105,11 @@ class InsuredExpedientData
             'folioAfiliacion' => $titular->file_number,
             'tipoDerechohabiente' => 'Titular',
             'estatusAfiliacion' => $titular->affiliationStatus?->name,
-            'fotoUrl' => app(InsuredCredentialMedia::class)->hasPhoto($titular)
-                ? route('socioeconomic_benefits.insured-photo', $titular->id)
+            'fotoUrl' => (
+                auth()->user()?->can('socioeconomic-benefits.insureds.photo')
+                || auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture')
+            ) && app(InsuredCredentialMedia::class)->hasPhoto($titular)
+                ? route('socioeconomic-benefits.insureds.photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
         ];
     }

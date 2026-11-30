@@ -425,7 +425,7 @@
                     Cancelar
                 </button>
             @else
-                <a href="{{ route('membership.index') }}"
+                <a href="{{ route('socioeconomic-benefits.insureds.index') }}"
                     class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
                     Cancelar
                 </a>

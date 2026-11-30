@@ -64,7 +64,7 @@
 
     @stack('modals')
 
-    @if (request()->routeIs('membership.index'))
+    @if (request()->routeIs('socioeconomic-benefits.insureds.index'))
         <script src="{{ asset('vendor/sigweb/SigWebTablet.js') }}"></script>
     @endif
 

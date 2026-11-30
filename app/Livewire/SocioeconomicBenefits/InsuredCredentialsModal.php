@@ -9,13 +9,6 @@ use Livewire\Component;
 
 class InsuredCredentialsModal extends Component
 {
-    private const CREATE_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -35,11 +28,11 @@ class InsuredCredentialsModal extends Component
     #[On('open-socioeconomic-insured-credentials')]
     public function open(int $insuredId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::CREATE_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.view'), 403);
 
         $this->expediente = app(InsuredExpedientData::class)->credencialesForId($insuredId);
         $this->insuredId = $insuredId;
-        $this->canCreateCredential = true;
+        $this->canCreateCredential = auth()->user()?->can('socioeconomic-benefits.insureds.credentials.issue') ?? false;
         $this->showCreateCredentialModal = false;
         $this->successMessage = null;
         $this->isOpen = true;
@@ -99,7 +92,7 @@ class InsuredCredentialsModal extends Component
 
     private function authorizeCredentialIssue(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::CREATE_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.issue'), 403);
     }
 
     public function render()

@@ -25,12 +25,7 @@ class MembershipEdit extends MembershipCreate
     #[On('open-membership-edit')]
     public function open(int $insuredId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.edit'), 403);
 
         $titular = Insured::with([
             'subdependency.dependency',
@@ -100,6 +95,8 @@ class MembershipEdit extends MembershipCreate
 
     public function actualizar(): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.update'), 403);
+
         try {
             DB::beginTransaction();
 

@@ -23,7 +23,7 @@
             @enderror
         </div>
         <div class="w-full flex justify-end gap-3 m-4">
-            <a href="{{ route('ranks.index') }}"
+            <a href="{{ route('socioeconomic-benefits.catalogs.ranks.index') }}"
                 class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
                 Cancelar
             </a>

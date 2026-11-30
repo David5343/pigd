@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+
 class BeneficiaryController extends Controller
 {
     public function index()
@@ -18,10 +19,12 @@ class BeneficiaryController extends Controller
         return view('socioeconomic_benefits.beneficiaries.index');
 
     }
+
     public function create()
     {
-        return redirect()->route('beneficiaries.index');
+        return redirect()->route('socioeconomic-benefits.beneficiaries.index');
     }
+
     public function show(string $id)
     {
         $familiar = Beneficiary::with([
@@ -72,20 +75,25 @@ class BeneficiaryController extends Controller
             'Estatus de afiliación' => $titular->affiliationStatus?->name,
         ] : [];
 
-        $credenciales = $familiar->credentials->map(fn ($credencial) => [
-            'numero' => $credencial->id,
-            'emitida' => $this->formatDate($credencial->issued_at, true),
-            'vigente_hasta' => $this->formatDate($credencial->expires_at),
-            'tipo_vigencia' => $credencial->expiration_types,
-            'estatus' => $credencial->credential_status,
-        ]);
+        $credenciales = auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view')
+            ? $familiar->credentials->map(fn ($credencial) => [
+                'numero' => $credencial->id,
+                'emitida' => $this->formatDate($credencial->issued_at, true),
+                'vigente_hasta' => $this->formatDate($credencial->expires_at),
+                'tipo_vigencia' => $credencial->expiration_types,
+                'estatus' => $credencial->credential_status,
+            ])
+            : collect();
 
         return view('socioeconomic_benefits.beneficiaries.show', [
             'nombreFamiliar' => $nombreFamiliar,
             'folioAfiliacion' => $familiar->file_number,
             'estatusAfiliacion' => $familiar->affiliate_status,
-            'fotoUrl' => app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
-                ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
+            'fotoUrl' => (
+                auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo')
+                || auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture')
+            ) && app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
+                ? route('socioeconomic-benefits.beneficiaries.photo', $familiar->id)
                 : asset('images/icono_no_imagen.png'),
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,
@@ -119,11 +127,12 @@ class BeneficiaryController extends Controller
         try {
             $fechaNacimiento = Carbon::parse($date);
 
-            return $fechaNacimiento->isFuture() ? null : $fechaNacimiento->age . ' años';
+            return $fechaNacimiento->isFuture() ? null : $fechaNacimiento->age.' años';
         } catch (Exception) {
             return null;
         }
     }
+
     public function edit(string $id)
     {
         $row = Beneficiary::query()
@@ -133,6 +142,7 @@ class BeneficiaryController extends Controller
 
         return view('socioeconomic_benefits.beneficiaries.edit', ['familiar' => $row]);
     }
+
     public function update(Request $request, string $id)
     {
         Beneficiary::query()
@@ -181,10 +191,12 @@ class BeneficiaryController extends Controller
             $row->save();
             DB::commit();
             session()->flash('msg', 'Registro actualizado con éxito!');
+
             return back();
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('msg_warning', $e->getMessage());
+
             return back();
         }
     }

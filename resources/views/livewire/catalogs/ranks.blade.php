@@ -4,7 +4,8 @@
             PIGD
         </h1>
         <div class="text-right">
-            <a href="{{ route('ranks.create') }}"
+            @can('socioeconomic-benefits.catalogs.ranks.create')
+            <a href="{{ route('socioeconomic-benefits.catalogs.ranks.create') }}"
                 class="inline-flex items-center gap-2 rounded px-6 pb-2 pt-2.5 text-xs font-medium uppercase leading-normal bg-neutral-100 text-neutral-700 transition duration-150 ease-in-out hover:bg-blue-300 hover:text-blue-600 focus:text-blue-600 focus:outline-none focus:ring-0 active:text-primary-700 dark:hover:bg-neutral-700">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="size-6">
@@ -13,6 +14,7 @@
                 </svg>
                 NUEVA CATEGORÍA
             </a>
+            @endcan
         </div>
         <div class="flex flex-col">
             <div class="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -28,7 +30,9 @@
                                 <tr>
                                     <th scope="col" class="px-6 py-4">#</th>
                                     <th scope="col" class="px-6 py-4">Nombre</th>
-                                    <th scope="col" class="px-6 py-4">Editar</th>
+                                    @can('socioeconomic-benefits.catalogs.ranks.edit')
+                                        <th scope="col" class="px-6 py-4">Editar</th>
+                                    @endcan
                                 </tr>
                             </thead>
                             <tbody>
@@ -37,6 +41,7 @@
                                         <tr class="border-b border-neutral-200 dark:border-white/10">
                                             <td class="whitespace-nowrap px-6 py-4 font-medium">{{ $item->id }}</td>
                                             <td class="whitespace-nowrap px-6 py-4 font-medium">{{ $item->name }}</td>
+                                            @can('socioeconomic-benefits.catalogs.ranks.edit')
                                             <td class="whitespace-nowrap px-6 py-4">
                                                 <a
                                                     href="{{ url('socioeconomic_benefits/catalogs/ranks/' . $item->id . '/edit') }}">
@@ -48,6 +53,7 @@
                                                     </svg>
                                                 </a>
                                             </td>
+                                            @endcan
                                         </tr>
                                     @endforeach
                                 @endif

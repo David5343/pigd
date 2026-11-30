@@ -19,13 +19,6 @@ use Throwable;
 
 class BeneficiaryCreateForm extends Component
 {
-    private const CREATE_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -69,7 +62,6 @@ class BeneficiaryCreateForm extends Component
 
     public function mount(): void
     {
-        $this->authorizeFamilyCreation();
         $this->resetFamilyForm();
     }
 
@@ -315,7 +307,7 @@ class BeneficiaryCreateForm extends Component
 
     private function authorizeFamilyCreation(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::CREATE_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.create'), 403);
     }
 
     private function resetFamilyForm(): void

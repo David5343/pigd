@@ -4,7 +4,7 @@
             <h2 class="font-semibold text-xl leading-tight text-[#651F34]">
                 Prestaciones Socioeconómicas / Titulares / Expediente electrónico
             </h2>
-            <a href="{{ route('membership.index') }}"
+            <a href="{{ route('socioeconomic-benefits.insureds.index') }}"
                 class="inline-flex items-center rounded-md border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                 Volver al listado
             </a>
@@ -91,7 +91,8 @@
                     </dl>
                 </section>
 
-                <section class="min-w-0 rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
+                @can('socioeconomic-benefits.insureds.families.view')
+                    <section class="min-w-0 rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
                     <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
                         <h2 class="text-lg font-semibold text-[#651F34]">Familiares vinculados</h2>
                         <span class="text-sm text-gray-500">{{ $familiares->count() }} registrados</span>
@@ -144,6 +145,7 @@
                                                 </span>
                                             </td>
                                             <td class="whitespace-nowrap px-3 py-3 text-center">
+                                                @can('socioeconomic-benefits.beneficiaries.show')
                                                 <button type="button"
                                                     x-on:click="$dispatch('open-socioeconomic-beneficiary-expedient', { beneficiaryId: {{ $familiar['id'] }} })"
                                                     title="Abrir expediente electrónico del familiar"
@@ -159,6 +161,7 @@
                                                     </svg>
                                                     <span class="sr-only">Abrir expediente del familiar</span>
                                                 </button>
+                                                @endcan
                                             </td>
                                         </tr>
                                     @endforeach
@@ -170,7 +173,8 @@
                             Este titular no tiene familiares registrados.
                         </p>
                     @endif
-                </section>
+                    </section>
+                @endcan
 
                 @foreach ([
                     'Datos personales y contacto' => $datosPersonales,
@@ -192,6 +196,7 @@
                 @endforeach
             </div>
 
+            @can('socioeconomic-benefits.insureds.credentials.view')
             <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
                     <h2 class="text-lg font-semibold text-[#651F34]">Historial de credenciales</h2>
@@ -240,6 +245,7 @@
                     </p>
                 @endif
             </section>
+            @endcan
         </div>
     </main>
 

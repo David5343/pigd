@@ -74,8 +74,11 @@ class BeneficiaryExpedientData
             'folioAfiliacion' => $familiar->file_number,
             'tipoDerechohabiente' => 'Familiar',
             'estatusAfiliacion' => $familiar->affiliate_status,
-            'fotoUrl' => app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
-                ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
+            'fotoUrl' => (
+                auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo')
+                || auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture')
+            ) && app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
+                ? route('socioeconomic-benefits.beneficiaries.photo', $familiar->id)
                 : asset('images/icono_no_imagen.png'),
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,

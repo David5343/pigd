@@ -191,6 +191,8 @@ class MembershipCreate extends Component
 
     public function guardar()
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.create'), 403);
+
         try {
             DB::beginTransaction();
             $this->validate();

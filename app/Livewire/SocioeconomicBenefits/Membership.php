@@ -24,6 +24,8 @@ class Membership extends Component
 
     public function openCreateModal(): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.create'), 403);
+
         $this->successMessage = null;
         $this->createModalInstance++;
         $this->showingCreateModal = true;
@@ -36,36 +38,48 @@ class Membership extends Component
 
     public function openEditModal(int $insuredId): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.edit'), 403);
+
         $this->dispatch('open-membership-edit', insuredId: $insuredId)
             ->to(MembershipEdit::class);
     }
 
     public function openExpedient(int $insuredId): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.show'), 403);
+
         $this->dispatch('open-socioeconomic-insured-expedient', insuredId: $insuredId)
             ->to(InsuredExpedientModal::class);
     }
 
     public function openFamilies(int $insuredId): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.families.view'), 403);
+
         $this->dispatch('open-socioeconomic-insured-families', insuredId: $insuredId)
             ->to(InsuredFamiliesModal::class);
     }
 
     public function openCredentials(int $insuredId): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.view'), 403);
+
         $this->dispatch('open-socioeconomic-insured-credentials', insuredId: $insuredId)
             ->to(InsuredCredentialsModal::class);
     }
 
     public function openPhotoCapture(int $insuredId): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture'), 403);
+
         $this->dispatch('open-insured-photo-capture', insuredId: $insuredId)
             ->to(InsuredPhotoCapture::class);
     }
 
     public function openSignatureCapture(int $insuredId): void
     {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture'), 403);
+
         $this->dispatch('open-insured-signature-capture', insuredId: $insuredId)
             ->to(InsuredSignatureCapture::class);
     }

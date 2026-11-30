@@ -61,13 +61,15 @@ class BeneficiaryExpedientData
             'Estatus de afiliación' => $titular->affiliationStatus?->name,
         ] : [];
 
-        $credenciales = $familiar->credentials->map(fn ($credencial) => [
-            'numero' => $credencial->id,
-            'emitida' => $this->formatDate($credencial->issued_at, true),
-            'vigente_hasta' => $this->formatDate($credencial->expires_at),
-            'tipo_vigencia' => $credencial->expiration_types ?: 'No especificado',
-            'estatus' => $credencial->credential_status,
-        ])->all();
+        $credenciales = auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view')
+            ? $familiar->credentials->map(fn ($credencial) => [
+                'numero' => $credencial->id,
+                'emitida' => $this->formatDate($credencial->issued_at, true),
+                'vigente_hasta' => $this->formatDate($credencial->expires_at),
+                'tipo_vigencia' => $credencial->expiration_types ?: 'No especificado',
+                'estatus' => $credencial->credential_status,
+            ])->all()
+            : [];
 
         return [
             'id' => $familiar->id,
@@ -75,8 +77,11 @@ class BeneficiaryExpedientData
             'folioAfiliacion' => $familiar->file_number,
             'tipoDerechohabiente' => 'Familiar',
             'estatusAfiliacion' => $familiar->affiliate_status,
-            'fotoUrl' => app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
-                ? route('socioeconomic_benefits.beneficiary-photo', $familiar->id)
+            'fotoUrl' => (
+                auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo')
+                || auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture')
+            ) && app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
+                ? route('socioeconomic-benefits.beneficiaries.photo', $familiar->id)
                 : asset('images/icono_no_imagen.png'),
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,
@@ -84,6 +89,30 @@ class BeneficiaryExpedientData
             'datosTitular' => $datosTitular,
             'idTitular' => $titular?->id,
             'credenciales' => $credenciales,
+        ];
+    }
+
+    public function credencialesForId(int|string $id): array
+    {
+        $familiar = Beneficiary::query()
+            ->with(['credentials' => fn ($query) => $query->orderByDesc('issued_at')])
+            ->findOrFail($id);
+
+        $nombreFamiliar = collect([$familiar->last_name_1, $familiar->last_name_2, $familiar->name])
+            ->filter(fn ($parte) => filled($parte))
+            ->implode(' ');
+
+        return [
+            'id' => $familiar->id,
+            'nombreFamiliar' => $nombreFamiliar,
+            'folioAfiliacion' => $familiar->file_number,
+            'credenciales' => $familiar->credentials->map(fn ($credencial) => [
+                'numero' => $credencial->id,
+                'emitida' => $this->formatDate($credencial->issued_at, true),
+                'vigente_hasta' => $this->formatDate($credencial->expires_at),
+                'tipo_vigencia' => $credencial->expiration_types ?: 'No especificado',
+                'estatus' => $credencial->credential_status,
+            ])->all(),
         ];
     }
 

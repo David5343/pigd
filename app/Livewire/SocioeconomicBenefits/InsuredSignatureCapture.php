@@ -87,7 +87,7 @@ class InsuredSignatureCapture extends Component
             }, 3);
 
             $this->signatureImage = null;
-            $this->currentSignatureUrl = route('socioeconomic_benefits.insured-signature', $titular->id);
+            $this->currentSignatureUrl = route('socioeconomic-benefits.insureds.signature', $titular->id);
             $this->successMessage = 'La firma del titular se guardó correctamente.';
             $this->captureError = null;
         } catch (ValidationException $exception) {
@@ -112,18 +112,13 @@ class InsuredSignatureCapture extends Component
 
     private function authorizeSignatureAccess(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture'), 403);
     }
 
     private function signatureUrl(Insured $titular): ?string
     {
         return app(NasMediaStorage::class)->insuredSignaturePath($titular)
-            ? route('socioeconomic_benefits.insured-signature', $titular->id)
+            ? route('socioeconomic-benefits.insureds.signature', $titular->id)
             : null;
     }
 

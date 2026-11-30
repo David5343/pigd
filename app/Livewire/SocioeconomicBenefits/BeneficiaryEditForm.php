@@ -17,13 +17,6 @@ use Throwable;
 
 class BeneficiaryEditForm extends Component
 {
-    private const CREATE_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -138,6 +131,7 @@ class BeneficiaryEditForm extends Component
     public function saveChanges(): void
     {
         $this->authorizeFamilyEdit();
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.update'), 403);
         abort_unless($this->isOpen && $this->beneficiaryId && $this->insuredId, 404);
         $this->saveError = null;
 
@@ -317,7 +311,7 @@ class BeneficiaryEditForm extends Component
 
     private function authorizeFamilyEdit(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::CREATE_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.edit'), 403);
     }
 
     public function render()

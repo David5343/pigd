@@ -20,12 +20,24 @@
         <select wire:model="option" id="option" name="option"
             class="border rounded-lg px-3 py-2 w-full focus:ring focus:ring-blue-200" required>
             <option value="">-- Seleccione una opción --</option>
-            <option value="altas_titulares">Alta de titulares</option>
-            <option value="bajas_titulares">Baja de titulares</option>
-            <option value="altas_familiares">Alta de familiares</option>
-            <option value="bajas_familiares">Baja de familiares</option>
-            <option value="asegurados_adscripcion">Total de asegurados por adscripción</option>
-            <option value="resumen_indicadores">Resumen indicadores</option>
+            @can('socioeconomic-benefits.reports.insureds-altas')
+                <option value="altas_titulares">Alta de titulares</option>
+            @endcan
+            @can('socioeconomic-benefits.reports.insureds-bajas')
+                <option value="bajas_titulares">Baja de titulares</option>
+            @endcan
+            @can('socioeconomic-benefits.reports.beneficiaries-altas')
+                <option value="altas_familiares">Alta de familiares</option>
+            @endcan
+            @can('socioeconomic-benefits.reports.beneficiaries-bajas')
+                <option value="bajas_familiares">Baja de familiares</option>
+            @endcan
+            @can('socioeconomic-benefits.reports.insureds-by-adscripcion')
+                <option value="asegurados_adscripcion">Total de asegurados por adscripción</option>
+            @endcan
+            @can('socioeconomic-benefits.reports.kpis-overview')
+                <option value="resumen_indicadores">Resumen indicadores</option>
+            @endcan
         </select>
         @error('option')
             <div class="bg-red-100 text-red-700 p-2 rounded-lg mt-2">{{ $message }}</div>
@@ -54,7 +66,7 @@
     </div>
 </div>
         <div class="w-full flex justify-end gap-3 m-4">
-            <a href="{{ route('reports.index') }}"
+            <a href="{{ route('socioeconomic-benefits.reports.index') }}"
                 class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
                 Cancelar
             </a>

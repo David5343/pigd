@@ -4,15 +4,17 @@
             PIGD
         </h1>
         <div class="text-right">
-            <a href="{{ route('dependencies.create') }}"
-                class="inline-flex items-center gap-2 rounded px-6 pb-2 pt-2.5 text-xs font-medium uppercase leading-normal bg-neutral-100 text-neutral-700 transition duration-150 ease-in-out hover:bg-blue-300 hover:text-blue-600 focus:text-blue-600 focus:outline-none focus:ring-0 active:text-primary-700 dark:hover:bg-neutral-700">
+            @can('socioeconomic-benefits.catalogs.dependencies.create')
+                <a href="{{ route('socioeconomic-benefits.catalogs.dependencies.create') }}"
+                    class="inline-flex items-center gap-2 rounded px-6 pb-2 pt-2.5 text-xs font-medium uppercase leading-normal bg-neutral-100 text-neutral-700 transition duration-150 ease-in-out hover:bg-blue-300 hover:text-blue-600 focus:text-blue-600 focus:outline-none focus:ring-0 active:text-primary-700 dark:hover:bg-neutral-700">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="size-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 0 0 2.25-2.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v2.25A2.25 2.25 0 0 0 6 10.5Zm0 9.75h2.25A2.25 2.25 0 0 0 10.5 18v-2.25a2.25 2.25 0 0 0-2.25-2.25H6a2.25 2.25 0 0 0-2.25 2.25V18A2.25 2.25 0 0 0 6 20.25Zm9.75-9.75H18a2.25 2.25 0 0 0 2.25-2.25V6A2.25 2.25 0 0 0 18 3.75h-2.25A2.25 2.25 0 0 0 13.5 6v2.25a2.25 2.25 0 0 0 2.25 2.25Z" />
                 </svg>
                 NUEVA DEPENDENCIA
-            </a>
+                </a>
+            @endcan
         </div>
         <div class="flex flex-col">
             <div class="overflow-x-auto sm:-mx-6 lg:-mx-8">
@@ -28,7 +30,9 @@
                                 <tr>
                                     <th scope="col" class="px-6 py-4">#</th>
                                     <th scope="col" class="px-6 py-4">Nombre</th>
-                                    <th scope="col" class="px-6 py-4">Editar</th>
+                                    @can('socioeconomic-benefits.catalogs.dependencies.edit')
+                                        <th scope="col" class="px-6 py-4">Editar</th>
+                                    @endcan
                                 </tr>
                             </thead>
                             <tbody>
@@ -36,9 +40,11 @@
                                     @foreach ($lista as $item)
                                         <tr class="border-b border-neutral-200 dark:border-white/10">
                                             <td class="whitespace-nowrap px-6 py-4 font-medium">{{ $item->id }}</td>
+                                            @can('socioeconomic-benefits.catalogs.dependencies.edit')
                                             <td class="whitespace-nowrap px-6 py-4">
                                                 {{ $item->name }}
                                             </td>
+                                            @endcan
                                             <td class="whitespace-nowrap px-6 py-4">
                                                 <a
                                                     href="{{ url('socioeconomic_benefits/catalogs/dependencies/' . $item->id . '/edit') }}">

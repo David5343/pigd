@@ -131,25 +131,26 @@
         [
             'label' => 'Prestaciones',
             'icon' => 'benefits',
-            'route' => 'socioeconomic_benefits.index',
+            'route' => 'socioeconomic-benefits.index',
+            'permission' => 'socioeconomic-benefits.index',
             'items' => [
                 ['heading' => 'Documentos'],
                 ['label' => 'Oficios', 'route' => 'dashboard'],
                 ['label' => 'Memorándums', 'route' => 'dashboard'],
                 ['label' => 'Circulares', 'route' => 'dashboard'],
                 ['heading' => 'Catálogos'],
-                ['label' => 'Categorías', 'route' => 'ranks.index'],
-                ['label' => 'Dependencias', 'route' => 'dependencies.index'],
-                ['label' => 'Subdependencias', 'route' => 'subdependencies.index'],
-                ['label' => 'Tipos de pensión', 'route' => 'pension_types.index'],
-                ['label' => 'Riesgos de trabajo', 'route' => 'work_risks.index'],
+                ['label' => 'Categorías', 'route' => 'socioeconomic-benefits.catalogs.ranks.index'],
+                ['label' => 'Dependencias', 'route' => 'socioeconomic-benefits.catalogs.dependencies.index'],
+                ['label' => 'Subdependencias', 'route' => 'socioeconomic-benefits.catalogs.subdependencies.index'],
+                ['label' => 'Tipos de pensión', 'route' => 'socioeconomic-benefits.catalogs.pension-types.index'],
+                ['label' => 'Riesgos de trabajo', 'route' => 'socioeconomic-benefits.catalogs.work-risks.index'],
                 ['heading' => 'Afiliación'],
-                ['label' => 'Titulares', 'route' => 'membership.index'],
-                ['label' => 'Familiares', 'route' => 'beneficiaries.index'],
-                ['label' => 'Pensionados', 'route' => 'pensioners.index'],
-                ['label' => 'Familiares de Pensionados', 'route' => 'pensioner-beneficiaries.index'],
+                ['label' => 'Titulares', 'route' => 'socioeconomic-benefits.insureds.index'],
+                ['label' => 'Familiares', 'route' => 'socioeconomic-benefits.beneficiaries.index'],
+                ['label' => 'Pensionados', 'route' => 'socioeconomic-benefits.pensioners.index'],
+                ['label' => 'Familiares de Pensionados', 'route' => 'socioeconomic-benefits.pensioner-beneficiaries.index'],
                 ['heading' => 'Consulta'],
-                ['label' => 'Reportes', 'route' => 'reports.index'],
+                ['label' => 'Reportes', 'route' => 'socioeconomic-benefits.reports.index'],
             ],
         ],
     ];
@@ -159,7 +160,8 @@
     <div class="mx-auto flex max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <div class="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
             @foreach ($menuSections as $section)
-                <x-dropdown align="left" width="60"
+                @if (! isset($section['permission']) || auth()->user()?->can($section['permission']))
+                    <x-dropdown align="left" width="60"
                     dropdownClasses="mt-2.5"
                     contentClasses="max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15">
                     <x-slot name="trigger">
@@ -204,7 +206,7 @@
                                 <div class="{{ $loop->first ? '' : 'mt-2 border-t border-slate-100 pt-2' }} px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                                     {{ $item['heading'] }}
                                 </div>
-                            @else
+                            @elseif (! isset($section['permission']) || auth()->user()?->can($item['route']))
                                 <a href="{{ route($item['route']) }}"
                                     class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-teal-50 hover:text-teal-800 focus:bg-teal-50 focus:text-teal-800 focus:outline-none">
                                     {{ $item['label'] }}
@@ -213,6 +215,7 @@
                         @endforeach
                     </x-slot>
                 </x-dropdown>
+                @endif
             @endforeach
         </div>
 
@@ -282,7 +285,8 @@
     <div x-show="open" x-cloak x-transition class="border-t border-white/10 bg-[#064f49] lg:hidden">
         <div class="mx-auto max-h-[calc(100vh-4rem)] max-w-[1440px] space-y-1 overflow-y-auto px-4 py-3 sm:px-6">
             @foreach ($menuSections as $section)
-                <div x-data="{ expanded: false }" class="overflow-hidden rounded-xl">
+                @if (! isset($section['permission']) || auth()->user()?->can($section['permission']))
+                    <div x-data="{ expanded: false }" class="overflow-hidden rounded-xl">
                     @if (isset($section['route']))
                         <div class="flex items-center justify-between text-sm font-semibold text-white transition hover:bg-white/10">
                             <a href="{{ route($section['route']) }}" class="flex flex-1 items-center gap-2.5 px-3 py-3">
@@ -321,7 +325,7 @@
                                 <p class="px-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-200/70">
                                     {{ $item['heading'] }}
                                 </p>
-                            @else
+                            @elseif (! isset($section['permission']) || auth()->user()?->can($item['route']))
                                 <a href="{{ route($item['route']) }}"
                                     class="block rounded-lg px-3 py-2 text-sm text-teal-50 transition hover:bg-white/10 hover:text-white">
                                     {{ $item['label'] }}
@@ -329,7 +333,8 @@
                             @endif
                         @endforeach
                     </div>
-                </div>
+                    </div>
+                @endif
             @endforeach
 
             @if (Laravel\Jetstream\Jetstream::hasTeamFeatures())

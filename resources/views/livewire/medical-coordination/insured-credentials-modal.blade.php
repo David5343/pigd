@@ -59,7 +59,9 @@
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Vigente hasta</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Tipo de vigencia</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Estatus de credencial</th>
-                                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">PDF</th>
+                                            @can('socioeconomic-benefits.insureds.credentials.pdf')
+                                                <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">PDF</th>
+                                            @endcan
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E7DFD9]">
@@ -81,8 +83,9 @@
                                                     {{ $credencial['estatus'] ?: 'Sin estatus' }}
                                                 </span>
                                             </td>
-                                            <td class="whitespace-nowrap px-4 py-3 text-center">
-                                                <a href="{{ route('socioeconomic_benefits.insured-credential-pdf', [$expediente['id'], $credencial['numero']]) }}"
+                                            @can('socioeconomic-benefits.insureds.credentials.pdf')
+                                                <td class="whitespace-nowrap px-4 py-3 text-center">
+                                                <a href="{{ route('socioeconomic-benefits.insureds.credentials.pdf', [$expediente['id'], $credencial['numero']]) }}"
                                                     target="_blank" rel="noopener"
                                                     title="Ver o imprimir credencial"
                                                     aria-label="Ver o imprimir la credencial {{ $credencial['numero'] }}"
@@ -94,7 +97,8 @@
                                                     </svg>
                                                     <span class="sr-only">Ver PDF</span>
                                                 </a>
-                                            </td>
+                                                </td>
+                                            @endcan
                                         </tr>
                                     @endforeach
                                 </tbody>

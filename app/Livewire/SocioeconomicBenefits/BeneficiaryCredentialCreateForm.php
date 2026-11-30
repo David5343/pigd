@@ -16,13 +16,6 @@ use Throwable;
 
 class BeneficiaryCredentialCreateForm extends Component
 {
-    private const CREATE_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -158,7 +151,7 @@ class BeneficiaryCredentialCreateForm extends Component
 
     private function authorizeCredentialCreation(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::CREATE_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.issue'), 403);
     }
 
     private function credentialEligibilityIssues(int $beneficiaryId): array

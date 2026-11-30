@@ -59,7 +59,9 @@
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Vigente hasta</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Tipo de vigencia</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Estatus</th>
-                                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">PDF</th>
+                                        @can('socioeconomic-benefits.insureds.credentials.pdf')
+                                            <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">PDF</th>
+                                        @endcan
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E7DFD9]">
@@ -89,8 +91,9 @@
                                                     {{ $credencial['estatus'] ?: 'Sin estatus' }}
                                                 </span>
                                             </td>
-                                            <td class="whitespace-nowrap px-4 py-3 text-center">
-                                                <a href="{{ route('socioeconomic_benefits.insured-credential-pdf', [$expediente['id'], $credencial['numero']]) }}"
+                                            @can('socioeconomic-benefits.insureds.credentials.pdf')
+                                                <td class="whitespace-nowrap px-4 py-3 text-center">
+                                                <a href="{{ route('socioeconomic-benefits.insureds.credentials.pdf', [$expediente['id'], $credencial['numero']]) }}"
                                                     target="_blank" rel="noopener" title="Ver o imprimir credencial"
                                                     aria-label="Ver o imprimir la credencial {{ $credencial['numero'] }}"
                                                     class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
@@ -101,7 +104,8 @@
                                                     </svg>
                                                     <span class="sr-only">Ver PDF</span>
                                                 </a>
-                                            </td>
+                                                </td>
+                                            @endcan
                                         </tr>
                                     @endforeach
                                 </tbody>

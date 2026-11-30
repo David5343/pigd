@@ -1,15 +1,17 @@
 <div class="bg-white p-4 lg:p-5">
     <section aria-label="Listado de familiares">
         <div class="mb-4 flex justify-end">
-            <button type="button" wire:click="openCreateModal"
-                class="inline-flex items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-6 py-2.5 text-xs font-medium uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-                </svg>
-                Nuevo familiar
-            </button>
+            @can('socioeconomic-benefits.beneficiaries.create')
+                <button type="button" wire:click="openCreateModal"
+                    class="inline-flex items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-6 py-2.5 text-xs font-medium uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                    </svg>
+                    Nuevo familiar
+                </button>
+            @endcan
         </div>
         <div class="mb-5 rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-4 sm:p-5"
             aria-labelledby="beneficiary-search-heading">
@@ -97,7 +99,8 @@
                             </td>
                             <td class="whitespace-nowrap px-4 py-3">
                                 <div class="flex min-w-max items-center justify-center gap-2">
-                                    <button type="button" wire:click="openEditModal({{ $item->id }})"
+                                    @can('socioeconomic-benefits.beneficiaries.edit')
+                                        <button type="button" wire:click="openEditModal({{ $item->id }})"
                                         @disabled($item->affiliate_status !== 'Activo' || $item->status !== 'active')
                                         title="{{ $item->affiliate_status === 'Activo' && $item->status === 'active' ? 'Editar familiar' : 'Solo se editan familiares activos' }}"
                                         aria-label="{{ $item->affiliate_status === 'Activo' && $item->status === 'active' ? 'Editar familiar '.$nombreFamiliar : 'No editable: familiar inactivo' }}"
@@ -109,6 +112,8 @@
                                         </svg>
                                         <span class="sr-only">Editar</span>
                                     </button>
+                                    @endcan
+                                    @can('socioeconomic-benefits.beneficiaries.photo.capture')
                                     <button type="button" wire:click="openPhotoCapture({{ $item->id }})"
                                         title="Capturar fotografía"
                                         aria-label="Capturar fotografía de {{ $nombreFamiliar ?: 'familiar' }}"
@@ -121,6 +126,8 @@
                                         </svg>
                                         <span class="sr-only">Capturar fotografía</span>
                                     </button>
+                                    @endcan
+                                    @can('socioeconomic-benefits.beneficiaries.credentials.view')
                                     <button type="button" wire:click="openCredentials({{ $item->id }})"
                                         title="Historial de credenciales"
                                         aria-label="Ver historial de credenciales de {{ $nombreFamiliar ?: 'familiar' }}"
@@ -134,7 +141,9 @@
                                         </svg>
                                         <span class="sr-only">Historial de credenciales</span>
                                     </button>
-                                    <a href="{{ route('beneficiaries.show', $item->id) }}"
+                                    @endcan
+                                    @can('socioeconomic-benefits.beneficiaries.show')
+                                    <a href="{{ route('socioeconomic-benefits.beneficiaries.show', $item->id) }}"
                                         title="Abrir expediente electrónico"
                                         aria-label="Abrir expediente electrónico de {{ $nombreFamiliar ?: 'familiar' }}"
                                         class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
@@ -149,6 +158,7 @@
                                         </svg>
                                         <span class="sr-only">Abrir expediente</span>
                                     </a>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
@@ -163,10 +173,18 @@
             </table>
         </div>
         {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
-        <livewire:socioeconomic-benefits.beneficiary-create-form />
-        <livewire:socioeconomic-benefits.beneficiary-edit-form />
-        <livewire:socioeconomic-benefits.beneficiary-photo-capture />
-        <livewire:socioeconomic-benefits.beneficiary-credentials-modal />
+        @can('socioeconomic-benefits.beneficiaries.create')
+            <livewire:socioeconomic-benefits.beneficiary-create-form />
+        @endcan
+        @can('socioeconomic-benefits.beneficiaries.edit')
+            <livewire:socioeconomic-benefits.beneficiary-edit-form />
+        @endcan
+        @can('socioeconomic-benefits.beneficiaries.photo.capture')
+            <livewire:socioeconomic-benefits.beneficiary-photo-capture />
+        @endcan
+        @can('socioeconomic-benefits.beneficiaries.credentials.view')
+            <livewire:socioeconomic-benefits.beneficiary-credentials-modal />
+        @endcan
 
         @if ($successMessage)
             <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"

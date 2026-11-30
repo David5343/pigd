@@ -16,12 +16,7 @@ class Pensioners extends Component
 
     public function openFamilies(int $pensionerId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.families.view'), 403);
 
         $this->dispatch('open-pensioner-families', pensionerId: $pensionerId)
             ->to(PensionerFamiliesModal::class);

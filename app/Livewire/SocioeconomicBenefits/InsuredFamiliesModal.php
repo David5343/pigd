@@ -15,12 +15,7 @@ class InsuredFamiliesModal extends Component
     #[On('open-socioeconomic-insured-families')]
     public function open(int $insuredId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.families.view'), 403);
 
         $this->expediente = app(InsuredExpedientData::class)->familiaresForId($insuredId);
         $this->isOpen = true;

@@ -9,13 +9,6 @@ use Livewire\Component;
 
 class PensionerFamiliesModal extends Component
 {
-    private const VIEW_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -24,7 +17,7 @@ class PensionerFamiliesModal extends Component
     #[On('open-pensioner-families')]
     public function open(int $pensionerId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::VIEW_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.families.view'), 403);
 
         $pensioner = Pensioner::query()
             ->whereNull('deleted_at')

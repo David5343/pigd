@@ -79,7 +79,7 @@ class InsuredPhotoCapture extends Component
             }, 3);
 
             $this->photo = null;
-            $this->currentPhotoUrl = route('socioeconomic_benefits.insured-photo', $titular->id);
+            $this->currentPhotoUrl = route('socioeconomic-benefits.insureds.photo', $titular->id);
             $this->successMessage = 'La fotografía del titular se guardó correctamente.';
         } catch (ValidationException $exception) {
             throw $exception;
@@ -101,18 +101,13 @@ class InsuredPhotoCapture extends Component
 
     private function authorizePhotoAccess(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture'), 403);
     }
 
     private function photoUrl(Insured $titular): string
     {
         return app(NasMediaStorage::class)->insuredPhotoPath($titular)
-            ? route('socioeconomic_benefits.insured-photo', $titular->id)
+            ? route('socioeconomic-benefits.insureds.photo', $titular->id)
             : asset('images/icono_no_imagen.png');
     }
 

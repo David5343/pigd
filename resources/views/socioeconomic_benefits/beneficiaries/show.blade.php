@@ -4,7 +4,7 @@
             <h2 class="font-semibold text-xl leading-tight text-[#651F34]">
                 Prestaciones Socioeconómicas / Familiares / Expediente electrónico
             </h2>
-            <a href="{{ route('beneficiaries.index') }}"
+            <a href="{{ route('socioeconomic-benefits.beneficiaries.index') }}"
                 class="inline-flex items-center rounded-md border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                 Volver al listado
             </a>
@@ -101,7 +101,7 @@
                     <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
                         <h2 class="text-lg font-semibold text-[#651F34]">Titular asociado</h2>
                         @if ($idTitular)
-                            <a href="{{ route('membership.show', $idTitular) }}"
+                            <a href="{{ route('socioeconomic-benefits.insureds.show', $idTitular) }}"
                                 class="text-sm font-semibold text-[#651F34] hover:underline">
                                 Ver expediente
                             </a>
@@ -127,6 +127,7 @@
                 </section>
             </div>
 
+            @can('socioeconomic-benefits.beneficiaries.credentials.view')
             <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
                     <h2 class="text-lg font-semibold text-[#651F34]">Historial de credenciales</h2>
@@ -175,6 +176,7 @@
                     </p>
                 @endif
             </section>
+            @endcan
         </div>
     </main>
 </x-app-layout>

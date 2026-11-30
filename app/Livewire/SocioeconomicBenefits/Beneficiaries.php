@@ -21,12 +21,7 @@ class Beneficiaries extends Component
 
     public function openCreateModal(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.create'), 403);
 
         $this->successMessage = null;
         $this->dispatch('open-beneficiary-create-form')
@@ -35,12 +30,7 @@ class Beneficiaries extends Component
 
     public function openEditModal(int $beneficiaryId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.edit'), 403);
 
         $this->successMessage = null;
         $this->dispatch('open-beneficiary-edit-form', beneficiaryId: $beneficiaryId)
@@ -49,12 +39,7 @@ class Beneficiaries extends Component
 
     public function openPhotoCapture(int $beneficiaryId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture'), 403);
 
         $this->dispatch('open-beneficiary-photo-capture', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryPhotoCapture::class);
@@ -62,12 +47,7 @@ class Beneficiaries extends Component
 
     public function openCredentials(int $beneficiaryId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view'), 403);
 
         $this->dispatch('open-beneficiary-credentials', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryCredentialsModal::class);

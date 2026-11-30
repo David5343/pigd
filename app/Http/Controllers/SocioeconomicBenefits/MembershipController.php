@@ -24,10 +24,12 @@ class MembershipController extends Controller
         return view('socioeconomic_benefits.membership.index');
 
     }
+
     public function create()
     {
         return view('socioeconomic_benefits.membership.create');
     }
+
     public function show(string $id)
     {
         $titular = Insured::with([
@@ -86,39 +88,46 @@ class MembershipController extends Controller
             'Estatus del registro' => $titular->status,
         ];
 
-        $familiares = $titular->beneficiaries->map(function ($familiar) {
-            $nombre = collect([$familiar->last_name_1, $familiar->last_name_2, $familiar->name])
-                ->filter(fn ($parte) => filled($parte))
-                ->implode(' ');
+        $familiares = auth()->user()?->can('socioeconomic-benefits.insureds.families.view')
+            ? $titular->beneficiaries->map(function ($familiar) {
+                $nombre = collect([$familiar->last_name_1, $familiar->last_name_2, $familiar->name])
+                    ->filter(fn ($parte) => filled($parte))
+                    ->implode(' ');
 
-            return [
-                'id' => $familiar->id,
-                'nombre' => $nombre ?: null,
-                'parentesco' => $familiar->relationship,
-                'folio' => $familiar->file_number,
-                'fecha_ingreso' => $this->formatDate($familiar->start_date),
-                'fecha_nacimiento' => $this->formatDate($familiar->birthday),
-                'curp' => $familiar->curp,
-                'sexo' => $familiar->sex,
-                'capacidades_diferentes' => $familiar->disabled_person,
-                'estatus' => $familiar->affiliate_status,
-            ];
-        });
+                return [
+                    'id' => $familiar->id,
+                    'nombre' => $nombre ?: null,
+                    'parentesco' => $familiar->relationship,
+                    'folio' => $familiar->file_number,
+                    'fecha_ingreso' => $this->formatDate($familiar->start_date),
+                    'fecha_nacimiento' => $this->formatDate($familiar->birthday),
+                    'curp' => $familiar->curp,
+                    'sexo' => $familiar->sex,
+                    'capacidades_diferentes' => $familiar->disabled_person,
+                    'estatus' => $familiar->affiliate_status,
+                ];
+            })
+            : collect();
 
-        $credenciales = $titular->credencialInsured->map(fn ($credencial) => [
-            'numero' => $credencial->id,
-            'emitida' => $this->formatDate($credencial->issued_at, true),
-            'vigente_hasta' => $this->formatDate($credencial->expires_at),
-            'tipo_vigencia' => $credencial->expiration_types,
-            'estatus' => $credencial->credential_status,
-        ]);
+        $credenciales = auth()->user()?->can('socioeconomic-benefits.insureds.credentials.view')
+            ? $titular->credencialInsured->map(fn ($credencial) => [
+                'numero' => $credencial->id,
+                'emitida' => $this->formatDate($credencial->issued_at, true),
+                'vigente_hasta' => $this->formatDate($credencial->expires_at),
+                'tipo_vigencia' => $credencial->expiration_types,
+                'estatus' => $credencial->credential_status,
+            ])
+            : collect();
 
         return view('socioeconomic_benefits.membership.show', [
             'nombreTitular' => $nombreTitular,
             'folioAfiliacion' => $titular->file_number,
             'estatusAfiliacion' => $titular->affiliationStatus?->name,
-            'fotoUrl' => app(InsuredCredentialMedia::class)->hasPhoto($titular)
-                ? route('socioeconomic_benefits.insured-photo', $titular->id)
+            'fotoUrl' => (
+                auth()->user()?->can('socioeconomic-benefits.insureds.photo')
+                || auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture')
+            ) && app(InsuredCredentialMedia::class)->hasPhoto($titular)
+                ? route('socioeconomic-benefits.insureds.photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
             'datosAdscripcion' => $datosAdscripcion,
             'datosPersonales' => $datosPersonales,
@@ -155,7 +164,7 @@ class MembershipController extends Controller
                 return null;
             }
 
-            return $fechaNacimiento->age . ' años';
+            return $fechaNacimiento->age.' años';
         } catch (Exception) {
             return null;
         }
@@ -169,14 +178,15 @@ class MembershipController extends Controller
         $select4 = Bank::where('status', 'active')->get();
         $select5 = Rank::where('status', 'active')->get();
         $row = Insured::with('Subdependency')
-                        ->with('rank')->find($id);
+            ->with('rank')->find($id);
 
         return view('socioeconomic_benefits.membership.edit', ['select1' => $select1,
             'select2' => $select2,
             'select3' => $select3,
             'select4' => $select4,
-            'select5' => $select5,'titular' => $row]);
+            'select5' => $select5, 'titular' => $row]);
     }
+
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
@@ -190,7 +200,7 @@ class MembershipController extends Controller
             'last_name_1' => ['required', 'min:2', 'max:20'],
             'last_name_2' => ['nullable', 'min:2', 'max:20'],
             'name' => ['required', 'min:2', 'max:30'],
-            'blood_type' =>['required'],
+            'blood_type' => ['required'],
             'birthday' => ['nullable', 'max:10', 'date'],
             'birthplace' => ['nullable', 'min:3', 'max:85'],
             'sex' => ['nullable'],
@@ -248,10 +258,12 @@ class MembershipController extends Controller
             $row->save();
             DB::commit();
             session()->flash('msg', 'Registro actualizado con éxito!');
+
             return back();
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('msg_warning', $e->getMessage());
+
             return back();
         }
     }

@@ -9,13 +9,6 @@ use Livewire\Component;
 
 class BeneficiaryCredentialsModal extends Component
 {
-    private const CREATE_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -35,16 +28,11 @@ class BeneficiaryCredentialsModal extends Component
     #[On('open-beneficiary-credentials')]
     public function open(int $beneficiaryId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole([
-            'JefaturaCoordinacion',
-            'PrestacionesSocioEconomicas',
-            'JefaturaPrestaciones',
-            'SuperAdmin',
-        ]), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view'), 403);
 
-        $this->expediente = app(BeneficiaryExpedientData::class)->forId($beneficiaryId);
+        $this->expediente = app(BeneficiaryExpedientData::class)->credencialesForId($beneficiaryId);
         $this->beneficiaryId = $beneficiaryId;
-        $this->canCreateCredential = auth()->user()?->hasAnyRole(self::CREATE_ROLES) ?? false;
+        $this->canCreateCredential = auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.issue') ?? false;
         $this->showCreateModal = false;
         $this->successMessage = null;
         $this->isOpen = true;
@@ -81,7 +69,7 @@ class BeneficiaryCredentialsModal extends Component
             return;
         }
 
-        $this->expediente = app(BeneficiaryExpedientData::class)->forId($beneficiaryId);
+        $this->expediente = app(BeneficiaryExpedientData::class)->credencialesForId($beneficiaryId);
         $this->successMessage = $message;
         $this->showCreateModal = false;
     }
@@ -104,7 +92,7 @@ class BeneficiaryCredentialsModal extends Component
 
     private function authorizeCredentialCreation(): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::CREATE_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.issue'), 403);
     }
 
     public function render()

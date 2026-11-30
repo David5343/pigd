@@ -1,95 +1,177 @@
 <?php
-use App\Http\Controllers\SocioeconomicBenefits\MembershipController;
-use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryController;
+
 use App\Http\Controllers\Catalogs\DependencyController;
-use App\Http\Controllers\Catalogs\SubdependencyController;
 use App\Http\Controllers\Catalogs\PensionTypeController;
 use App\Http\Controllers\Catalogs\RankController;
+use App\Http\Controllers\Catalogs\SubdependencyController;
 use App\Http\Controllers\Catalogs\WorkRiskController;
+use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryController;
+use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryPhotoController;
 use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryReportsController;
+use App\Http\Controllers\SocioeconomicBenefits\InsuredCredentialPdfController;
+use App\Http\Controllers\SocioeconomicBenefits\InsuredPhotoController;
 use App\Http\Controllers\SocioeconomicBenefits\InsuredReportsController;
+use App\Http\Controllers\SocioeconomicBenefits\InsuredSignatureController;
 use App\Http\Controllers\SocioeconomicBenefits\KpisOverviewReportsController;
+use App\Http\Controllers\SocioeconomicBenefits\MembershipController;
+use App\Http\Controllers\SocioeconomicBenefits\PensionerBeneficiaryController;
+use App\Http\Controllers\SocioeconomicBenefits\PensionerController;
 use App\Http\Controllers\SocioeconomicBenefits\ReportsController;
 use App\Http\Controllers\SocioeconomicBenefits\SocioeconomicBenefitsDashboardController;
-use App\Http\Controllers\SocioeconomicBenefits\InsuredPhotoController;
-use App\Http\Controllers\SocioeconomicBenefits\InsuredSignatureController;
-use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryPhotoController;
-use App\Http\Controllers\SocioeconomicBenefits\InsuredCredentialPdfController;
-use App\Http\Controllers\SocioeconomicBenefits\PensionerController;
-use App\Http\Controllers\SocioeconomicBenefits\PensionerBeneficiaryController;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\Route;
 
+// Expedientes y medios protegidos del módulo de Prestaciones.
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/photo', [InsuredPhotoController::class, 'show'])
-    ->middleware('role:JefaturaCoordinacion|PrestacionesSocioEconomicas|JefaturaPrestaciones|Enlace|CoordinacionMedica|JefaturaAdministracion|SuperAdmin')
-    ->name('socioeconomic_benefits.insured-photo');
+    ->middleware('permission:socioeconomic-benefits.insureds.photo|socioeconomic-benefits.insureds.photo.capture')
+    ->name('socioeconomic-benefits.insureds.photo');
 Route::get('/socioeconomic_benefits/beneficiaries/{beneficiaryId}/photo', [BeneficiaryPhotoController::class, 'show'])
-    ->middleware('role:JefaturaCoordinacion|PrestacionesSocioEconomicas|JefaturaPrestaciones|Enlace|CoordinacionMedica|JefaturaAdministracion|SuperAdmin')
-    ->name('socioeconomic_benefits.beneficiary-photo');
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.photo|socioeconomic-benefits.beneficiaries.photo.capture')
+    ->name('socioeconomic-benefits.beneficiaries.photo');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/credentials/{credentialId}/pdf', [InsuredCredentialPdfController::class, 'show'])
-    ->middleware('role:JefaturaCoordinacion|PrestacionesSocioEconomicas|JefaturaPrestaciones|Enlace|CoordinacionMedica|JefaturaAdministracion|SuperAdmin')
-    ->name('socioeconomic_benefits.insured-credential-pdf');
+    ->middleware('permission:socioeconomic-benefits.insureds.credentials.pdf')
+    ->name('socioeconomic-benefits.insureds.credentials.pdf');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/signature', [InsuredSignatureController::class, 'show'])
-    ->middleware('role:JefaturaCoordinacion|PrestacionesSocioEconomicas|JefaturaPrestaciones|Enlace|CoordinacionMedica|JefaturaAdministracion|SuperAdmin')
-    ->name('socioeconomic_benefits.insured-signature');
+    ->middleware('permission:socioeconomic-benefits.insureds.signature|socioeconomic-benefits.insureds.signature.capture')
+    ->name('socioeconomic-benefits.insureds.signature');
 
-Route::group(['middleware' => ['role:JefaturaCoordinacion|PrestacionesSocioEconomicas|JefaturaPrestaciones|SuperAdmin']], function () {
-    // Portada del módulo de Prestaciones Socioeconómicas
-    Route::get('/socioeconomic_benefits', [SocioeconomicBenefitsDashboardController::class, 'index'])
-        ->name('socioeconomic_benefits.index');
+// Panel de Prestaciones y derechohabientes.
+Route::get('/socioeconomic_benefits', [SocioeconomicBenefitsDashboardController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.index')
+    ->name('socioeconomic-benefits.index');
 
-    //Rutas para titulares
-    Route::get('/socioeconomic_benefits/membership', [MembershipController::class, 'index'])->name('membership.index');
-    Route::get('/socioeconomic_benefits/membership/create', [MembershipController::class, 'create'])->name('membership.create');
-    Route::get('/socioeconomic_benefits/membership/{id}', [MembershipController::class, 'show'])->name('membership.show');
-    Route::get('/socioeconomic_benefits/membership/{id}/edit', [MembershipController::class, 'edit'])->name('membership.edit');
-    Route::put('/socioeconomic_benefits/membership/{id}', [MembershipController::class, 'update'])->name('membership.update');
-    //Rutas para familiares
-    Route::get('/socioeconomic_benefits/beneficiaries', [BeneficiaryController::class, 'index'])->name('beneficiaries.index');
-    Route::get('/socioeconomic_benefits/beneficiaries/create', [BeneficiaryController::class, 'create'])->name('beneficiaries.create');
-    Route::get('/socioeconomic_benefits/beneficiaries/{id}', [BeneficiaryController::class, 'show'])->name('beneficiaries.show');
-    Route::get('/socioeconomic_benefits/beneficiaries/{id}/edit', [BeneficiaryController::class, 'edit'])->name('beneficiaries.edit');
-    Route::put('/socioeconomic_benefits/beneficiaries/{id}', [BeneficiaryController::class, 'update'])->name('beneficiaries.update');
-    //Rutas para pensionados
-    Route::get('/socioeconomic_benefits/pensioners', [PensionerController::class, 'index'])->name('pensioners.index');
-    //Rutas para beneficiarios de pensionados
-    Route::get('/socioeconomic_benefits/pensioner-beneficiaries', [PensionerBeneficiaryController::class, 'index'])
-        ->name('pensioner-beneficiaries.index');
-    //Rutas para Dependencias
-    Route::get('/socioeconomic_benefits/catalogs/dependencies', [DependencyController::class, 'index'])->name('dependencies.index');
-    Route::get('/socioeconomic_benefits/catalogs/dependencies/create', [DependencyController::class, 'create'])->name('dependencies.create');
-    Route::get('/socioeconomic_benefits/catalogs/dependencies/{id}/edit', [DependencyController::class, 'edit'])->name('dependencies.edit');
-    Route::put('/socioeconomic_benefits/catalogs/dependencies/{id}', [DependencyController::class, 'update'])->name('dependencies.update');
-        //Rutas para Subdependencias
-    Route::get('/socioeconomic_benefits/catalogs/subdependencies', [SubdependencyController::class, 'index'])->name('subdependencies.index');
-    Route::get('/socioeconomic_benefits/catalogs/subdependencies/create', [SubdependencyController::class, 'create'])->name('subdependencies.create');
-    Route::get('/socioeconomic_benefits/catalogs/subdependencies/{id}/edit', [SubdependencyController::class, 'edit'])->name('subdependencies.edit');
-    Route::put('/socioeconomic_benefits/catalogs/subdependencies/{id}', [SubdependencyController::class, 'update'])->name('subdependencies.update');
-            //Rutas para Tipo de pensiones
-    Route::get('/socioeconomic_benefits/catalogs/pension_types', [PensionTypeController::class, 'index'])->name('pension_types.index');
-    Route::get('/socioeconomic_benefits/catalogs/pension_types/create', [PensionTypeController::class, 'create'])->name('pension_types.create');
-    Route::get('/socioeconomic_benefits/catalogs/pension_types/{id}/edit', [PensionTypeController::class, 'edit'])->name('pension_types.edit');
-    Route::put('/socioeconomic_benefits/catalogs/pension_types/{id}', [PensionTypeController::class, 'update'])->name('pension_types.update');
-    //Rutas para Tipo de riesgos de trabajo
-    Route::get('/socioeconomic_benefits/catalogs/work_risks', [WorkRiskController::class, 'index'])->name('work_risks.index');
-    Route::get('/socioeconomic_benefits/catalogs/work_risks/create', [WorkRiskController::class, 'create'])->name('work_risks.create');
-    Route::get('/socioeconomic_benefits/catalogs/work_risks/{id}/edit', [WorkRiskController::class, 'edit'])->name('work_risks.edit');
-    Route::put('/socioeconomic_benefits/catalogs/work_risks/{id}', [WorkRiskController::class, 'update'])->name('work_risks.update');
-        //Rutas para Categorias
-    Route::get('/socioeconomic_benefits/catalogs/ranks', [RankController::class, 'index'])->name('ranks.index');
-    Route::get('/socioeconomic_benefits/catalogs/ranks/create', [RankController::class, 'create'])->name('ranks.create');
-    Route::get('/socioeconomic_benefits/catalogs/ranks/{id}/edit', [RankController::class, 'edit'])->name('ranks.edit');
-    Route::put('/socioeconomic_benefits/catalogs/ranks/{id}', [RankController::class, 'update'])->name('ranks.update');
-    //Rutas para reportes
-    Route::get('/socioeconomic_benefits/reports', [ReportsController::class, 'index'])->name('reports.index');
-    Route::get('/socioeconomic_benefits/reports/insured_altas', [InsuredReportsController::class, 'altas'])->name('reports.insureds-altas');
-    Route::get('/socioeconomic_benefits/reports/insured_bajas', [InsuredReportsController::class, 'bajas'])->name('reports.insureds-bajas');
-    Route::get('/socioeconomic_benefits/reports/beneficiary_altas', [BeneficiaryReportsController::class, 'altas'])->name('reports.beneficiaries-altas');
-    Route::get('/socioeconomic_benefits/reports/beneficiary_bajas', [BeneficiaryReportsController::class, 'bajas'])->name('reports.beneficiaries-bajas');
-    Route::get('/socioeconomic_benefits/reports/kpis_overview', [KpisOverviewReportsController::class, 'getInsuredsTotal'])->name('reports.kpis-overview');
-    Route::get('/socioeconomic_benefits/reports/insureds_by_adscription', [InsuredReportsController::class, 'byAdscripcion'])->name('reports.insureds-by-adscription');
-        });
+// Titulares.
+Route::get('/socioeconomic_benefits/membership', [MembershipController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.insureds.index')
+    ->name('socioeconomic-benefits.insureds.index');
+Route::get('/socioeconomic_benefits/membership/create', [MembershipController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.insureds.create')
+    ->name('socioeconomic-benefits.insureds.create');
+Route::get('/socioeconomic_benefits/membership/{id}', [MembershipController::class, 'show'])
+    ->middleware('permission:socioeconomic-benefits.insureds.show')
+    ->name('socioeconomic-benefits.insureds.show');
+Route::get('/socioeconomic_benefits/membership/{id}/edit', [MembershipController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.insureds.edit')
+    ->name('socioeconomic-benefits.insureds.edit');
+Route::put('/socioeconomic_benefits/membership/{id}', [MembershipController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.insureds.update')
+    ->name('socioeconomic-benefits.insureds.update');
 
+// Familiares.
+Route::get('/socioeconomic_benefits/beneficiaries', [BeneficiaryController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.index')
+    ->name('socioeconomic-benefits.beneficiaries.index');
+Route::get('/socioeconomic_benefits/beneficiaries/create', [BeneficiaryController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.create')
+    ->name('socioeconomic-benefits.beneficiaries.create');
+Route::get('/socioeconomic_benefits/beneficiaries/{id}', [BeneficiaryController::class, 'show'])
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.show')
+    ->name('socioeconomic-benefits.beneficiaries.show');
+Route::get('/socioeconomic_benefits/beneficiaries/{id}/edit', [BeneficiaryController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.edit')
+    ->name('socioeconomic-benefits.beneficiaries.edit');
+Route::put('/socioeconomic_benefits/beneficiaries/{id}', [BeneficiaryController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.update')
+    ->name('socioeconomic-benefits.beneficiaries.update');
+
+// Pensionados y familiares de pensionados.
+Route::get('/socioeconomic_benefits/pensioners', [PensionerController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.pensioners.index')
+    ->name('socioeconomic-benefits.pensioners.index');
+Route::get('/socioeconomic_benefits/pensioner-beneficiaries', [PensionerBeneficiaryController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.index')
+    ->name('socioeconomic-benefits.pensioner-beneficiaries.index');
+
+// Catálogos.
+Route::get('/socioeconomic_benefits/catalogs/dependencies', [DependencyController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.dependencies.index')
+    ->name('socioeconomic-benefits.catalogs.dependencies.index');
+Route::get('/socioeconomic_benefits/catalogs/dependencies/create', [DependencyController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.dependencies.create')
+    ->name('socioeconomic-benefits.catalogs.dependencies.create');
+Route::get('/socioeconomic_benefits/catalogs/dependencies/{id}/edit', [DependencyController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.dependencies.edit')
+    ->name('socioeconomic-benefits.catalogs.dependencies.edit');
+Route::put('/socioeconomic_benefits/catalogs/dependencies/{id}', [DependencyController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.dependencies.update')
+    ->name('socioeconomic-benefits.catalogs.dependencies.update');
+
+Route::get('/socioeconomic_benefits/catalogs/subdependencies', [SubdependencyController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.subdependencies.index')
+    ->name('socioeconomic-benefits.catalogs.subdependencies.index');
+Route::get('/socioeconomic_benefits/catalogs/subdependencies/create', [SubdependencyController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.subdependencies.create')
+    ->name('socioeconomic-benefits.catalogs.subdependencies.create');
+Route::get('/socioeconomic_benefits/catalogs/subdependencies/{id}/edit', [SubdependencyController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.subdependencies.edit')
+    ->name('socioeconomic-benefits.catalogs.subdependencies.edit');
+Route::put('/socioeconomic_benefits/catalogs/subdependencies/{id}', [SubdependencyController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.subdependencies.update')
+    ->name('socioeconomic-benefits.catalogs.subdependencies.update');
+
+Route::get('/socioeconomic_benefits/catalogs/pension_types', [PensionTypeController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.pension-types.index')
+    ->name('socioeconomic-benefits.catalogs.pension-types.index');
+Route::get('/socioeconomic_benefits/catalogs/pension_types/create', [PensionTypeController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.pension-types.create')
+    ->name('socioeconomic-benefits.catalogs.pension-types.create');
+Route::get('/socioeconomic_benefits/catalogs/pension_types/{id}/edit', [PensionTypeController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.pension-types.edit')
+    ->name('socioeconomic-benefits.catalogs.pension-types.edit');
+Route::put('/socioeconomic_benefits/catalogs/pension_types/{id}', [PensionTypeController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.pension-types.update')
+    ->name('socioeconomic-benefits.catalogs.pension-types.update');
+
+Route::get('/socioeconomic_benefits/catalogs/work_risks', [WorkRiskController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.work-risks.index')
+    ->name('socioeconomic-benefits.catalogs.work-risks.index');
+Route::get('/socioeconomic_benefits/catalogs/work_risks/create', [WorkRiskController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.work-risks.create')
+    ->name('socioeconomic-benefits.catalogs.work-risks.create');
+Route::get('/socioeconomic_benefits/catalogs/work_risks/{id}/edit', [WorkRiskController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.work-risks.edit')
+    ->name('socioeconomic-benefits.catalogs.work-risks.edit');
+Route::put('/socioeconomic_benefits/catalogs/work_risks/{id}', [WorkRiskController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.work-risks.update')
+    ->name('socioeconomic-benefits.catalogs.work-risks.update');
+
+Route::get('/socioeconomic_benefits/catalogs/ranks', [RankController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.ranks.index')
+    ->name('socioeconomic-benefits.catalogs.ranks.index');
+Route::get('/socioeconomic_benefits/catalogs/ranks/create', [RankController::class, 'create'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.ranks.create')
+    ->name('socioeconomic-benefits.catalogs.ranks.create');
+Route::get('/socioeconomic_benefits/catalogs/ranks/{id}/edit', [RankController::class, 'edit'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.ranks.edit')
+    ->name('socioeconomic-benefits.catalogs.ranks.edit');
+Route::put('/socioeconomic_benefits/catalogs/ranks/{id}', [RankController::class, 'update'])
+    ->middleware('permission:socioeconomic-benefits.catalogs.ranks.update')
+    ->name('socioeconomic-benefits.catalogs.ranks.update');
+
+// Reportes.
+Route::get('/socioeconomic_benefits/reports', [ReportsController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.reports.index')
+    ->name('socioeconomic-benefits.reports.index');
+Route::get('/socioeconomic_benefits/reports/insured_altas', [InsuredReportsController::class, 'altas'])
+    ->middleware('permission:socioeconomic-benefits.reports.insureds-altas')
+    ->name('socioeconomic-benefits.reports.insureds-altas');
+Route::get('/socioeconomic_benefits/reports/insured_bajas', [InsuredReportsController::class, 'bajas'])
+    ->middleware('permission:socioeconomic-benefits.reports.insureds-bajas')
+    ->name('socioeconomic-benefits.reports.insureds-bajas');
+Route::get('/socioeconomic_benefits/reports/beneficiary_altas', [BeneficiaryReportsController::class, 'altas'])
+    ->middleware('permission:socioeconomic-benefits.reports.beneficiaries-altas')
+    ->name('socioeconomic-benefits.reports.beneficiaries-altas');
+Route::get('/socioeconomic_benefits/reports/beneficiary_bajas', [BeneficiaryReportsController::class, 'bajas'])
+    ->middleware('permission:socioeconomic-benefits.reports.beneficiaries-bajas')
+    ->name('socioeconomic-benefits.reports.beneficiaries-bajas');
+Route::get('/socioeconomic_benefits/reports/kpis_overview', [KpisOverviewReportsController::class, 'getInsuredsTotal'])
+    ->middleware('permission:socioeconomic-benefits.reports.kpis-overview')
+    ->name('socioeconomic-benefits.reports.kpis-overview');
+Route::get('/socioeconomic_benefits/reports/insureds_by_adscripcion', [InsuredReportsController::class, 'byAdscripcion'])
+    ->middleware('permission:socioeconomic-benefits.reports.insureds-by-adscripcion')
+    ->name('socioeconomic-benefits.reports.insureds-by-adscripcion');
+
+// Rutas heredadas para imágenes por folio; se conservan para compatibilidad.
 Route::get('/photo/insureds/{filename}', function ($filename) {
     abort_unless(preg_match('/^[A-Za-z0-9_-]{1,15}\.jpg$/i', $filename) === 1, 404);
 
@@ -110,7 +192,10 @@ Route::get('/photo/insureds/{filename}', function ($filename) {
         'Cache-Control' => 'private, no-store',
         'X-Content-Type-Options' => 'nosniff',
     ]);
-});
+})
+    ->middleware('permission:socioeconomic-benefits.legacy.insureds.photo')
+    ->name('socioeconomic-benefits.legacy.insureds.photo');
+
 Route::get('/photo/beneficiaries/{filename}', function ($filename) {
     abort_unless(preg_match('/^[A-Za-z0-9_-]{1,15}\.jpg$/i', $filename) === 1, 404);
 
@@ -131,4 +216,6 @@ Route::get('/photo/beneficiaries/{filename}', function ($filename) {
         'Cache-Control' => 'private, no-store',
         'X-Content-Type-Options' => 'nosniff',
     ]);
-});
+})
+    ->middleware('permission:socioeconomic-benefits.legacy.beneficiaries.photo')
+    ->name('socioeconomic-benefits.legacy.beneficiaries.photo');

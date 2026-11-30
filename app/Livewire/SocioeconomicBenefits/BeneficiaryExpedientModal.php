@@ -9,13 +9,6 @@ use Livewire\Component;
 
 class BeneficiaryExpedientModal extends Component
 {
-    private const VIEW_ROLES = [
-        'JefaturaCoordinacion',
-        'PrestacionesSocioEconomicas',
-        'JefaturaPrestaciones',
-        'SuperAdmin',
-    ];
-
     public bool $isOpen = false;
 
     #[Locked]
@@ -24,10 +17,10 @@ class BeneficiaryExpedientModal extends Component
     #[On('open-socioeconomic-beneficiary-expedient')]
     public function open(int $beneficiaryId): void
     {
-        abort_unless(auth()->user()?->hasAnyRole(self::VIEW_ROLES), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.show'), 403);
 
         $this->expediente = app(BeneficiaryExpedientData::class)->forId($beneficiaryId);
-        $this->expediente['titularExpedienteRouteName'] = 'membership.show';
+        $this->expediente['titularExpedienteRouteName'] = 'socioeconomic-benefits.insureds.show';
         $this->isOpen = true;
     }
 

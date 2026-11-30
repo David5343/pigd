@@ -91,12 +91,14 @@
                         </div>
                         <!-- Botones alineados a la derecha -->
                         <div class="w-full flex justify-end gap-3 mt-4">
-                            <a href="{{ route('pension_types.index') }}"
+                            <a href="{{ route('socioeconomic-benefits.catalogs.pension-types.index') }}"
                                 class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
                                 Cancelar
                             </a>
-                            <button type="submit"
-                                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Enviar</button>
+                            @can('socioeconomic-benefits.catalogs.pension-types.update')
+                                <button type="submit"
+                                    class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Enviar</button>
+                            @endcan
                         </div>
                     </form>
                 </div>

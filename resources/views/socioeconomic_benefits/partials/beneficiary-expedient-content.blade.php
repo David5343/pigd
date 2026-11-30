@@ -55,8 +55,8 @@
         <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
             <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
                 <h2 class="text-lg font-semibold text-[#651F34]">Titular asociado</h2>
-                @if ($idTitular)
-                    <a href="{{ route($titularExpedienteRouteName ?? 'membership.show', $idTitular) }}"
+                @if ($idTitular && auth()->user()?->can('socioeconomic-benefits.insureds.show'))
+                    <a href="{{ route($titularExpedienteRouteName ?? 'socioeconomic-benefits.insureds.show', $idTitular) }}"
                         class="text-sm font-semibold text-[#651F34] hover:underline">
                         Ver expediente
                     </a>
@@ -79,6 +79,7 @@
         </section>
     </div>
 
+    @can('socioeconomic-benefits.beneficiaries.credentials.view')
     <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
             <h2 class="text-lg font-semibold text-[#651F34]">Historial de credenciales</h2>
@@ -115,4 +116,5 @@
             </p>
         @endif
     </section>
+    @endcan
 </div>

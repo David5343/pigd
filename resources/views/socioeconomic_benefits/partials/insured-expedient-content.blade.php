@@ -45,6 +45,7 @@
             </dl>
         </section>
 
+        @can('socioeconomic-benefits.insureds.families.view')
         <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
                 <h2 class="text-lg font-semibold text-[#651F34]">Familiares vinculados</h2>
@@ -74,6 +75,7 @@
                                         {{ $familiar['folio'] ?: 'No disponible' }}
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-3 text-center">
+                                        @can('socioeconomic-benefits.beneficiaries.show')
                                         <button type="button"
                                             x-on:click="$dispatch('open-socioeconomic-beneficiary-expedient', { beneficiaryId: {{ $familiar['id'] }} })"
                                             aria-label="Abrir expediente de {{ $familiar['nombre'] ?: 'familiar' }}"
@@ -87,6 +89,7 @@
                                                     d="M19.5 13.5v4.875A1.875 1.875 0 0 1 17.625 20.25H6.375A1.875 1.875 0 0 1 4.5 18.375V7.125A1.875 1.875 0 0 1 6.375 5.25H11.25" />
                                             </svg>
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach
@@ -99,6 +102,7 @@
                 </p>
             @endif
         </section>
+        @endcan
 
         @foreach ([
             'Datos personales y contacto' => $datosPersonales,
@@ -118,6 +122,7 @@
         @endforeach
     </div>
 
+    @can('socioeconomic-benefits.insureds.credentials.view')
     <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
             <h2 class="text-lg font-semibold text-[#651F34]">Historial de credenciales</h2>
@@ -154,4 +159,5 @@
             </p>
         @endif
     </section>
+    @endcan
 </div>
