@@ -37,6 +37,14 @@
             overflow: hidden;
         }
 
+        .divider {
+            position: absolute;
+            top: 15.62pt;
+            left: 310.22pt;
+            height: 172.15pt;
+            border-left: 1pt dashed #111;
+        }
+
         .background {
             position: absolute;
             top: 0;
@@ -255,6 +263,7 @@
                 COORDINADOR GENERAL
             </div>
         </div>
+        <div class="divider" aria-hidden="true"></div>
     </div>
 </body>
 
