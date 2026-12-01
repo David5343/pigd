@@ -364,7 +364,7 @@
             </select>
             <x-input-error for="county_id" class="mt-1" />
         </div>
-        <div class="flex min-w-0 grow basis-56 flex-col">
+        <div class="flex min-w-0 grow-0 basis-[38rem] flex-col">
             <label for="nombre" class="text-sm font-medium text-gray-700">Colonia</label>
             <input wire:model="neighborhood" type="text" id="neighborhood" name="neighborhood"
                 class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
@@ -376,7 +376,7 @@
                 class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
             <x-input-error for="roadway_type" class="mt-1" />
         </div>
-        <div class="flex min-w-0 grow basis-56 flex-col">
+        <div class="flex min-w-0 grow basis-[24rem] flex-col">
             <label for="nombre" class="text-sm font-medium text-gray-700">Nombre de Vialidad (Calle)</label>
             <input wire:model="street" type="text" id="street" name="street"
                 class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
