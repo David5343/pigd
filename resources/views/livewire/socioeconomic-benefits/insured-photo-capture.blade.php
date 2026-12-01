@@ -200,12 +200,6 @@
                                 Usa el óvalo como guía para centrar el rostro y los hombros.
                             </p>
                         </div>
-                    @elseif ($currentPhotoUrl)
-                        <div class="rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-3">
-                            <p class="mb-2 text-sm font-medium text-[#651F34]">Fotografía actual</p>
-                            <img src="{{ $currentPhotoUrl }}" alt="Fotografía actual del titular"
-                                class="mx-auto max-h-40 max-w-40 rounded-lg object-contain shadow-sm">
-                        </div>
                     @endif
 
                     <p x-cloak x-show="cameraError" x-text="cameraError"

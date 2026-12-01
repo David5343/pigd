@@ -24,8 +24,6 @@ class InsuredSignatureCapture extends Component
 
     public $signatureImage;
 
-    public ?string $currentSignatureUrl = null;
-
     public bool $hasLegacySignature = false;
 
     public ?string $successMessage = null;
@@ -48,8 +46,8 @@ class InsuredSignatureCapture extends Component
                 ->filter(fn ($part) => filled($part))
                 ->implode(' '),
         ];
-        $this->currentSignatureUrl = $this->signatureUrl($record);
-        $this->hasLegacySignature = filled($record->signature) && $this->currentSignatureUrl === null;
+        $this->hasLegacySignature = filled($record->signature)
+            && app(NasMediaStorage::class)->insuredSignaturePath($record) === null;
         $this->signatureImage = null;
         $this->successMessage = null;
         $this->captureError = null;
@@ -87,7 +85,7 @@ class InsuredSignatureCapture extends Component
             }, 3);
 
             $this->signatureImage = null;
-            $this->currentSignatureUrl = route('socioeconomic-benefits.insureds.signature', $titular->id);
+            $this->hasLegacySignature = false;
             $this->successMessage = 'La firma del titular se guardó correctamente.';
             $this->captureError = null;
         } catch (ValidationException $exception) {
@@ -103,7 +101,6 @@ class InsuredSignatureCapture extends Component
         $this->isOpen = false;
         $this->titular = null;
         $this->signatureImage = null;
-        $this->currentSignatureUrl = null;
         $this->hasLegacySignature = false;
         $this->successMessage = null;
         $this->captureError = null;
@@ -113,13 +110,6 @@ class InsuredSignatureCapture extends Component
     private function authorizeSignatureAccess(): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture'), 403);
-    }
-
-    private function signatureUrl(Insured $titular): ?string
-    {
-        return app(NasMediaStorage::class)->insuredSignaturePath($titular)
-            ? route('socioeconomic-benefits.insureds.signature', $titular->id)
-            : null;
     }
 
     public function render()

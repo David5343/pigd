@@ -22,8 +22,6 @@ class InsuredPhotoCapture extends Component
 
     public $photo;
 
-    public ?string $currentPhotoUrl = null;
-
     public ?string $successMessage = null;
 
     public ?string $uploadError = null;
@@ -42,7 +40,6 @@ class InsuredPhotoCapture extends Component
                 ->filter(fn ($part) => filled($part))
                 ->implode(' '),
         ];
-        $this->currentPhotoUrl = $this->photoUrl($record);
         $this->photo = null;
         $this->successMessage = null;
         $this->uploadError = null;
@@ -79,7 +76,6 @@ class InsuredPhotoCapture extends Component
             }, 3);
 
             $this->photo = null;
-            $this->currentPhotoUrl = route('socioeconomic-benefits.insureds.photo', $titular->id);
             $this->successMessage = 'La fotografía del titular se guardó correctamente.';
         } catch (ValidationException $exception) {
             throw $exception;
@@ -94,7 +90,6 @@ class InsuredPhotoCapture extends Component
         $this->isOpen = false;
         $this->titular = null;
         $this->photo = null;
-        $this->currentPhotoUrl = null;
         $this->successMessage = null;
         $this->uploadError = null;
     }
@@ -102,13 +97,6 @@ class InsuredPhotoCapture extends Component
     private function authorizePhotoAccess(): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture'), 403);
-    }
-
-    private function photoUrl(Insured $titular): string
-    {
-        return app(NasMediaStorage::class)->insuredPhotoPath($titular)
-            ? route('socioeconomic-benefits.insureds.photo', $titular->id)
-            : asset('images/icono_no_imagen.png');
     }
 
     public function render()

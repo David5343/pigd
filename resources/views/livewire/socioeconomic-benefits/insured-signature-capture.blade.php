@@ -31,6 +31,7 @@
                 <div x-data="{
                         captureMode: 'tablet',
                         tabletTimer: null,
+                        tabletConnected: false,
                         captureError: '',
                         uploadError: '',
                         uploadProgress: null,
@@ -50,6 +51,26 @@
                                 && typeof ClearTablet === 'function'
                                 && typeof SetImageXSize === 'function'
                                 && typeof SetImageYSize === 'function';
+                        },
+                        refreshTabletStatus() {
+                            this.tabletConnected = false;
+                            if (!this.tabletReady()) return false;
+
+                            try {
+                                SetTabletComTest(true);
+                                const connection = String(TabletConnectQuery()).trim().toLowerCase();
+                                this.tabletConnected = ['1', 'true'].includes(connection);
+                            } catch (error) {
+                                this.tabletConnected = false;
+                            } finally {
+                                try {
+                                    SetTabletComTest(false);
+                                } catch (error) {
+                                    this.tabletConnected = false;
+                                }
+                            }
+
+                            return this.tabletConnected;
                         },
                         clearCanvas() {
                             const canvas = this.$refs.signatureCanvas;
@@ -73,6 +94,7 @@
                             }
                             this.clearCanvas();
                             this.captureMode = mode;
+                            if (mode === 'tablet') this.refreshTabletStatus();
                             this.hasTouchSignature = false;
                             this.captureError = '';
                             this.uploadError = '';
@@ -148,16 +170,13 @@
                             this.captureError = '';
 
                             if (!this.tabletReady()) {
+                                this.tabletConnected = false;
                                 this.captureError = 'No se detectó SigWeb. Verifica que esté instalado y ejecutándose en este equipo.';
                                 return;
                             }
 
                             try {
-                                SetTabletComTest(true);
-                                const connection = String(TabletConnectQuery()).trim().toLowerCase();
-                                SetTabletComTest(false);
-
-                                if (!['1', 'true'].includes(connection)) {
+                                if (!this.refreshTabletStatus()) {
                                     this.captureError = 'No se detectó el digitalizador Topaz. Conéctalo y vuelve a intentar.';
                                     return;
                                 }
@@ -171,11 +190,13 @@
                                 this.tabletTimer = SetTabletState(1, context, 50);
 
                                 if (Number(GetTabletState()) !== 1) {
+                                    this.tabletConnected = false;
                                     this.stopCapture();
                                     this.captureError = 'SigWeb no pudo activar el digitalizador. Revisa su conexión y el permiso de red local del navegador.';
                                     return;
                                 }
 
+                                this.tabletConnected = true;
                                 this.capturing = true;
                             } catch (error) {
                                 try {
@@ -184,6 +205,7 @@
                                     // SigWeb may be unavailable; still show the capture error.
                                 }
                                 this.stopCapture();
+                                this.tabletConnected = false;
                                 this.captureError = 'No se pudo comunicar con SigWeb. Revisa HTTPS, el permiso de red local y que el servicio esté activo.';
                             }
                         },
@@ -275,14 +297,8 @@
                             if (typeof Reset === 'function') Reset();
                         }
                     }"
+                    x-init="refreshTabletStatus()"
                     class="space-y-4 p-5 sm:p-6">
-                    @if ($currentSignatureUrl)
-                        <div class="rounded-lg border border-[#E7DFD9] bg-[#F7F3EC] p-3">
-                            <p class="mb-2 text-sm font-medium text-[#651F34]">Firma actual</p>
-                            <img src="{{ $currentSignatureUrl }}" alt="Firma actual del titular"
-                                class="mx-auto max-h-24 max-w-full object-contain">
-                        </div>
-                    @endif
                     @if ($hasLegacySignature)
                         <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
                             Existe una firma anterior en formato heredado. Al guardar una nueva firma se reemplazará la referencia actual.
@@ -310,6 +326,16 @@
                     </div>
 
                     <div class="overflow-hidden rounded-xl border border-[#D9CBC5] bg-white">
+                        <div class="flex justify-end border-b border-[#E7DFD9] bg-[#F7F3EC] px-3 py-1.5">
+                            <div class="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                                role="status" aria-live="polite">
+                                <span class="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
+                                    x-bind:class="tabletConnected ? 'bg-green-500' : 'bg-red-500'"
+                                    x-bind:title="tabletConnected ? 'Digitalizador Topaz conectado' : 'Digitalizador Topaz apagado o desconectado'"
+                                    aria-hidden="true"></span>
+                                <span x-text="tabletConnected ? 'Topaz listo' : 'Topaz apagado'"></span>
+                            </div>
+                        </div>
                         <canvas x-ref="signatureCanvas" width="640" height="220"
                             x-on:pointerdown.prevent="startTouchDrawing($event)"
                             x-on:pointermove.prevent="drawTouch($event)"
