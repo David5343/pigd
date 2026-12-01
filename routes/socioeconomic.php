@@ -6,6 +6,7 @@ use App\Http\Controllers\Catalogs\RankController;
 use App\Http\Controllers\Catalogs\SubdependencyController;
 use App\Http\Controllers\Catalogs\WorkRiskController;
 use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryController;
+use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryCredentialPdfController;
 use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryPhotoController;
 use App\Http\Controllers\SocioeconomicBenefits\BeneficiaryReportsController;
 use App\Http\Controllers\SocioeconomicBenefits\InsuredCredentialPdfController;
@@ -31,6 +32,9 @@ Route::get('/socioeconomic_benefits/beneficiaries/{beneficiaryId}/photo', [Benef
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/credentials/{credentialId}/pdf', [InsuredCredentialPdfController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.insureds.credentials.pdf')
     ->name('socioeconomic-benefits.insureds.credentials.pdf');
+Route::get('/socioeconomic_benefits/beneficiaries/{beneficiaryId}/credentials/{credentialId}/pdf', [BeneficiaryCredentialPdfController::class, 'show'])
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.credentials.pdf')
+    ->name('socioeconomic-benefits.beneficiaries.credentials.pdf');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/signature', [InsuredSignatureController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.insureds.signature|socioeconomic-benefits.insureds.signature.capture')
     ->name('socioeconomic-benefits.insureds.signature');

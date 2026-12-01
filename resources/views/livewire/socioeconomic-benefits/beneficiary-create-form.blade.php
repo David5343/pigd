@@ -143,7 +143,7 @@
                         <label for="family-file-number" class="mb-1 block text-sm font-medium text-slate-700">
                             Folio
                         </label>
-                        <input id="family-file-number" type="text" wire:model="file_number" disabled
+                        <input id="family-file-number" type="text" value="Al guardar" disabled
                             class="w-full rounded-lg border border-[#D9CBC5] bg-slate-100 px-3 py-2 text-sm text-slate-600">
                     </div>
                     <div>
@@ -155,26 +155,58 @@
                     </div>
                     <div>
                         <label for="family-last-name-1" class="mb-1 block text-sm font-medium text-slate-700">
-                            Primer apellido <span class="text-red-600">*</span>
+                            Primer apellido
+                            @unless ($sin_apellido_paterno)
+                                <span class="text-red-600">*</span>
+                            @endunless
                         </label>
                         <input id="family-last-name-1" type="text" wire:model="last_name_1" maxlength="20"
-                            autocomplete="family-name"
+                            autocomplete="family-name" @disabled($sin_apellido_paterno)
+                            @required(! $sin_apellido_paterno)
                             class="w-full rounded-lg border border-[#D9CBC5] px-3 py-2 text-sm focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
+                        <label for="family-no-paternal-surname" class="mt-1 flex items-center gap-2 text-xs text-slate-600">
+                            <input id="family-no-paternal-surname" type="checkbox" wire:model.live="sin_apellido_paterno"
+                                class="rounded border-[#D9CBC5] text-[#651F34] focus:ring-[#651F34]/20">
+                            Sin apellido paterno
+                        </label>
                     </div>
                     <div>
                         <label for="family-last-name-2" class="mb-1 block text-sm font-medium text-slate-700">
                             Segundo apellido
+                            @unless ($sin_apellido_materno)
+                                <span class="text-red-600">*</span>
+                            @endunless
                         </label>
                         <input id="family-last-name-2" type="text" wire:model="last_name_2" maxlength="20"
-                            autocomplete="additional-name"
+                            autocomplete="additional-name" @disabled($sin_apellido_materno)
+                            @required(! $sin_apellido_materno)
                             class="w-full rounded-lg border border-[#D9CBC5] px-3 py-2 text-sm focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
+                        <label for="family-no-maternal-surname" class="mt-1 flex items-center gap-2 text-xs text-slate-600">
+                            <input id="family-no-maternal-surname" type="checkbox" wire:model.live="sin_apellido_materno"
+                                class="rounded border-[#D9CBC5] text-[#651F34] focus:ring-[#651F34]/20">
+                            Sin apellido materno
+                        </label>
                     </div>
                     <div>
                         <label for="family-name" class="mb-1 block text-sm font-medium text-slate-700">
-                            Nombre(s) <span class="text-red-600">*</span>
+                            Nombre(s)
+                            @unless ($is_newborn)
+                                <span class="text-red-600">*</span>
+                            @endunless
                         </label>
                         <input id="family-name" type="text" wire:model="name" maxlength="30" autocomplete="given-name"
+                            @disabled($is_newborn) @required(! $is_newborn)
                             class="w-full rounded-lg border border-[#D9CBC5] px-3 py-2 text-sm focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
+                    </div>
+                    <div class="rounded-lg border border-[#E7DFD9] bg-[#F7F3EC] p-3 sm:col-span-2 xl:col-span-4">
+                        <label for="family-is-newborn" class="flex items-start gap-2 text-sm font-medium text-slate-700">
+                            <input id="family-is-newborn" type="checkbox" wire:model.live="is_newborn"
+                                class="mt-0.5 rounded border-[#D9CBC5] text-[#651F34] focus:ring-[#651F34]/20">
+                            <span>Recién nacido sin nombre definitivo ni CURP asignada</span>
+                        </label>
+                        <p class="mt-1 pl-6 text-xs leading-5 text-slate-500">
+                            Solo aplica para parentesco Hijo o Hija. Al marcarlo, el nombre se registrará como R/N y la CURP podrá quedar pendiente.
+                        </p>
                     </div>
                     <div>
                         <label for="family-birthday" class="mb-1 block text-sm font-medium text-slate-700">
@@ -201,9 +233,14 @@
                     </div>
                     <div>
                         <label for="family-curp" class="mb-1 block text-sm font-medium text-slate-700">
-                            CURP <span class="text-red-600">*</span>
+                            @if ($is_newborn)
+                                CURP (si está disponible)
+                            @else
+                                CURP <span class="text-red-600">*</span>
+                            @endif
                         </label>
-                        <input id="family-curp" type="text" wire:model="curp" maxlength="18" required
+                        <input id="family-curp" type="text" wire:model="curp" maxlength="18"
+                            @required(! $is_newborn)
                             autocomplete="off"
                             class="w-full rounded-lg border border-[#D9CBC5] px-3 py-2 text-sm uppercase focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
                     </div>
@@ -211,7 +248,7 @@
                         <label for="family-relationship" class="mb-1 block text-sm font-medium text-slate-700">
                             Parentesco <span class="text-red-600">*</span>
                         </label>
-                        <select id="family-relationship" wire:model="relationship"
+                        <select id="family-relationship" wire:model.live="relationship"
                             class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-sm focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
                             <option value="">Selecciona...</option>
                             <option value="Padre">Padre</option>

@@ -4,7 +4,7 @@ namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Beneficiary;
 use App\Models\SocioeconomicBenefits\Insured;
-use Haruncpi\LaravelIdGenerator\IdGenerator;
+use App\Services\SocioeconomicBenefits\BeneficiaryFileNumberAllocator;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -27,9 +27,6 @@ class BeneficiaryCreateForm extends Component
     #[Locked]
     public ?array $selectedInsured = null;
 
-    #[Locked]
-    public string $file_number = '';
-
     public string $insuredSearch = '';
 
     public string $start_date = '';
@@ -37,6 +34,12 @@ class BeneficiaryCreateForm extends Component
     public string $last_name_1 = '';
 
     public string $last_name_2 = '';
+
+    public bool $sin_apellido_paterno = false;
+
+    public bool $sin_apellido_materno = false;
+
+    public bool $is_newborn = false;
 
     public string $name = '';
 
@@ -46,7 +49,7 @@ class BeneficiaryCreateForm extends Component
 
     public string $rfc = '';
 
-    public string $curp = '';
+    public ?string $curp = null;
 
     public string $disabled_person = '';
 
@@ -119,6 +122,44 @@ class BeneficiaryCreateForm extends Component
         $this->resetFamilyForm();
     }
 
+    public function updated(string $property): void
+    {
+        $surnameByMissingFlag = [
+            'sin_apellido_paterno' => 'last_name_1',
+            'sin_apellido_materno' => 'last_name_2',
+        ];
+
+        if (isset($surnameByMissingFlag[$property]) && $this->{$property}) {
+            $surnameProperty = $surnameByMissingFlag[$property];
+            $this->{$surnameProperty} = '';
+            $this->resetValidation($surnameProperty);
+        }
+
+        if ($property === 'is_newborn') {
+            if ($this->is_newborn) {
+                $this->name = 'R/N';
+                $this->curp = null;
+            } elseif ($this->name === 'R/N') {
+                $this->name = '';
+            }
+
+            $this->resetValidation('name');
+            $this->resetValidation('curp');
+        }
+
+        if (
+            $property === 'relationship'
+            && $this->is_newborn
+            && ! in_array($this->relationship, ['Hijo', 'Hija'], true)
+        ) {
+            $this->is_newborn = false;
+            $this->name = '';
+            $this->curp = null;
+            $this->resetValidation('name');
+            $this->resetValidation('curp');
+        }
+    }
+
     public function saveFamily(): void
     {
         $this->authorizeFamilyCreation();
@@ -138,25 +179,30 @@ class BeneficiaryCreateForm extends Component
         }
 
         $validated = $this->validate([
-            'file_number' => ['required', 'string', 'max:8', Rule::unique('beneficiaries', 'file_number')],
+            'sin_apellido_paterno' => ['boolean'],
+            'sin_apellido_materno' => ['boolean'],
+            'is_newborn' => ['boolean'],
             'start_date' => ['required', 'date'],
-            'last_name_1' => ['required', 'string', 'max:20'],
+            'last_name_1' => ['nullable', 'string', 'max:20'],
             'last_name_2' => ['nullable', 'string', 'max:20'],
-            'name' => ['required', 'string', 'max:30'],
+            'name' => $this->is_newborn
+                ? ['required', 'string', Rule::in(['R/N'])]
+                : ['required', 'string', 'min:2', 'max:30'],
             'birthday' => ['nullable', 'date'],
             'sex' => ['required', Rule::in(['Hombre', 'Mujer'])],
             'rfc' => ['nullable', 'string', 'max:13', 'alpha_num:ascii'],
-            'curp' => ['required', 'string', 'size:18', 'alpha_num:ascii', Rule::unique('beneficiaries', 'curp')],
+            'curp' => $this->is_newborn
+                ? ['nullable', 'string', 'size:18', 'alpha_num:ascii', Rule::unique('beneficiaries', 'curp')]
+                : ['required', 'string', 'size:18', 'alpha_num:ascii', Rule::unique('beneficiaries', 'curp')],
             'disabled_person' => ['required', Rule::in(['SI', 'NO'])],
             'relationship' => ['required', Rule::in(['Padre', 'Madre', 'Esposa', 'Hijo', 'Hija', 'Concubina'])],
             'is_student' => ['required', Rule::in(['SI', 'NO'])],
             'address' => ['nullable', 'string', 'max:255'],
             'observations' => ['nullable', 'string', 'max:255'],
         ], [
-            'file_number.unique' => 'No se pudo reservar el folio generado. Intenta nuevamente.',
             'start_date.required' => 'La fecha de ingreso es obligatoria.',
-            'last_name_1.required' => 'El primer apellido es obligatorio.',
-            'name.required' => 'El nombre es obligatorio.',
+            'name.required' => 'El nombre es obligatorio, excepto al registrar un recién nacido.',
+            'name.in' => 'Los recién nacidos deben registrarse con el nombre R/N.',
             'sex.required' => 'Selecciona el sexo.',
             'sex.in' => 'El sexo seleccionado no es válido.',
             'disabled_person.required' => 'Indica si el familiar tiene alguna discapacidad.',
@@ -164,11 +210,10 @@ class BeneficiaryCreateForm extends Component
             'relationship.required' => 'Selecciona el parentesco.',
             'relationship.in' => 'El parentesco seleccionado no es válido.',
             'is_student.in' => 'Selecciona SI o NO para indicar si es estudiante.',
-            'curp.required' => 'La CURP es obligatoria.',
+            'curp.required' => 'La CURP es obligatoria, excepto al registrar un recién nacido.',
             'curp.size' => 'La CURP debe contener exactamente 18 caracteres.',
             'curp.unique' => 'Ya existe un familiar con esa CURP.',
         ], [
-            'file_number' => 'folio',
             'start_date' => 'fecha de ingreso',
             'last_name_1' => 'primer apellido',
             'last_name_2' => 'segundo apellido',
@@ -178,6 +223,14 @@ class BeneficiaryCreateForm extends Component
             'relationship' => 'parentesco',
             'is_student' => 'estudiante',
         ]);
+
+        $this->validateSurnames();
+
+        if ($this->is_newborn && ! in_array($validated['relationship'], ['Hijo', 'Hija'], true)) {
+            throw ValidationException::withMessages([
+                'relationship' => 'La opción de recién nacido solo aplica para hijos e hijas.',
+            ]);
+        }
 
         try {
             $insuredId = $this->insuredId;
@@ -191,23 +244,33 @@ class BeneficiaryCreateForm extends Component
                     ]);
                 }
 
-                if (Beneficiary::query()->where('file_number', $validated['file_number'])->exists()) {
-                    throw ValidationException::withMessages([
-                        'file_number' => 'El folio generado ya existe. Intenta nuevamente.',
-                    ]);
+                if (! $this->is_newborn) {
+                    $this->assertFullNameIsAvailable($insured->id, $validated);
                 }
 
                 $this->assertRelationshipIsAvailable($insured->id, $validated['relationship']);
-                $this->assertFullNameIsAvailable($insured->id, $validated);
+
+                $fileNumberAllocator = app(BeneficiaryFileNumberAllocator::class);
+                $fileNumber = $fileNumberAllocator->reserve('web');
+
+                if (! $fileNumberAllocator->consume($fileNumber, 'web')) {
+                    throw ValidationException::withMessages([
+                        'file_number' => 'No se pudo reservar el folio. Intenta nuevamente.',
+                    ]);
+                }
 
                 $beneficiary = new Beneficiary;
-                $beneficiary->file_number = $validated['file_number'];
+                $beneficiary->file_number = $fileNumber;
                 $beneficiary->start_date = $validated['start_date'];
-                $beneficiary->last_name_1 = Str::squish($validated['last_name_1']);
-                $beneficiary->last_name_2 = filled($validated['last_name_2'] ?? null)
+                $beneficiary->last_name_1 = $this->sin_apellido_paterno
+                    ? null
+                    : Str::squish($validated['last_name_1']);
+                $beneficiary->last_name_2 = $this->sin_apellido_materno
+                    ? null
+                    : (filled($validated['last_name_2'] ?? null)
                     ? Str::squish($validated['last_name_2'])
-                    : null;
-                $beneficiary->name = Str::squish($validated['name']);
+                    : null);
+                $beneficiary->name = $this->is_newborn ? 'R/N' : Str::squish($validated['name']);
                 $beneficiary->birthday = filled($validated['birthday'] ?? null)
                     ? $validated['birthday']
                     : null;
@@ -285,9 +348,33 @@ class BeneficiaryCreateForm extends Component
         }
     }
 
+    private function validateSurnames(): void
+    {
+        $surnames = [
+            'last_name_1' => [$this->last_name_1, $this->sin_apellido_paterno, 'paterno'],
+            'last_name_2' => [$this->last_name_2, $this->sin_apellido_materno, 'materno'],
+        ];
+
+        foreach ($surnames as $field => [$surname, $isMissing, $label]) {
+            if ($isMissing) {
+                continue;
+            }
+
+            $length = mb_strlen(trim((string) $surname));
+
+            if ($length < 2 || $length > 20) {
+                throw ValidationException::withMessages([
+                    $field => $length === 0
+                        ? "Indica el apellido {$label} o marca la opción «Sin apellido»."
+                        : 'El apellido debe tener entre 2 y 20 caracteres.',
+                ]);
+            }
+        }
+    }
+
     private function assertFullNameIsAvailable(int $insuredId, array $validated): void
     {
-        $lastName1 = Str::squish($validated['last_name_1']);
+        $lastName1 = Str::squish((string) ($validated['last_name_1'] ?? ''));
         $lastName2 = Str::squish((string) ($validated['last_name_2'] ?? ''));
         $name = Str::squish($validated['name']);
 
@@ -312,20 +399,17 @@ class BeneficiaryCreateForm extends Component
 
     private function resetFamilyForm(): void
     {
-        $this->file_number = IdGenerator::generate([
-            'table' => 'beneficiaries',
-            'field' => 'file_number',
-            'length' => 8,
-            'prefix' => 'F',
-        ]);
         $this->start_date = now()->toDateString();
         $this->last_name_1 = '';
         $this->last_name_2 = '';
+        $this->sin_apellido_paterno = false;
+        $this->sin_apellido_materno = false;
+        $this->is_newborn = false;
         $this->name = '';
         $this->birthday = '';
         $this->sex = '';
         $this->rfc = '';
-        $this->curp = '';
+        $this->curp = null;
         $this->disabled_person = '';
         $this->relationship = '';
         $this->is_student = 'NO';

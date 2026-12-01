@@ -58,6 +58,9 @@
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Vigente hasta</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Tipo de vigencia</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Estatus</th>
+                                        @can('socioeconomic-benefits.beneficiaries.credentials.pdf')
+                                            <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">PDF</th>
+                                        @endcan
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E7DFD9]">
@@ -88,6 +91,21 @@
                                                     {{ $credencial['estatus'] ?: 'Sin estatus' }}
                                                 </span>
                                             </td>
+                                            @can('socioeconomic-benefits.beneficiaries.credentials.pdf')
+                                                <td class="whitespace-nowrap px-4 py-3 text-center">
+                                                    <a href="{{ route('socioeconomic-benefits.beneficiaries.credentials.pdf', [$expediente['id'], $credencial['numero']]) }}"
+                                                        target="_blank" rel="noopener" title="Ver o imprimir credencial familiar"
+                                                        aria-label="Ver o imprimir la credencial familiar {{ $credencial['numero'] }}"
+                                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M6.75 8.25V3.75h10.5v4.5m-10.5 9H5.25A2.25 2.25 0 0 1 3 15v-4.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 10.5V15a2.25 2.25 0 0 1-2.25 2.25h-1.5m-10.5 0v4.5h10.5v-4.5m-10.5 0h10.5m-10.5-6h.008v.008H8.25v-.008Z" />
+                                                        </svg>
+                                                        <span class="sr-only">Ver PDF</span>
+                                                    </a>
+                                                </td>
+                                            @endcan
                                         </tr>
                                     @endforeach
                                 </tbody>
