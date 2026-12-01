@@ -263,8 +263,8 @@
             <x-input-error for="name" class="mt-1" />
         </div>
         <div class="flex min-w-0 grow basis-[8rem] flex-col">
-            <label for="opcion" class="text-sm font-medium text-gray-700">* Tipo de Sangre</label>
-            <select wire:model="blood_type" id="blood_type" name="blood_type" required
+            <label for="blood_type" class="text-sm font-medium text-gray-700">Tipo de Sangre</label>
+            <select wire:model="blood_type" id="blood_type" name="blood_type"
                 class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
                 <option selected value="">Elije...</option>
                 <option>A+</option>

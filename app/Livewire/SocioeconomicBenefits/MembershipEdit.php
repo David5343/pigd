@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Validate;
 use Throwable;
 
 class MembershipEdit extends MembershipCreate
@@ -21,6 +22,9 @@ class MembershipEdit extends MembershipCreate
     public ?array $titularData = null;
 
     public ?int $insuredId = null;
+
+    #[Validate('nullable')]
+    public $blood_type;
 
     #[On('open-membership-edit')]
     public function open(int $insuredId): void
@@ -136,7 +140,7 @@ class MembershipEdit extends MembershipCreate
                 ? null
                 : $this->nullableTrim($this->last_name_2);
             $titular->name = Str::of($this->name)->trim();
-            $titular->blood_type = Str::of($this->blood_type)->trim();
+            $titular->blood_type = $this->nullableTrim($this->blood_type);
             $titular->birthday = $this->birthday;
             $titular->birthplace_county_id = $this->birthplace_county_id ?: null;
             $titular->sex = $this->sex;
