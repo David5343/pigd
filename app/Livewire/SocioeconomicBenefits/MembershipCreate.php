@@ -52,7 +52,7 @@ class MembershipCreate extends Component
     #[Validate('required|exists:affiliation_statuses,id')]
     public $affiliation_status_id = 1;
 
-    #[Validate('nullable|min:5|max:180')]
+    #[Validate('nullable|min:5|max:250')]
     public $observations;
 
     public bool $sin_apellido_paterno = false;

@@ -199,7 +199,7 @@
         <div class="flex w-full basis-full flex-col">
             <label for="mensaje" class="text-sm font-medium text-gray-700">Observaciones</label>
             <textarea wire:model="observations" id="observations" name="observations" rows="4" minlength="5"
-                maxlength="180" placeholder="Observaciones..."
+                maxlength="250" placeholder="Observaciones..."
                 class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20"></textarea>
             <x-input-error for="observations" class="mt-1" />
         </div>
