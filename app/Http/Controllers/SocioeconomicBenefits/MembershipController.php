@@ -120,6 +120,7 @@ class MembershipController extends Controller
             : collect();
 
         return view('socioeconomic_benefits.membership.show', [
+            'titularId' => $titular->id,
             'nombreTitular' => $nombreTitular,
             'folioAfiliacion' => $titular->file_number,
             'estatusAfiliacion' => $titular->affiliationStatus?->name,
