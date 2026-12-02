@@ -46,7 +46,7 @@ class MembershipCreate extends Component
 
     public $workplace_state_id;
 
-    #[Validate('nullable|min:3|max:120')]
+    #[Validate('nullable|min:3|max:250')]
     public $register_motive;
 
     #[Validate('required|exists:affiliation_statuses,id')]

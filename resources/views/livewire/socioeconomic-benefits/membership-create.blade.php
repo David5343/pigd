@@ -192,7 +192,7 @@
         <div class="flex w-full basis-full flex-col">
             <label for="mensaje" class="text-sm font-medium text-gray-700">Motivo de alta</label>
             <textarea wire:model="register_motive" id="register_motive" name="register_motive" rows="4"
-                placeholder="Se da de alta registro con oficio no. 456879 (Si aplica)..." minlength="3" maxlength="120"
+                placeholder="Se da de alta registro con oficio no. 456879 (Si aplica)..." minlength="3" maxlength="250"
                 class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20"></textarea>
             <x-input-error for="register_motive" class="mt-1" />
         </div>
