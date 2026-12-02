@@ -86,6 +86,7 @@ class BeneficiaryController extends Controller
             : collect();
 
         return view('socioeconomic_benefits.beneficiaries.show', [
+            'familiarId' => $familiar->id,
             'nombreFamiliar' => $nombreFamiliar,
             'folioAfiliacion' => $familiar->file_number,
             'estatusAfiliacion' => $familiar->affiliate_status,
