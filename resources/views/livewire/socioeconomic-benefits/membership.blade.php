@@ -209,9 +209,6 @@
         @can('socioeconomic-benefits.insureds.credentials.view')
             <livewire:socioeconomic-benefits.insured-credentials-modal />
         @endcan
-        @can('socioeconomic-benefits.beneficiaries.show')
-            <livewire:socioeconomic-benefits.beneficiary-expedient-modal />
-        @endcan
         @can('socioeconomic-benefits.insureds.photo.capture')
             <livewire:socioeconomic-benefits.insured-photo-capture />
         @endcan

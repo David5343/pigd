@@ -146,11 +146,9 @@
                                             </td>
                                             <td class="whitespace-nowrap px-3 py-3 text-center">
                                                 @can('socioeconomic-benefits.beneficiaries.show')
-                                                <button type="button"
-                                                    x-on:click="$dispatch('open-socioeconomic-beneficiary-expedient', { beneficiaryId: {{ $familiar['id'] }} })"
+                                                <a href="{{ route('socioeconomic-benefits.beneficiaries.show', $familiar['id']) }}"
                                                     title="Abrir expediente electrónico del familiar"
                                                     aria-label="Abrir expediente electrónico de {{ $familiar['nombre'] ?: 'familiar' }}"
-                                                    aria-haspopup="dialog"
                                                     class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                         stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
@@ -160,7 +158,7 @@
                                                             d="M19.5 13.5v4.875A1.875 1.875 0 0 1 17.625 20.25H6.375A1.875 1.875 0 0 1 4.5 18.375V7.125A1.875 1.875 0 0 1 6.375 5.25H11.25" />
                                                     </svg>
                                                     <span class="sr-only">Abrir expediente del familiar</span>
-                                                </button>
+                                                </a>
                                                 @endcan
                                             </td>
                                         </tr>
@@ -249,5 +247,4 @@
         </div>
     </main>
 
-    <livewire:socioeconomic-benefits.beneficiary-expedient-modal />
 </x-app-layout>

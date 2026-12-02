@@ -76,8 +76,7 @@
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-3 text-center">
                                         @can('socioeconomic-benefits.beneficiaries.show')
-                                        <button type="button"
-                                            x-on:click="$dispatch('open-socioeconomic-beneficiary-expedient', { beneficiaryId: {{ $familiar['id'] }} })"
+                                        <a href="{{ route('socioeconomic-benefits.beneficiaries.show', $familiar['id']) }}"
                                             aria-label="Abrir expediente de {{ $familiar['nombre'] ?: 'familiar' }}"
                                             class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                                             <span class="sr-only">Abrir expediente</span>
@@ -88,7 +87,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="M19.5 13.5v4.875A1.875 1.875 0 0 1 17.625 20.25H6.375A1.875 1.875 0 0 1 4.5 18.375V7.125A1.875 1.875 0 0 1 6.375 5.25H11.25" />
                                             </svg>
-                                        </button>
+                                        </a>
                                         @endcan
                                     </td>
                                 </tr>

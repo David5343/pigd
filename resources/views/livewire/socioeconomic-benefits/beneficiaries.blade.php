@@ -143,9 +143,10 @@
                                     </button>
                                     @endcan
                                     @can('socioeconomic-benefits.beneficiaries.show')
-                                    <a href="{{ route('socioeconomic-benefits.beneficiaries.show', $item->id) }}"
+                                    <button type="button" wire:click="openExpedient({{ $item->id }})"
                                         title="Abrir expediente electrónico"
                                         aria-label="Abrir expediente electrónico de {{ $nombreFamiliar ?: 'familiar' }}"
+                                        aria-haspopup="dialog"
                                         class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
@@ -157,7 +158,7 @@
                                                 d="M7 13.25h10m-10 3h6" />
                                         </svg>
                                         <span class="sr-only">Abrir expediente</span>
-                                    </a>
+                                    </button>
                                     @endcan
                                 </div>
                             </td>
@@ -184,6 +185,9 @@
         @endcan
         @can('socioeconomic-benefits.beneficiaries.credentials.view')
             <livewire:socioeconomic-benefits.beneficiary-credentials-modal />
+        @endcan
+        @can('socioeconomic-benefits.beneficiaries.show')
+            <livewire:socioeconomic-benefits.beneficiary-expedient-modal />
         @endcan
 
         @if ($successMessage)

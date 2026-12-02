@@ -53,6 +53,14 @@ class Beneficiaries extends Component
             ->to(BeneficiaryCredentialsModal::class);
     }
 
+    public function openExpedient(int $beneficiaryId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.show'), 403);
+
+        $this->dispatch('open-socioeconomic-beneficiary-expedient', beneficiaryId: $beneficiaryId)
+            ->to(BeneficiaryExpedientModal::class);
+    }
+
     #[On('beneficiary-created')]
     public function beneficiaryCreated(string $message): void
     {

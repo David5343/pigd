@@ -37,6 +37,9 @@
                                         <th scope="col" class="px-4 py-3 font-semibold">Parentesco</th>
                                         <th scope="col" class="px-4 py-3 font-semibold">Folio de afiliación</th>
                                         <th scope="col" class="px-4 py-3 text-center font-semibold">Estatus</th>
+                                        @can('socioeconomic-benefits.beneficiaries.show')
+                                            <th scope="col" class="px-4 py-3 text-center font-semibold">Expediente</th>
+                                        @endcan
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E7DFD9]">
@@ -70,6 +73,23 @@
                                                     {{ $estatusFamiliar ?: 'Sin estatus de afiliación' }}
                                                 </span>
                                             </td>
+                                            @can('socioeconomic-benefits.beneficiaries.show')
+                                                <td class="whitespace-nowrap px-4 py-3 text-center">
+                                                    <a href="{{ route('socioeconomic-benefits.beneficiaries.show', $familiar['id']) }}"
+                                                        title="Abrir expediente electrónico del familiar"
+                                                        aria-label="Abrir expediente electrónico de {{ $familiar['nombre'] ?: 'familiar' }}"
+                                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M13.5 6H19.5m0 0v6m0-6-9 9" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M19.5 13.5v4.875A1.875 1.875 0 0 1 17.625 20.25H6.375A1.875 1.875 0 0 1 4.5 18.375V7.125A1.875 1.875 0 0 1 6.375 5.25H11.25" />
+                                                        </svg>
+                                                        <span class="sr-only">Abrir expediente del familiar</span>
+                                                    </a>
+                                                </td>
+                                            @endcan
                                         </tr>
                                     @endforeach
                                 </tbody>

@@ -32,6 +32,7 @@ class BeneficiaryExpedientData
             'CURP' => $familiar->curp,
             'Sexo' => $familiar->sex,
             'Capacidades diferentes' => $familiar->disabled_person,
+            'Estudiante' => $familiar->is_student,
         ];
 
         $datosDomicilio = [
@@ -47,7 +48,6 @@ class BeneficiaryExpedientData
             'Motivo de baja' => $familiar->inactive_motive,
             'Referencia de baja' => $familiar->inactive_reference,
             'Fecha de reingreso' => $this->formatDate($familiar->reentry_date),
-            'Estatus del registro' => $familiar->status,
         ];
 
         $datosTitular = $titular ? [
