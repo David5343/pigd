@@ -61,6 +61,14 @@ class Pensioners extends Component
             ->to(PensionerExpedientModal::class);
     }
 
+    public function openCredentials(int $pensionerId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view'), 403);
+
+        $this->dispatch('open-pensioner-credentials', pensionerId: $pensionerId)
+            ->to(PensionerCredentialsModal::class);
+    }
+
     public function openPhotoCapture(int $pensionerId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture'), 403);

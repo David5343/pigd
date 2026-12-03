@@ -65,13 +65,25 @@ class PensionerExpedientData
                 ])->all()
                 : [],
             'credenciales' => auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view')
-                ? $pensioner->credentialPensioners->map(fn ($credential) => [
-                    'numero' => $credential->id,
-                    'emitida' => $this->formatDate($credential->issued_at, true),
-                    'vigente_hasta' => $this->formatDate($credential->expires_at, true),
-                    'estatus' => $credential->credential_status ?: $credential->status,
-                ])->all()
+                ? $this->mapCredenciales($pensioner->credentialPensioners)
                 : [],
+        ];
+    }
+
+    public function credencialesForId(int|string $id): array
+    {
+        $pensioner = Pensioner::query()
+            ->with(['credentialPensioners' => fn ($query) => $query->orderByDesc('issued_at')])
+            ->whereNull('deleted_at')
+            ->findOrFail($id);
+
+        return [
+            'id' => $pensioner->id,
+            'nombrePensionado' => collect([$pensioner->last_name_1, $pensioner->last_name_2, $pensioner->name])
+                ->filter(fn ($part) => filled($part))
+                ->implode(' '),
+            'noiNumber' => $pensioner->noi_number,
+            'credenciales' => $this->mapCredenciales($pensioner->credentialPensioners),
         ];
     }
 
@@ -106,5 +118,20 @@ class PensionerExpedientData
         }
 
         return Carbon::parse($date)->format($includeTime ? 'd/m/Y H:i' : 'd/m/Y');
+    }
+
+    private function mapCredenciales($credenciales): array
+    {
+        return $credenciales->map(fn ($credential) => [
+            'numero' => $credential->id,
+            'emitida' => $this->formatDate($credential->issued_at, true),
+            'vigente_hasta' => $this->formatDate($credential->expires_at),
+            'estatus' => $credential->credential_status ?: match ($credential->status) {
+                'active' => 'Activa',
+                'inactive' => 'Inactiva',
+                'deleted' => 'Eliminada',
+                default => 'Sin estatus',
+            },
+        ])->all();
     }
 }
