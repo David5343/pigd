@@ -23,8 +23,23 @@ class Pensioners extends Component
             ->to(PensionerCreateForm::class);
     }
 
+    public function openEditModal(int $pensionerId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.edit'), 403);
+
+        $this->dispatch('open-pensioner-edit-form', pensionerId: $pensionerId)
+            ->to(PensionerEditForm::class);
+    }
+
     #[On('pensioner-created')]
     public function refreshAfterPensionerCreated(): void
+    {
+        $this->search = '';
+        $this->resetPage();
+    }
+
+    #[On('pensioner-updated')]
+    public function refreshAfterPensionerUpdated(): void
     {
         $this->search = '';
         $this->resetPage();
