@@ -70,7 +70,7 @@
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Tipo de pensión</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">RFC</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
-                        @canany(['socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
+                        @canany(['socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                             <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
                         @endcanany
                     </tr>
@@ -117,7 +117,7 @@
                                     {{ $estatus ?: 'Sin estatus' }}
                                 </span>
                             </td>
-                            @canany(['socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
+                            @canany(['socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <div class="flex min-w-max items-center justify-center gap-2">
                                         @can('socioeconomic-benefits.pensioners.edit')
@@ -179,13 +179,31 @@
                                                 <span class="sr-only">Ver familiares</span>
                                             </button>
                                         @endcan
+                                        @can('socioeconomic-benefits.pensioners.show')
+                                            <button type="button" wire:click="openExpedient({{ $item->id }})"
+                                                title="Abrir expediente electrónico"
+                                                aria-label="Abrir expediente electrónico de {{ $nombrePensionado ?: 'pensionado' }}"
+                                                aria-haspopup="dialog"
+                                                class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M3.25 8V6.75A1.75 1.75 0 0 1 5 5h5l2 2h7A1.75 1.75 0 0 1 20.75 8.75V10" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M3.25 9.75h17.5v8.5A1.75 1.75 0 0 1 19 20H5a1.75 1.75 0 0 1-1.75-1.75z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M7 13.25h10m-10 3h6" />
+                                                </svg>
+                                                <span class="sr-only">Abrir expediente electrónico</span>
+                                            </button>
+                                        @endcan
                                     </div>
                                 </td>
                             @endcanany
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 6 + (auth()->user()?->can('socioeconomic-benefits.pensioners.edit') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture') ? 1 : 0) }}"
+                            <td colspan="{{ 6 + ((auth()->user()?->can('socioeconomic-benefits.pensioners.show') || auth()->user()?->can('socioeconomic-benefits.pensioners.edit') || auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') || auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture')) ? 1 : 0) }}"
                                 class="px-6 py-8 text-center text-gray-500">
                                 No se encontraron pensionados que coincidan con la búsqueda.
                             </td>
@@ -203,5 +221,6 @@
         <livewire:socioeconomic-benefits.pensioner-signature-capture />
 
         <livewire:socioeconomic-benefits.pensioner-families-modal />
+        <livewire:socioeconomic-benefits.pensioner-expedient-modal />
     </section>
 </div>

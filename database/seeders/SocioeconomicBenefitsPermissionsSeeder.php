@@ -41,6 +41,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
 
         'socioeconomic-benefits.pensioners.index',
         'socioeconomic-benefits.pensioners.create',
+        'socioeconomic-benefits.pensioners.show',
         'socioeconomic-benefits.pensioners.edit',
         'socioeconomic-benefits.pensioners.update',
         'socioeconomic-benefits.pensioners.photo',
@@ -48,6 +49,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.pensioners.signature',
         'socioeconomic-benefits.pensioners.signature.capture',
         'socioeconomic-benefits.pensioners.families.view',
+        'socioeconomic-benefits.pensioners.credentials.view',
         'socioeconomic-benefits.pensioner-beneficiaries.index',
 
         'socioeconomic-benefits.catalogs.dependencies.index',

@@ -63,4 +63,9 @@ class Pensioner extends Model
     {
         return $this->hasMany(PensionerBeneficiary::class);
     }
+
+    public function credentialPensioners(): HasMany
+    {
+        return $this->hasMany(CredentialPensioner::class);
+    }
 }

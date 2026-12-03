@@ -1,0 +1,144 @@
+@php
+    $estatus = $estatus ?: 'Sin estatus';
+    $claseEstatus = match (mb_strtolower($estatus)) {
+        'activo' => 'bg-green-100 text-green-800 ring-green-600/20',
+        'baja' => 'bg-red-100 text-red-800 ring-red-600/20',
+        default => 'bg-gray-100 text-gray-700 ring-gray-500/20',
+    };
+@endphp
+
+<div class="space-y-6">
+    <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
+        <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+            <img src="{{ $fotoUrl }}"
+                onerror="this.onerror=null;this.src='{{ asset('images/icono_no_imagen.png') }}';"
+                alt="Fotografía de {{ $nombrePensionado ?: 'pensionado' }}"
+                class="h-32 w-24 self-center rounded-md border border-[#E7DFD9] object-cover sm:self-auto">
+            <div class="min-w-0 flex-1 text-center sm:text-left">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
+                <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
+                    {{ $nombrePensionado ?: 'Nombre no disponible' }}
+                </h1>
+                <p class="mt-3 text-sm text-gray-700">
+                    <span class="font-semibold text-gray-900">Número de pensión (NOI):</span>
+                    {{ $noiNumber ?: 'No disponible' }}
+                </p>
+            </div>
+            <span class="inline-flex shrink-0 items-center self-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
+                {{ $estatus }}
+            </span>
+        </div>
+        @if ($firmaUrl)
+            <div class="border-t border-[#E7DFD9] px-5 py-4 sm:px-6">
+                <p class="mb-2 text-sm font-semibold text-gray-700">Firma registrada</p>
+                <img src="{{ $firmaUrl }}" alt="Firma de {{ $nombrePensionado ?: 'pensionado' }}"
+                    class="max-h-24 max-w-xs rounded border border-[#E7DFD9] bg-white object-contain p-2">
+            </div>
+        @endif
+    </section>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
+            <h2 class="border-b border-[#E7DFD9] pb-3 text-lg font-semibold text-[#651F34]">Adscripción y pensión</h2>
+            <dl class="mt-4 space-y-4">
+                @foreach ($datosAdscripcion as $etiqueta => $valor)
+                    <div class="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(9rem,0.8fr)_1.2fr] sm:gap-4">
+                        <dt class="text-sm font-medium text-gray-500">{{ $etiqueta }}</dt>
+                        <dd class="break-words text-sm text-gray-900">{{ filled($valor) ? $valor : 'No disponible' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+
+    @can('socioeconomic-benefits.pensioners.families.view')
+        <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
+                <h2 class="text-lg font-semibold text-[#651F34]">Familiares vinculados</h2>
+                <span class="text-sm text-gray-500">{{ count($familiares) }} registrados</span>
+            </div>
+            @if (!empty($familiares))
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full divide-y divide-[#E7DFD9] text-left text-sm">
+                        <thead class="bg-[#F7F3EC] text-xs uppercase tracking-wide text-gray-600">
+                            <tr>
+                                <th scope="col" class="px-3 py-3 font-semibold">Nombre</th>
+                                <th scope="col" class="px-3 py-3 font-semibold">Parentesco</th>
+                                <th scope="col" class="px-3 py-3 font-semibold">Folio</th>
+                                <th scope="col" class="px-3 py-3 font-semibold">Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#E7DFD9]">
+                            @foreach ($familiares as $familiar)
+                                <tr wire:key="pensioner-expedient-beneficiary-{{ $familiar['id'] }}">
+                                    <td class="px-3 py-3 font-medium text-gray-900">{{ $familiar['nombre'] ?: 'No disponible' }}</td>
+                                    <td class="px-3 py-3 text-gray-700">{{ $familiar['parentesco'] ?: 'No disponible' }}</td>
+                                    <td class="px-3 py-3 text-gray-700">{{ $familiar['folio'] ?: 'No disponible' }}</td>
+                                    <td class="px-3 py-3 text-gray-700">{{ $familiar['estatus'] ?: 'Sin estatus' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="mt-4 rounded-lg bg-[#F7F3EC] px-4 py-5 text-center text-sm text-gray-600">
+                    Este pensionado no tiene familiares registrados.
+                </p>
+            @endif
+        </section>
+    @endcan
+
+    @foreach ([
+        'Datos personales y contacto' => $datosPersonales,
+        'Domicilio' => $datosDomicilio,
+    ] as $titulo => $datos)
+        <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
+            <h2 class="border-b border-[#E7DFD9] pb-3 text-lg font-semibold text-[#651F34]">{{ $titulo }}</h2>
+            <dl class="mt-4 space-y-4">
+                @foreach ($datos as $etiqueta => $valor)
+                    <div class="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(9rem,0.8fr)_1.2fr] sm:gap-4">
+                        <dt class="text-sm font-medium text-gray-500">{{ $etiqueta }}</dt>
+                        <dd class="break-words text-sm text-gray-900">{{ filled($valor) ? $valor : 'No disponible' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+    @endforeach
+    </div>
+
+    @can('socioeconomic-benefits.pensioners.credentials.view')
+        <section class="rounded-xl border border-[#E7DFD9] bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#E7DFD9] pb-3">
+                <h2 class="text-lg font-semibold text-[#651F34]">Historial de credenciales</h2>
+                <span class="text-sm text-gray-500">{{ count($credenciales) }} registros</span>
+            </div>
+            @if (!empty($credenciales))
+                <div class="mt-4 overflow-x-auto">
+                    <table class="min-w-full divide-y divide-[#E7DFD9] text-left text-sm">
+                        <thead class="bg-[#F7F3EC] text-xs uppercase tracking-wide text-gray-600">
+                            <tr>
+                                <th scope="col" class="px-4 py-3 font-semibold">Número</th>
+                                <th scope="col" class="px-4 py-3 font-semibold">Emisión</th>
+                                <th scope="col" class="px-4 py-3 font-semibold">Vigente hasta</th>
+                                <th scope="col" class="px-4 py-3 font-semibold">Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#E7DFD9]">
+                            @foreach ($credenciales as $credencial)
+                                <tr wire:key="pensioner-expedient-credential-{{ $credencial['numero'] }}">
+                                    <td class="px-4 py-3 font-medium">{{ $credencial['numero'] }}</td>
+                                    <td class="px-4 py-3">{{ $credencial['emitida'] ?: 'No disponible' }}</td>
+                                    <td class="px-4 py-3">{{ $credencial['vigente_hasta'] ?: 'No disponible' }}</td>
+                                    <td class="px-4 py-3">{{ $credencial['estatus'] ?: 'Sin estatus' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="mt-4 rounded-lg bg-[#F7F3EC] px-4 py-5 text-center text-sm text-gray-600">
+                    Este pensionado no tiene credenciales registradas.
+                </p>
+            @endif
+        </section>
+    @endcan
+</div>
