@@ -38,6 +38,14 @@ class Pensioners extends Component
             ->to(PensionerFamiliesModal::class);
     }
 
+    public function openPhotoCapture(int $pensionerId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture'), 403);
+
+        $this->dispatch('open-pensioner-photo-capture', pensionerId: $pensionerId)
+            ->to(PensionerPhotoCapture::class);
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();

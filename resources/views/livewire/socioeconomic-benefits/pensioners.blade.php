@@ -70,9 +70,9 @@
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Tipo de pensión</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">RFC</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
-                        @can('socioeconomic-benefits.pensioners.families.view')
+                        @canany(['socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture'])
                             <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
-                        @endcan
+                        @endcanany
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-neutral-200 dark:divide-white/10">
@@ -117,9 +117,24 @@
                                     {{ $estatus ?: 'Sin estatus' }}
                                 </span>
                             </td>
-                            @can('socioeconomic-benefits.pensioners.families.view')
+                            @canany(['socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture'])
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <div class="flex min-w-max items-center justify-center gap-2">
+                                        @can('socioeconomic-benefits.pensioners.photo.capture')
+                                            <button type="button" wire:click="openPhotoCapture({{ $item->id }})"
+                                                title="Tomar o cambiar fotografía"
+                                                aria-label="Tomar o cambiar fotografía de {{ $nombrePensionado ?: 'pensionado' }}"
+                                                aria-haspopup="dialog"
+                                                class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M6.75 7.5 8.1 5.7a1.5 1.5 0 0 1 1.2-.6h5.4a1.5 1.5 0 0 1 1.2.6l1.35 1.8h1.5A2.25 2.25 0 0 1 21 9.75v8.1a2.25 2.25 0 0 1-2.25 2.25h-13.5A2.25 2.25 0 0 1 3 17.85v-8.1A2.25 2.25 0 0 1 5.25 7.5h1.5Z" />
+                                                    <circle cx="12" cy="13.5" r="3.25" />
+                                                </svg>
+                                                <span class="sr-only">Tomar o cambiar fotografía</span>
+                                            </button>
+                                        @endcan
                                         <button type="button" wire:click="openFamilies({{ $item->id }})"
                                             title="Ver familiares del pensionado"
                                             aria-label="Ver familiares de {{ $nombrePensionado ?: 'pensionado' }}"
@@ -134,11 +149,11 @@
                                         </button>
                                     </div>
                                 </td>
-                            @endcan
+                            @endcanany
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') ? 7 : 6 }}"
+                            <td colspan="{{ 6 + (auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') ? 1 : 0) }}"
                                 class="px-6 py-8 text-center text-gray-500">
                                 No se encontraron pensionados que coincidan con la búsqueda.
                             </td>
@@ -151,6 +166,7 @@
         {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
 
         <livewire:socioeconomic-benefits.pensioner-create-form />
+        <livewire:socioeconomic-benefits.pensioner-photo-capture />
 
         <livewire:socioeconomic-benefits.pensioner-families-modal />
     </section>

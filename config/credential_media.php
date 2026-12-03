@@ -31,4 +31,10 @@ return [
                 : '/mnt/nas/pigd/prestaciones/fotos_familiar'
         )
     ),
+    'pensioner_photo_root' => env(
+        'PENSIONER_PHOTOS_PATH',
+        $isWindows
+            ? '\\10.10.30.14\Afiliacion\pigd\prestaciones\fotos_pensionados'
+            : '/mnt/nas/pigd/prestaciones/fotos_pensionados'
+    ),
 ];
