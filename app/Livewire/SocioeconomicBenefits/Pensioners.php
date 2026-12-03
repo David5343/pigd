@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Pensioner;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,6 +14,21 @@ class Pensioners extends Component
     public string $search = '';
 
     public int $numberRows = 10;
+
+    public function openCreateModal(): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.create'), 403);
+
+        $this->dispatch('open-pensioner-create-modal')
+            ->to(PensionerCreateForm::class);
+    }
+
+    #[On('pensioner-created')]
+    public function refreshAfterPensionerCreated(): void
+    {
+        $this->search = '';
+        $this->resetPage();
+    }
 
     public function openFamilies(int $pensionerId): void
     {
@@ -57,8 +73,8 @@ class Pensioners extends Component
                     });
                 }
             })
-            ->orderBy('noi_number')
-            ->orderBy('id')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($numberRows);
 
         return view('livewire.socioeconomic-benefits.pensioners', [
