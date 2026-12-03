@@ -30,6 +30,11 @@ class NasMediaStorage
         return $this->existingPath('pensioner_photo_root', $pensioner->noi_number);
     }
 
+    public function pensionerSignaturePath(Pensioner $pensioner): ?string
+    {
+        return $this->existingPath('pensioner_signature_root', $pensioner->noi_number);
+    }
+
     public function insuredPhotoPathForFileNumber(?string $fileNumber): ?string
     {
         return $this->existingPath('insured_photo_root', $fileNumber);
@@ -58,6 +63,11 @@ class NasMediaStorage
     public function storePensionerPhoto(UploadedFile $photo, Pensioner $pensioner): string
     {
         return $this->storeJpeg('pensioner_photo_root', $pensioner->noi_number, $photo);
+    }
+
+    public function storePensionerSignature(UploadedFile $signature, Pensioner $pensioner): string
+    {
+        return $this->storeJpeg('pensioner_signature_root', $pensioner->noi_number, $signature);
     }
 
     private function existingPath(string $rootKey, ?string $fileNumber): ?string

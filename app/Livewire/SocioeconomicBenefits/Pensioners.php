@@ -46,6 +46,14 @@ class Pensioners extends Component
             ->to(PensionerPhotoCapture::class);
     }
 
+    public function openSignatureCapture(int $pensionerId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture'), 403);
+
+        $this->dispatch('open-pensioner-signature-capture', pensionerId: $pensionerId)
+            ->to(PensionerSignatureCapture::class);
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();

@@ -70,7 +70,7 @@
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Tipo de pensión</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">RFC</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
-                        @canany(['socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture'])
+                        @canany(['socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                             <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
                         @endcanany
                     </tr>
@@ -117,7 +117,7 @@
                                     {{ $estatus ?: 'Sin estatus' }}
                                 </span>
                             </td>
-                            @canany(['socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture'])
+                            @canany(['socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <div class="flex min-w-max items-center justify-center gap-2">
                                         @can('socioeconomic-benefits.pensioners.photo.capture')
@@ -133,6 +133,22 @@
                                                     <circle cx="12" cy="13.5" r="3.25" />
                                                 </svg>
                                                 <span class="sr-only">Tomar o cambiar fotografía</span>
+                                            </button>
+                                        @endcan
+                                        @can('socioeconomic-benefits.pensioners.signature.capture')
+                                            <button type="button" wire:click="openSignatureCapture({{ $item->id }})"
+                                                title="Tomar o cambiar firma"
+                                                aria-label="Tomar o cambiar firma de {{ $nombrePensionado ?: 'pensionado' }}"
+                                                aria-haspopup="dialog"
+                                                class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M3 17.25V21h3.75L18.81 8.94l-3.75-3.75L3 17.25Z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="m13.5 6.75 3.75 3.75M3 21h18" />
+                                                </svg>
+                                                <span class="sr-only">Tomar o cambiar firma</span>
                                             </button>
                                         @endcan
                                         <button type="button" wire:click="openFamilies({{ $item->id }})"
@@ -153,7 +169,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 6 + (auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') ? 1 : 0) }}"
+                            <td colspan="{{ 6 + (auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') ? 1 : 0) + (auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture') ? 1 : 0) }}"
                                 class="px-6 py-8 text-center text-gray-500">
                                 No se encontraron pensionados que coincidan con la búsqueda.
                             </td>
@@ -167,6 +183,7 @@
 
         <livewire:socioeconomic-benefits.pensioner-create-form />
         <livewire:socioeconomic-benefits.pensioner-photo-capture />
+        <livewire:socioeconomic-benefits.pensioner-signature-capture />
 
         <livewire:socioeconomic-benefits.pensioner-families-modal />
     </section>

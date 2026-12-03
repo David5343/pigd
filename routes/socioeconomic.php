@@ -18,6 +18,7 @@ use App\Http\Controllers\SocioeconomicBenefits\MembershipController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerBeneficiaryController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerPhotoController;
+use App\Http\Controllers\SocioeconomicBenefits\PensionerSignatureController;
 use App\Http\Controllers\SocioeconomicBenefits\ReportsController;
 use App\Http\Controllers\SocioeconomicBenefits\SocioeconomicBenefitsDashboardController;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
@@ -33,6 +34,9 @@ Route::get('/socioeconomic_benefits/beneficiaries/{beneficiaryId}/photo', [Benef
 Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/photo', [PensionerPhotoController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.pensioners.photo|socioeconomic-benefits.pensioners.photo.capture')
     ->name('socioeconomic-benefits.pensioners.photo');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/signature', [PensionerSignatureController::class, 'show'])
+    ->middleware('permission:socioeconomic-benefits.pensioners.signature|socioeconomic-benefits.pensioners.signature.capture')
+    ->name('socioeconomic-benefits.pensioners.signature');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/credentials/{credentialId}/pdf', [InsuredCredentialPdfController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.insureds.credentials.pdf')
     ->name('socioeconomic-benefits.insureds.credentials.pdf');
