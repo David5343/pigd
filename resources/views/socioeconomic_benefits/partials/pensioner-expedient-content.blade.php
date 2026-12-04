@@ -10,10 +10,12 @@
 <div class="space-y-6">
     <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
         <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-            <img src="{{ $fotoUrl }}"
-                onerror="this.onerror=null;this.src='{{ asset('images/icono_no_imagen.png') }}';"
-                alt="Fotografía de {{ $nombrePensionado ?: 'pensionado' }}"
-                class="h-32 w-24 self-center rounded-md border border-[#E7DFD9] object-cover sm:self-auto">
+            @include('socioeconomic_benefits.partials.pensioner-expedient-photo-preview', [
+                'fotoDisponible' => $fotoDisponible,
+                'fotoDialogId' => 'pensioner-expedient-photo-title',
+                'fotoUrl' => $fotoUrl,
+                'nombreFotografiado' => $nombrePensionado,
+            ])
             <div class="min-w-0 flex-1 text-center sm:text-left">
                 <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
                 <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
