@@ -137,8 +137,8 @@ class Membership extends Component
                     });
                 }
             })
-            ->orderBy('file_number', 'asc')
-            ->orderBy('id', 'asc')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($numberRows);
 
         return view('livewire.socioeconomic-benefits.membership', [
