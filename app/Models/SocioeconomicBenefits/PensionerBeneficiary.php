@@ -19,4 +19,10 @@ class PensionerBeneficiary extends Model
     {
         return $this->hasMany(CredentialPensionerBeneficiary::class, 'beneficiary_id');
     }
+
+    public function allowsCredentialWithoutCurp(): bool
+    {
+        return mb_strtoupper(trim((string) $this->name)) === 'R/N'
+            && in_array($this->relationship, ['Hijo', 'Hija'], true);
+    }
 }
