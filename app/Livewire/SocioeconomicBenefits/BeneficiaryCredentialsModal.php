@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Services\SocioeconomicBenefits\BeneficiaryExpedientData;
+use App\Services\SocioeconomicBenefits\BeneficiaryCredentialPdfReadiness;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -25,6 +26,9 @@ class BeneficiaryCredentialsModal extends Component
 
     public ?string $successMessage = null;
 
+    #[Locked]
+    public ?string $credentialPdfErrorMessage = null;
+
     #[On('open-beneficiary-credentials')]
     public function open(int $beneficiaryId): void
     {
@@ -35,7 +39,33 @@ class BeneficiaryCredentialsModal extends Component
         $this->canCreateCredential = auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.issue') ?? false;
         $this->showCreateModal = false;
         $this->successMessage = null;
+        $this->credentialPdfErrorMessage = null;
         $this->isOpen = true;
+    }
+
+    public function prepareCredentialPdf(int $beneficiaryId, int $credentialId): ?string
+    {
+        $this->authorizeCredentialPdf();
+        abort_unless($this->isOpen && $this->beneficiaryId === $beneficiaryId, 404);
+
+        $this->credentialPdfErrorMessage = app(BeneficiaryCredentialPdfReadiness::class)
+            ->errorFor($beneficiaryId, $credentialId);
+
+        return $this->credentialPdfErrorMessage
+            ? null
+            : route('socioeconomic-benefits.beneficiaries.credentials.pdf', [$beneficiaryId, $credentialId]);
+    }
+
+    public function notifyCredentialPdfPopupBlocked(): void
+    {
+        $this->authorizeCredentialPdf();
+
+        $this->credentialPdfErrorMessage = 'El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo nuevamente.';
+    }
+
+    public function dismissCredentialPdfError(): void
+    {
+        $this->credentialPdfErrorMessage = null;
     }
 
     public function openCreateCredential(): void
@@ -51,6 +81,12 @@ class BeneficiaryCredentialsModal extends Component
 
     public function handleEscape(): void
     {
+        if ($this->credentialPdfErrorMessage) {
+            $this->dismissCredentialPdfError();
+
+            return;
+        }
+
         if ($this->showCreateModal) {
             $this->dispatch('close-beneficiary-credential-create-form')
                 ->to(BeneficiaryCredentialCreateForm::class);
@@ -88,6 +124,12 @@ class BeneficiaryCredentialsModal extends Component
         $this->canCreateCredential = false;
         $this->showCreateModal = false;
         $this->successMessage = null;
+        $this->credentialPdfErrorMessage = null;
+    }
+
+    private function authorizeCredentialPdf(): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.pdf'), 403);
     }
 
     private function authorizeCredentialCreation(): void
