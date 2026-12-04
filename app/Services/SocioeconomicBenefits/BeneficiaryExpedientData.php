@@ -60,6 +60,10 @@ class BeneficiaryExpedientData
             'Área o unidad' => $titular->subdependency?->name,
             'Estatus de afiliación' => $titular->affiliationStatus?->name,
         ] : [];
+        $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo')
+            || auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture');
+        $fotoDisponible = $canViewPhoto
+            && app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar) !== null;
 
         $credenciales = auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view')
             ? $familiar->credentials->map(fn ($credencial) => [
@@ -77,12 +81,10 @@ class BeneficiaryExpedientData
             'folioAfiliacion' => $familiar->file_number,
             'tipoDerechohabiente' => 'Familiar',
             'estatusAfiliacion' => $familiar->affiliate_status,
-            'fotoUrl' => (
-                auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo')
-                || auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture')
-            ) && app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar)
+            'fotoUrl' => $fotoDisponible
                 ? route('socioeconomic-benefits.beneficiaries.photo', $familiar->id)
                 : asset('images/icono_no_imagen.png'),
+            'fotoDisponible' => $fotoDisponible,
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,
             'datosAfiliacion' => $datosAfiliacion,
