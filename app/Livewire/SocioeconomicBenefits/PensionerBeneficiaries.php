@@ -30,6 +30,14 @@ class PensionerBeneficiaries extends Component
             ->to(PensionerBeneficiaryCredentialsModal::class);
     }
 
+    public function openExpedient(int $beneficiaryId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.show'), 403);
+
+        $this->dispatch('open-pensioner-beneficiary-expedient', beneficiaryId: $beneficiaryId)
+            ->to(PensionerBeneficiaryExpedientModal::class);
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();

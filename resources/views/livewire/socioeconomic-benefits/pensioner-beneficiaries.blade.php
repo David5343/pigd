@@ -145,6 +145,23 @@
                                         <span class="sr-only">Historial de credenciales</span>
                                     </button>
                                 @endcan
+                                @can('socioeconomic-benefits.pensioner-beneficiaries.show')
+                                    <button type="button" wire:click="openExpedient({{ $item->id }})"
+                                        title="Abrir expediente electrónico"
+                                        aria-label="Abrir expediente electrónico de {{ $nombreBeneficiario ?: 'familiar de pensionado' }}"
+                                        aria-haspopup="dialog"
+                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M3.25 8V6.75A1.75 1.75 0 0 1 5 5h5l2 2h7A1.75 1.75 0 0 1 20.75 8.75V10" />
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M3.25 9.75h17.5v8.5A1.75 1.75 0 0 1 19 20H5a1.75 1.75 0 0 1-1.75-1.75z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 13.25h10m-10 3h6" />
+                                        </svg>
+                                        <span class="sr-only">Abrir expediente</span>
+                                    </button>
+                                @endcan
                                 </div>
                             </td>
                         </tr>
@@ -165,6 +182,9 @@
         @endcan
         @can('socioeconomic-benefits.pensioner-beneficiaries.credentials.view')
             <livewire:socioeconomic-benefits.pensioner-beneficiary-credentials-modal />
+        @endcan
+        @can('socioeconomic-benefits.pensioner-beneficiaries.show')
+            <livewire:socioeconomic-benefits.pensioner-beneficiary-expedient-modal />
         @endcan
     </section>
 </div>
