@@ -101,6 +101,9 @@ class InsuredExpedientData
         $nombreTitular = collect([$titular->last_name_1, $titular->last_name_2, $titular->name])
             ->filter(fn ($parte) => filled($parte))
             ->implode(' ');
+        $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.insureds.photo')
+            || auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture');
+        $fotoDisponible = $canViewPhoto && app(InsuredCredentialMedia::class)->hasPhoto($titular);
 
         return [
             'id' => $titular->id,
@@ -108,12 +111,10 @@ class InsuredExpedientData
             'folioAfiliacion' => $titular->file_number,
             'tipoDerechohabiente' => 'Titular',
             'estatusAfiliacion' => $titular->affiliationStatus?->name,
-            'fotoUrl' => (
-                auth()->user()?->can('socioeconomic-benefits.insureds.photo')
-                || auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture')
-            ) && app(InsuredCredentialMedia::class)->hasPhoto($titular)
+            'fotoUrl' => $fotoDisponible
                 ? route('socioeconomic-benefits.insureds.photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
+            'fotoDisponible' => $fotoDisponible,
         ];
     }
 
