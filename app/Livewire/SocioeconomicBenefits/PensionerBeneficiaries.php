@@ -22,6 +22,14 @@ class PensionerBeneficiaries extends Component
             ->to(PensionerBeneficiaryPhotoCapture::class);
     }
 
+    public function openCredentials(int $beneficiaryId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.credentials.view'), 403);
+
+        $this->dispatch('open-pensioner-beneficiary-credentials', beneficiaryId: $beneficiaryId)
+            ->to(PensionerBeneficiaryCredentialsModal::class);
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();

@@ -115,6 +115,7 @@
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-center">
+                                <div class="flex min-w-max items-center justify-center gap-2">
                                 @can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture')
                                     <button type="button" wire:click="openPhotoCapture({{ $item->id }})"
                                         title="Capturar fotografía"
@@ -129,6 +130,22 @@
                                         <span class="sr-only">Capturar fotografía</span>
                                     </button>
                                 @endcan
+                                @can('socioeconomic-benefits.pensioner-beneficiaries.credentials.view')
+                                    <button type="button" wire:click="openCredentials({{ $item->id }})"
+                                        title="Historial de credenciales"
+                                        aria-label="Ver historial de credenciales de {{ $nombreBeneficiario ?: 'familiar de pensionado' }}"
+                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                            <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+                                            <circle cx="8.5" cy="10" r="2" />
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M5.75 16a2.75 2.75 0 0 1 5.5 0m2.25-6.5h4m-4 3h4m-4 3h2.5" />
+                                        </svg>
+                                        <span class="sr-only">Historial de credenciales</span>
+                                    </button>
+                                @endcan
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -145,6 +162,9 @@
         {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
         @can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture')
             <livewire:socioeconomic-benefits.pensioner-beneficiary-photo-capture />
+        @endcan
+        @can('socioeconomic-benefits.pensioner-beneficiaries.credentials.view')
+            <livewire:socioeconomic-benefits.pensioner-beneficiary-credentials-modal />
         @endcan
     </section>
 </div>
