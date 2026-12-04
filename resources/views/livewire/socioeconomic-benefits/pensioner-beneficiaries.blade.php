@@ -129,6 +129,19 @@
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-center">
                                 <div class="flex min-w-max items-center justify-center gap-2">
+                                @can('socioeconomic-benefits.pensioner-beneficiaries.edit')
+                                    <button type="button" wire:click="openEditModal({{ $item->id }})"
+                                        title="Editar familiar de pensionado"
+                                        aria-label="Editar datos de {{ $nombreBeneficiario ?: 'familiar de pensionado' }}"
+                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="m16.862 4.487 2.651 2.651M7.5 16.5l4.05-.81L19.513 7.73a1.875 1.875 0 0 0-2.651-2.652L8.9 13.04 8.09 17.09ZM5.25 20.25h13.5A2.25 2.25 0 0 0 21 18V12M3 6.75v11.25A2.25 2.25 0 0 0 5.25 20.25" />
+                                        </svg>
+                                        <span class="sr-only">Editar familiar</span>
+                                    </button>
+                                @endcan
                                 @can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture')
                                     <button type="button" wire:click="openPhotoCapture({{ $item->id }})"
                                         title="Capturar fotografía"
@@ -192,6 +205,9 @@
         {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
         @can('socioeconomic-benefits.pensioner-beneficiaries.create')
             <livewire:socioeconomic-benefits.pensioner-beneficiary-create-form />
+        @endcan
+        @can('socioeconomic-benefits.pensioner-beneficiaries.edit')
+            <livewire:socioeconomic-benefits.pensioner-beneficiary-edit-form />
         @endcan
         @can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture')
             <livewire:socioeconomic-benefits.pensioner-beneficiary-photo-capture />

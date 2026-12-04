@@ -42,6 +42,23 @@ class PensionerBeneficiaries extends Component
         $this->successMessage = null;
     }
 
+    public function openEditModal(int $beneficiaryId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.edit'), 403);
+
+        $this->successMessage = null;
+        $this->dispatch('open-pensioner-beneficiary-edit-form', beneficiaryId: $beneficiaryId)
+            ->to(PensionerBeneficiaryEditForm::class);
+    }
+
+    #[On('pensioner-beneficiary-updated')]
+    public function beneficiaryUpdated(string $message): void
+    {
+        $this->successTitle = 'Familiar de pensionado actualizado';
+        $this->successMessage = $message;
+        $this->resetPage();
+    }
+
     public function openPhotoCapture(int $beneficiaryId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture'), 403);
