@@ -14,6 +14,14 @@ class PensionerBeneficiaries extends Component
 
     public int $numberRows = 10;
 
+    public function openPhotoCapture(int $beneficiaryId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture'), 403);
+
+        $this->dispatch('open-pensioner-beneficiary-photo-capture', beneficiaryId: $beneficiaryId)
+            ->to(PensionerBeneficiaryPhotoCapture::class);
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();

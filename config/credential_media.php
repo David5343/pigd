@@ -37,6 +37,12 @@ return [
             ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\fotos_pensionados'
             : '/mnt/nas/pigd/prestaciones/fotos_pensionados'
     ),
+    'pensioner_beneficiary_photo_root' => env(
+        'PENSIONER_BENEFICIARY_PHOTOS_PATH',
+        $isWindows
+            ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\fotos_fam_pensionados'
+            : '/mnt/nas/pigd/prestaciones/fotos_fam_pensionados'
+    ),
     'pensioner_signature_root' => env(
         'PENSIONER_SIGNATURES_PATH',
         $isWindows

@@ -5,6 +5,7 @@ namespace App\Services\SocioeconomicBenefits;
 use App\Models\SocioeconomicBenefits\Beneficiary;
 use App\Models\SocioeconomicBenefits\Insured;
 use App\Models\SocioeconomicBenefits\Pensioner;
+use App\Models\SocioeconomicBenefits\PensionerBeneficiary;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
@@ -28,6 +29,11 @@ class NasMediaStorage
     public function pensionerPhotoPath(Pensioner $pensioner): ?string
     {
         return $this->existingPath('pensioner_photo_root', $pensioner->noi_number);
+    }
+
+    public function pensionerBeneficiaryPhotoPath(PensionerBeneficiary $beneficiary): ?string
+    {
+        return $this->existingPath('pensioner_beneficiary_photo_root', $beneficiary->file_number);
     }
 
     public function pensionerSignaturePath(Pensioner $pensioner): ?string
@@ -63,6 +69,11 @@ class NasMediaStorage
     public function storePensionerPhoto(UploadedFile $photo, Pensioner $pensioner): string
     {
         return $this->storeJpeg('pensioner_photo_root', $pensioner->noi_number, $photo);
+    }
+
+    public function storePensionerBeneficiaryPhoto(UploadedFile $photo, PensionerBeneficiary $beneficiary): string
+    {
+        return $this->storeJpeg('pensioner_beneficiary_photo_root', $beneficiary->file_number, $photo);
     }
 
     public function storePensionerSignature(UploadedFile $signature, Pensioner $pensioner): string
