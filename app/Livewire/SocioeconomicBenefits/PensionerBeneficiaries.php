@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\PensionerBeneficiary;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,6 +14,33 @@ class PensionerBeneficiaries extends Component
     public string $search = '';
 
     public int $numberRows = 10;
+
+    public ?string $successMessage = null;
+
+    public string $successTitle = 'Familiar de pensionado registrado';
+
+    public function openCreateModal(): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.create'), 403);
+
+        $this->successMessage = null;
+        $this->dispatch('open-pensioner-beneficiary-create-form')
+            ->to(PensionerBeneficiaryCreateForm::class);
+    }
+
+    #[On('pensioner-beneficiary-created')]
+    public function beneficiaryCreated(string $message): void
+    {
+        $this->successTitle = 'Familiar de pensionado registrado';
+        $this->successMessage = $message;
+        $this->search = '';
+        $this->resetPage();
+    }
+
+    public function dismissSuccessModal(): void
+    {
+        $this->successMessage = null;
+    }
 
     public function openPhotoCapture(int $beneficiaryId): void
     {

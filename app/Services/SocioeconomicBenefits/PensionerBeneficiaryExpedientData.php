@@ -52,6 +52,7 @@ class PensionerBeneficiaryExpedientData
                 'CURP' => $beneficiary->curp,
                 'Sexo' => $beneficiary->sex,
                 'Capacidades diferentes' => $beneficiary->disabled_person,
+                'Estudiante' => $beneficiary->is_student,
             ],
             'datosDomicilio' => [
                 'Domicilio registrado' => $beneficiary->address,
