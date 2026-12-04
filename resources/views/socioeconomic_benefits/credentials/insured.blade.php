@@ -37,10 +37,21 @@
             overflow: hidden;
         }
 
+        .credential-outline {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 10;
+            border: 1pt dotted #222;
+            pointer-events: none;
+        }
+
         .divider {
             position: absolute;
             top: 15.62pt;
-            left: 310.22pt;
+            left: 305.5pt;
             height: 172.15pt;
             border-left: 1pt dashed #111;
         }
@@ -86,6 +97,17 @@
         .dependency {
             height: 20pt;
             overflow: hidden;
+            line-height: 1.2;
+        }
+
+        .dependency-label,
+        .dependency-value {
+            display: block;
+        }
+
+        .dependency-value {
+            font-size: 5.4pt;
+            line-height: 1.1;
         }
 
         .issue-row {
@@ -117,8 +139,8 @@
 
         .blood-type {
             position: absolute;
-            top: 72%;
-            left: 40%;
+            top: 109.1pt;
+            left: 197pt;
             width: 13%;
             font-size: 6.5pt;
             font-weight: bold;
@@ -230,7 +252,10 @@
                 <div class="data-line">FOLIO AFILIACIÓN: {{ $titular->file_number }}</div>
                 <div class="data-line">RFC: {{ $titular->rfc }}</div>
                 <div class="data-line">CURP: {{ $titular->curp }}</div>
-                <div class="data-line dependency">DEPENDENCIA: {{ $dependencyName }}</div>
+                <div class="data-line dependency">
+                    <span class="dependency-label">DEPENDENCIA:</span>
+                    <span class="dependency-value">{{ $dependencyName }}</span>
+                </div>
             </div>
 
             <div class="issue-date">
@@ -262,6 +287,7 @@
                 DR. DELMAR H. ROMÁN LLAVEN<br>
                 COORDINADOR GENERAL
             </div>
+            <div class="credential-outline" aria-hidden="true"></div>
         </div>
         <div class="divider" aria-hidden="true"></div>
     </div>

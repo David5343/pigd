@@ -36,7 +36,7 @@ class InsuredCredentialPdfController extends Controller
         $media = app(InsuredCredentialMedia::class);
         $photoDataUri = $media->photoDataUri($titular);
         $signatureDataUri = $media->signatureDataUri($titular);
-        $backgroundDataUri = $media->publicAssetDataUri('images/credenciales/Titular.jpg');
+        $backgroundDataUri = $media->publicAssetDataUri('images/credenciales/Titular-credencial.png');
         $authoritySignatureDataUri = $media->publicAssetDataUri('images/firma_coordinador.png');
 
         abort_if(blank($photoDataUri), 422, 'No se encontró el archivo de fotografía del titular.');
