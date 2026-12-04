@@ -24,8 +24,6 @@ class PensionerPhotoCapture extends Component
 
     public $photo;
 
-    public ?string $currentPhotoUrl = null;
-
     public ?string $successMessage = null;
 
     public ?string $uploadError = null;
@@ -47,7 +45,6 @@ class PensionerPhotoCapture extends Component
                 ->filter(fn ($part) => filled($part))
                 ->implode(' '),
         ];
-        $this->currentPhotoUrl = $this->photoUrl($record);
         $this->photo = null;
         $this->successMessage = null;
         $this->uploadError = null;
@@ -90,7 +87,6 @@ class PensionerPhotoCapture extends Component
             }, 3);
 
             $this->photo = null;
-            $this->currentPhotoUrl = route('socioeconomic-benefits.pensioners.photo', $pensioner->id);
             $this->successMessage = 'La fotografía del pensionado se guardó correctamente.';
         } catch (ValidationException $exception) {
             throw $exception;
@@ -107,7 +103,6 @@ class PensionerPhotoCapture extends Component
         $this->isOpen = false;
         $this->pensioner = null;
         $this->photo = null;
-        $this->currentPhotoUrl = null;
         $this->successMessage = null;
         $this->uploadError = null;
         $this->resetValidation();
@@ -116,13 +111,6 @@ class PensionerPhotoCapture extends Component
     private function authorizePhotoAccess(): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture'), 403);
-    }
-
-    private function photoUrl(Pensioner $pensioner): string
-    {
-        return app(NasMediaStorage::class)->pensionerPhotoPath($pensioner)
-            ? route('socioeconomic-benefits.pensioners.photo', $pensioner->id)
-            : asset('images/icono_no_imagen.png');
     }
 
     public function render()
