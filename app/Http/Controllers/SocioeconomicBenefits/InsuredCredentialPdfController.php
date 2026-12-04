@@ -21,16 +21,26 @@ class InsuredCredentialPdfController extends Controller
         $titular = $credential->insured;
 
         abort_unless($titular, 404);
+        $missingData = collect([
+            'folio de afiliación' => $titular->file_number,
+            'RFC' => $titular->rfc,
+            'CURP' => $titular->curp,
+            'nombre' => $titular->name,
+            'tipo de sangre' => $titular->blood_type,
+            'dependencia' => $titular->subdependency?->dependency?->name,
+        ])
+            ->filter(fn ($value) => blank($value))
+            ->keys()
+            ->all();
+
+        if (blank($titular->last_name_1) && blank($titular->last_name_2)) {
+            $missingData[] = 'al menos un apellido';
+        }
+
         abort_if(
-            blank($titular->file_number)
-                || blank($titular->rfc)
-                || blank($titular->curp)
-                || blank($titular->name)
-                || (blank($titular->last_name_1) && blank($titular->last_name_2))
-                || blank($titular->blood_type)
-                || blank($titular->subdependency?->dependency?->name),
+            $missingData !== [],
             422,
-            'Faltan datos del titular necesarios para reconstruir la credencial.'
+            'Faltan datos del titular necesarios para reconstruir la credencial: '.implode(', ', $missingData).'.'
         );
 
         $media = app(InsuredCredentialMedia::class);

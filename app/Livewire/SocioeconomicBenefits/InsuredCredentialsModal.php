@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Services\SocioeconomicBenefits\InsuredExpedientData;
+use App\Services\SocioeconomicBenefits\InsuredCredentialPdfReadiness;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -25,6 +26,9 @@ class InsuredCredentialsModal extends Component
 
     public ?string $successMessage = null;
 
+    #[Locked]
+    public ?string $credentialPdfErrorMessage = null;
+
     #[On('open-socioeconomic-insured-credentials')]
     public function open(int $insuredId): void
     {
@@ -35,7 +39,33 @@ class InsuredCredentialsModal extends Component
         $this->canCreateCredential = auth()->user()?->can('socioeconomic-benefits.insureds.credentials.issue') ?? false;
         $this->showCreateCredentialModal = false;
         $this->successMessage = null;
+        $this->credentialPdfErrorMessage = null;
         $this->isOpen = true;
+    }
+
+    public function prepareCredentialPdf(int $insuredId, int $credentialId): ?string
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.pdf'), 403);
+        abort_unless($this->isOpen && $this->insuredId === $insuredId, 404);
+
+        $this->credentialPdfErrorMessage = app(InsuredCredentialPdfReadiness::class)
+            ->errorFor($insuredId, $credentialId);
+
+        return $this->credentialPdfErrorMessage
+            ? null
+            : route('socioeconomic-benefits.insureds.credentials.pdf', [$insuredId, $credentialId]);
+    }
+
+    public function notifyCredentialPdfPopupBlocked(): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.pdf'), 403);
+
+        $this->credentialPdfErrorMessage = 'El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo nuevamente.';
+    }
+
+    public function dismissCredentialPdfError(): void
+    {
+        $this->credentialPdfErrorMessage = null;
     }
 
     public function openCreateCredential(): void
@@ -51,6 +81,12 @@ class InsuredCredentialsModal extends Component
 
     public function handleEscape(): void
     {
+        if ($this->credentialPdfErrorMessage) {
+            $this->dismissCredentialPdfError();
+
+            return;
+        }
+
         if ($this->showCreateCredentialModal) {
             $this->dispatch('close-insured-credential-create-form')
                 ->to(InsuredCredentialCreateForm::class);
@@ -88,6 +124,7 @@ class InsuredCredentialsModal extends Component
         $this->canCreateCredential = false;
         $this->showCreateCredentialModal = false;
         $this->successMessage = null;
+        $this->credentialPdfErrorMessage = null;
     }
 
     private function authorizeCredentialIssue(): void
