@@ -22,6 +22,12 @@ class Beneficiary extends Model
         return $this->hasMany(CredentialBeneficiary::class);
     }
 
+    public function allowsCredentialWithoutCurp(): bool
+    {
+        return mb_strtoupper(trim((string) $this->name)) === 'R/N'
+            && in_array($this->relationship, ['Hijo', 'Hija'], true);
+    }
+
     public function bank(): BelongsTo
     {
         return $this->belongsTo(Bank::class);

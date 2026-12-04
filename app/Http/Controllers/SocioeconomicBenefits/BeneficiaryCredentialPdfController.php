@@ -37,7 +37,7 @@ class BeneficiaryCredentialPdfController extends Controller
         $media = app(NasMediaStorage::class);
         $photoDataUri = $this->imageDataUri($media->beneficiaryPhotoPath($beneficiary))
             ?? $this->missingPhotoPlaceholderDataUri();
-        $backgroundDataUri = $this->imageDataUri(public_path('images/credenciales/Familiar.jpg'));
+        $backgroundDataUri = $this->imageDataUri(public_path('images/credenciales/Familiar-credencial.png'));
         $authoritySignatureDataUri = $this->imageDataUri(public_path('images/firma_coordinador.png'));
 
         abort_if(blank($photoDataUri), 500, 'No se encontró la imagen temporal para la credencial familiar.');
@@ -55,6 +55,13 @@ class BeneficiaryCredentialPdfController extends Controller
         $curp = filled($beneficiary->curp)
             ? Str::upper(trim($beneficiary->curp))
             : null;
+
+        abort_if(
+            blank($curp) && ! $beneficiary->allowsCredentialWithoutCurp(),
+            422,
+            'La CURP es obligatoria para reconstruir la credencial, excepto para un recién nacido registrado como R/N con parentesco Hijo o Hija.'
+        );
+
         $barcodeDataUri = $curp
             ? app(Code128Barcode::class)->toDataUri($curp)
             : null;

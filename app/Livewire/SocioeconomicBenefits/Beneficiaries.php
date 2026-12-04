@@ -121,8 +121,8 @@ class Beneficiaries extends Component
         }
 
         $lista = $query
-            ->orderBy('file_number', 'asc')
-            ->orderBy('id', 'asc')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate($numberRows);
 
         return view('livewire.socioeconomic-benefits.beneficiaries', [

@@ -48,7 +48,7 @@ class BeneficiaryCredentialCreateForm extends Component
             'file_number' => $beneficiary->file_number,
             'affiliate_status' => $beneficiary->affiliate_status,
         ];
-        $this->eligibilityIssues = $this->credentialEligibilityIssues($beneficiary->id);
+        $this->eligibilityIssues = $this->credentialEligibilityIssues($beneficiary);
         $this->issuedDate = now()->toDateString();
         $this->expiresAt = '';
         $this->saveError = null;
@@ -95,19 +95,13 @@ class BeneficiaryCredentialCreateForm extends Component
 
             $credential = DB::transaction(function () use ($beneficiaryId, $validated): CredentialBeneficiary {
                 $beneficiary = Beneficiary::query()->lockForUpdate()->findOrFail($beneficiaryId);
+                $issues = $this->credentialEligibilityIssues($beneficiary);
 
-                if (
-                    CredentialBeneficiary::query()
-                        ->where('beneficiary_id', $beneficiary->id)
-                        ->where('credential_status', 'VIGENTE')
-                        ->exists()
-                ) {
-                    $this->eligibilityIssues = [
-                        'Este familiar ya cuenta con una credencial vigente.',
-                    ];
+                if ($issues !== []) {
+                    $this->eligibilityIssues = $issues;
 
                     throw ValidationException::withMessages([
-                        'credential' => 'Este familiar ya cuenta con una credencial vigente.',
+                        'credential' => 'No se puede generar la credencial. Revisa los requisitos pendientes.',
                     ]);
                 }
 
@@ -154,14 +148,22 @@ class BeneficiaryCredentialCreateForm extends Component
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.issue'), 403);
     }
 
-    private function credentialEligibilityIssues(int $beneficiaryId): array
+    private function credentialEligibilityIssues(Beneficiary $beneficiary): array
     {
-        return CredentialBeneficiary::query()
-            ->where('beneficiary_id', $beneficiaryId)
+        $issues = [];
+
+        if (blank($beneficiary->curp) && ! $beneficiary->allowsCredentialWithoutCurp()) {
+            $issues[] = 'La CURP es obligatoria, excepto para un recién nacido registrado como R/N con parentesco Hijo o Hija.';
+        }
+
+        if (CredentialBeneficiary::query()
+            ->where('beneficiary_id', $beneficiary->id)
             ->where('credential_status', 'VIGENTE')
-            ->exists()
-                ? ['Este familiar ya cuenta con una credencial vigente.']
-                : [];
+            ->exists()) {
+            $issues[] = 'Este familiar ya cuenta con una credencial vigente.';
+        }
+
+        return $issues;
     }
 
     public function render()

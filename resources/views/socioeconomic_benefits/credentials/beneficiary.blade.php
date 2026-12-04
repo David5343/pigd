@@ -127,7 +127,7 @@
         .divider {
             position: absolute;
             top: -4%;
-            left: 50.8%;
+            left: 263.5pt;
             height: 108%;
             border-left: 1pt dashed #111;
         }
@@ -139,7 +139,7 @@
             bottom: 0;
             left: 0;
             z-index: 10;
-            border: 1px dotted #222;
+            border: 1pt dotted #222;
             pointer-events: none;
         }
 
