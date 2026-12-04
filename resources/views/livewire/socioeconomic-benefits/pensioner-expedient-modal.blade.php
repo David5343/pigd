@@ -1,6 +1,6 @@
 <div>
     @if ($isOpen && $expediente)
-        <div wire:click.self="close" wire:keydown.escape.window="close"
+        <div wire:click.self="close" wire:keydown.escape.window="handleEscape"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-expedient-title"
             class="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:items-center sm:p-6">
             <section
@@ -23,4 +23,5 @@
             </section>
         </div>
     @endif
+    @include('socioeconomic_benefits.partials.pensioner-credential-pdf-error-modal')
 </div>
