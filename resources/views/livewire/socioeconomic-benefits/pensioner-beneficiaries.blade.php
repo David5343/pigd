@@ -53,9 +53,8 @@
                         <th scope="col" class="whitespace-nowrap px-4 py-3">#</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Folio</th>
                         <th scope="col" class="px-4 py-3">Nombre del beneficiario</th>
-                        <th scope="col" class="px-4 py-3">Pensionado</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Parentesco</th>
-                        <th scope="col" class="whitespace-nowrap px-4 py-3">CURP</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3">CURP</th><th scope="col" class="px-4 py-3">Pensionado</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
                     </tr>
@@ -96,6 +95,8 @@
                             <td class="max-w-xs break-words px-4 py-3">
                                 {{ $nombreBeneficiario ?: 'Nombre no disponible' }}
                             </td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $item->relationship ?: '—' }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $item->curp ?: '—' }}</td>
                             <td class="max-w-xs break-words px-4 py-3">
                                 <div>{{ $nombrePensionado ?: 'No disponible' }}</div>
                                 @if (filled($item->pensioner?->noi_number))
@@ -104,8 +105,6 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $item->relationship ?: '—' }}</td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $item->curp ?: '—' }}</td>
                             <td class="whitespace-nowrap px-4 py-3 text-center">
                                 <span
                                     class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm {{ $estiloEstatus['badge'] }}">
