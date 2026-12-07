@@ -33,8 +33,8 @@ protected $description = 'Bloquea familiares mayores de 25 años y vence sus cre
     {
         Log::info('✅ Se ejecutó app:block-dependents-over-25-command ' . now());
         $this->info('Iniciando proceso de actualización...');
-        // fecha límite: hace 61 días (solo fecha)
-        $limitDate = Carbon::today()->subDays(61);
+        // Fecha límite: hace 60 días naturales (solo fecha).
+        $limitDate = Carbon::today()->subDays(60);
         $todayString = Carbon::today()->toDateString();
 
         try {

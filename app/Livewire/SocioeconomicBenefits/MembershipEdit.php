@@ -131,7 +131,6 @@ class MembershipEdit extends MembershipCreate
             $titular->start_date = $this->start_date;
             $titular->workplace_county_id = $this->workplace_county_id ?: null;
             $titular->register_motive = $this->nullableTrim($this->register_motive);
-            $titular->affiliation_status_id = $this->affiliation_status_id;
             $titular->observations = $this->nullableTrim($this->observations);
             $titular->last_name_1 = $this->sin_apellido_paterno
                 ? null

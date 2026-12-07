@@ -184,6 +184,21 @@
                                             <span class="sr-only">Abrir expediente electrónico</span>
                                             </button>
                                         @endcan
+                                        @can('socioeconomic-benefits.insureds.update')
+                                            @if (! in_array(mb_strtolower($estatus), ['baja', 'baja por aplicar'], true))
+                                                <button type="button" wire:click="openDeactivation({{ $item->id }})"
+                                                    title="Dar de baja titular"
+                                                    aria-label="Dar de baja a {{ $nombreTitular ?: 'titular' }}"
+                                                    class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                        stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M5 7h14M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                                                    </svg>
+                                                    <span class="sr-only">Dar de baja</span>
+                                                </button>
+                                            @endif
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -215,6 +230,9 @@
         @can('socioeconomic-benefits.insureds.signature.capture')
             <livewire:socioeconomic-benefits.insured-signature-capture />
         @endcan
+        @can('socioeconomic-benefits.insureds.update')
+            <livewire:socioeconomic-benefits.deactivation-form />
+        @endcan
         @can('socioeconomic-benefits.insureds.edit')
             <livewire:socioeconomic-benefits.membership-edit
                 :in-modal="true"
@@ -228,7 +246,7 @@
                 x-on:keydown.escape.window="$wire.dismissSuccessModal()"
                 role="dialog" aria-modal="true" aria-labelledby="insured-created-title"
                 aria-describedby="insured-created-message">
-                <section class="w-full max-w-md overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
+                <section class="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
                     wire:click.stop>
                     <div class="h-2 bg-[#651F34]"></div>
                     <div class="p-6 text-center sm:p-8">
@@ -248,6 +266,30 @@
                         <p id="insured-created-message" class="mt-3 text-sm leading-6 text-slate-600">
                             {{ $successMessage }}
                         </p>
+                        @if ($successRows !== [])
+                            <div class="mt-5 max-h-[50vh] overflow-x-auto overflow-y-auto rounded-lg border border-[#E7DFD9]">
+                                <table class="min-w-full text-left text-sm text-slate-700">
+                                    <thead class="sticky top-0 bg-[#F7F3EC] text-xs uppercase tracking-wide text-[#651F34]">
+                                        <tr>
+                                            <th scope="col" class="px-4 py-3">Tipo</th>
+                                            <th scope="col" class="px-4 py-3">Folio</th>
+                                            <th scope="col" class="px-4 py-3">Nombre completo</th>
+                                            <th scope="col" class="px-4 py-3">Estatus</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-neutral-200">
+                                        @foreach ($successRows as $record)
+                                            <tr>
+                                                <td class="whitespace-nowrap px-4 py-3">{{ $record['type'] }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3">{{ $record['file_number'] ?: '—' }}</td>
+                                                <td class="min-w-52 px-4 py-3">{{ $record['full_name'] ?: 'Nombre no disponible' }}</td>
+                                                <td class="whitespace-nowrap px-4 py-3">{{ $record['status'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
                         <button type="button" wire:click="dismissSuccessModal"
                             class="mt-7 inline-flex w-full items-center justify-center rounded-lg bg-[#651F34] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:w-auto sm:min-w-36">
                             Continuar

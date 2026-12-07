@@ -18,6 +18,8 @@ class Membership extends Component
 
     public ?string $successMessage = null;
 
+    public array $successRows = [];
+
     public string $successTitle = 'Titular registrado';
 
     public int $createModalInstance = 0;
@@ -27,6 +29,7 @@ class Membership extends Component
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.create'), 403);
 
         $this->successMessage = null;
+        $this->successRows = [];
         $this->createModalInstance++;
         $this->showingCreateModal = true;
     }
@@ -42,6 +45,16 @@ class Membership extends Component
 
         $this->dispatch('open-membership-edit', insuredId: $insuredId)
             ->to(MembershipEdit::class);
+    }
+
+    public function openDeactivation(int $insuredId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.update'), 403);
+
+        $this->successMessage = null;
+        $this->successRows = [];
+        $this->dispatch('open-insured-deactivation', insuredId: $insuredId)
+            ->to(DeactivationForm::class);
     }
 
     public function openExpedient(int $insuredId): void
@@ -88,6 +101,7 @@ class Membership extends Component
     {
         $this->successTitle = 'Titular registrado';
         $this->successMessage = $message;
+        $this->successRows = [];
         $this->showingCreateModal = false;
         $this->resetPage();
     }
@@ -96,12 +110,23 @@ class Membership extends Component
     {
         $this->successTitle = 'Titular actualizado';
         $this->successMessage = $message;
+        $this->successRows = [];
+        $this->resetPage();
+    }
+
+    #[\Livewire\Attributes\On('insured-deactivated')]
+    public function insuredDeactivated(string $message, array $records): void
+    {
+        $this->successTitle = 'Titular dado de baja';
+        $this->successMessage = $message;
+        $this->successRows = $records;
         $this->resetPage();
     }
 
     public function dismissSuccessModal(): void
     {
         $this->successMessage = null;
+        $this->successRows = [];
     }
 
     public function updatingSearch(): void

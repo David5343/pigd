@@ -205,15 +205,11 @@
             <x-input-error for="workplace_county_id" class="mt-1" />
         </div>
         <div class="flex min-w-0 basis-[8rem] grow-0 flex-col">
-            <label for="affiliation_status_id" class="text-sm font-medium text-gray-700">Estatus de afiliación</label>
-            <select wire:model="affiliation_status_id" id="affiliation_status_id" name="affiliation_status_id"
-                class="w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-gray-900 transition focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
-                <option value="">Elige...</option>
-                @foreach ($selectAffiliationStatuses as $affiliationStatus)
-                    <option value="{{ $affiliationStatus->id }}">{{ $affiliationStatus->name }}</option>
-                @endforeach
-            </select>
-            <x-input-error for="affiliation_status_id" class="mt-1" />
+            <label class="text-sm font-medium text-gray-700">Estatus de afiliación</label>
+            <p class="rounded-lg border border-[#D9CBC5] bg-[#F7F3EC] px-3 py-2 text-slate-600">
+                {{ $titularData['affiliation_status_name'] ?: 'Sin estatus' }}
+            </p>
+            <span class="mt-1 text-xs text-slate-500">El estatus se modifica desde la acción de baja correspondiente.</span>
         </div>
         <div class="flex w-full basis-full flex-col">
             <label for="mensaje" class="text-sm font-medium text-gray-700">Motivo de alta</label>

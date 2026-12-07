@@ -26,10 +26,9 @@ class FinalizePendingDeactivateCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Tarea programada que cambia el estado de afiliacion de Baja por aplicar
-    => Baja, transcurridos 60 dias, el dia 61 se ejecuta el cambio tanto en titulares
-    como en familiares y cambia de estatus a VENCIDA la credencial aunque su estatus sea VIGENTE
-    actualizando el campo expirates_at a la fecha del dia 61';
+    protected $description = 'Tarea programada que cambia el estatus de afiliación de Baja por aplicar a Baja
+    al cumplir 60 días naturales, tanto en familiares como en titulares pendientes, y vence sus credenciales
+    actualizando expires_at a la fecha de ejecución';
 
     /**
      * Execute the console command.
@@ -38,8 +37,8 @@ class FinalizePendingDeactivateCommand extends Command
     {
         Log::info('✅ Se ejecutó insureds:finalize-pending-deactivate-command ' . now());
         $this->info('Iniciando proceso de actualización...');
-        // fecha límite: hace 61 días (solo fecha)
-        $limitDate = Carbon::today()->subDays(61);
+        // Fecha límite: hace 60 días naturales (solo fecha).
+        $limitDate = Carbon::today()->subDays(60);
         $todayString = Carbon::today()->toDateString();
 
         try {
