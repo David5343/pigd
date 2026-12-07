@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckIfActive;
+use App\Http\Middleware\EnsureInstitutionalNoticeAccepted;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Agregar middlewares aquí
             $middleware->append(CheckIfActive::class);
             $middleware->alias([
+                'institutional-notice.accepted' => EnsureInstitutionalNoticeAccepted::class,
                 'role' => RoleMiddleware::class,
                 'permission' => PermissionMiddleware::class,
                 'role_or_permission' => RoleOrPermissionMiddleware::class,

@@ -1,6 +1,7 @@
 <?php
 
 
+use App\Http\Controllers\InstitutionalNoticeController;
 use App\Http\Controllers\Permissions\PermissionController;
 use App\Http\Controllers\Roles\RoleController;
 use App\Http\Controllers\Users\UserController;
@@ -11,11 +12,24 @@ Route::get('/', function () {
     // return view('welcome');
     return view('auth.login');
 });
+
+Route::middleware([
+    'auth:sanctum',
+    config('jetstream.auth_session'),
+    'verified',
+])->group(function () {
+    Route::get('/aviso-institucional', [InstitutionalNoticeController::class, 'show'])
+        ->name('institutional-notice.show');
+    Route::post('/aviso-institucional/aceptar', [InstitutionalNoticeController::class, 'accept'])
+        ->name('institutional-notice.accept');
+});
+
 Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
     'verified',
     CheckIfActive::class,
+    'institutional-notice.accepted',
 ])->group(function () {
 
     Route::get('/dashboard', function () {
