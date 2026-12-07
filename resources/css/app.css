@@ -5,3 +5,50 @@
 [x-cloak] {
     display: none;
 }
+
+@keyframes institutional-notice-backdrop-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes institutional-notice-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.institutional-notice-backdrop {
+    animation: institutional-notice-backdrop-in 900ms ease-out both;
+}
+
+.institutional-notice-dialog {
+    animation: institutional-notice-dialog-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.institutional-notice-content h2 {
+    border-bottom: 1px solid #e7dfd9;
+    padding-bottom: 0.4rem;
+    color: #651f34;
+}
+
+.institutional-notice-content li::marker {
+    color: #651f34;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .institutional-notice-backdrop,
+    .institutional-notice-dialog {
+        animation: none;
+    }
+}
