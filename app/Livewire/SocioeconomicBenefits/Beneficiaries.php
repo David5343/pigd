@@ -37,6 +37,15 @@ class Beneficiaries extends Component
             ->to(BeneficiaryEditForm::class);
     }
 
+    public function openDeactivation(int $beneficiaryId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.update'), 403);
+
+        $this->successMessage = null;
+        $this->dispatch('open-beneficiary-deactivation', beneficiaryId: $beneficiaryId)
+            ->to(BeneficiaryDeactivationForm::class);
+    }
+
     public function openPhotoCapture(int $beneficiaryId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture'), 403);
@@ -74,6 +83,14 @@ class Beneficiaries extends Component
     public function beneficiaryUpdated(string $message): void
     {
         $this->successTitle = 'Familiar actualizado';
+        $this->successMessage = $message;
+        $this->resetPage();
+    }
+
+    #[On('beneficiary-deactivated')]
+    public function beneficiaryDeactivated(string $message): void
+    {
+        $this->successTitle = 'Familiar dado de baja';
         $this->successMessage = $message;
         $this->resetPage();
     }

@@ -160,6 +160,21 @@
                                         <span class="sr-only">Abrir expediente</span>
                                     </button>
                                     @endcan
+                                    @can('socioeconomic-benefits.beneficiaries.update')
+                                        @if (in_array($item->affiliate_status, ['Activo', 'Baja por aplicar'], true) && $item->status === 'active')
+                                            <button type="button" wire:click="openDeactivation({{ $item->id }})"
+                                                title="Dar de baja familiar"
+                                                aria-label="Dar de baja a {{ $nombreFamiliar ?: 'familiar' }}"
+                                                class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M5 7h14M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                                                </svg>
+                                                <span class="sr-only">Dar de baja</span>
+                                            </button>
+                                        @endif
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
@@ -179,6 +194,9 @@
         @endcan
         @can('socioeconomic-benefits.beneficiaries.edit')
             <livewire:socioeconomic-benefits.beneficiary-edit-form />
+        @endcan
+        @can('socioeconomic-benefits.beneficiaries.update')
+            <livewire:socioeconomic-benefits.beneficiary-deactivation-form />
         @endcan
         @can('socioeconomic-benefits.beneficiaries.photo.capture')
             <livewire:socioeconomic-benefits.beneficiary-photo-capture />
