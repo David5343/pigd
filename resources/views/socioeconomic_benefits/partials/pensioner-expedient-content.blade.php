@@ -26,9 +26,15 @@
                     {{ $noiNumber ?: 'No disponible' }}
                 </p>
             </div>
-            <span class="inline-flex shrink-0 items-center self-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
-                {{ $estatus }}
-            </span>
+            <div class="flex shrink-0 flex-col items-center gap-3 self-center sm:items-end sm:self-start">
+                <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
+                    {{ $estatus }}
+                </span>
+                @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                    'type' => 'pensioner',
+                    'id' => $id,
+                ])
+            </div>
         </div>
         @if ($firmaUrl)
             <div class="border-t border-[#E7DFD9] px-5 py-4 sm:px-6">

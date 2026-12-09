@@ -11,6 +11,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
 {
     private const PERMISSIONS = [
         'socioeconomic-benefits.index', // Visibilidad del dropdown de Prestaciones.
+        'socioeconomic-benefits.expedients.pdf',
 
         'socioeconomic-benefits.insureds.index',
         'socioeconomic-benefits.insureds.create',
