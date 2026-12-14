@@ -103,7 +103,11 @@ class InsuredExpedientData
             ->implode(' ');
         $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.insureds.photo')
             || auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture');
-        $fotoDisponible = $canViewPhoto && app(InsuredCredentialMedia::class)->hasPhoto($titular);
+        $canViewSignature = auth()->user()?->can('socioeconomic-benefits.insureds.signature')
+            || auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture');
+        $media = app(InsuredCredentialMedia::class);
+        $fotoDisponible = $canViewPhoto && $media->hasPhoto($titular);
+        $firmaDisponible = $canViewSignature && $media->hasSignature($titular);
 
         return [
             'id' => $titular->id,
@@ -115,6 +119,9 @@ class InsuredExpedientData
                 ? route('socioeconomic-benefits.insureds.photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
             'fotoDisponible' => $fotoDisponible,
+            'firmaUrl' => $firmaDisponible
+                ? route('socioeconomic-benefits.insureds.signature', $titular->id)
+                : null,
         ];
     }
 

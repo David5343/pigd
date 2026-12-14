@@ -130,6 +130,12 @@ class MembershipController extends Controller
             ) && app(InsuredCredentialMedia::class)->hasPhoto($titular)
                 ? route('socioeconomic-benefits.insureds.photo', $titular->id)
                 : asset('images/icono_no_imagen.png'),
+            'firmaUrl' => (
+                auth()->user()?->can('socioeconomic-benefits.insureds.signature')
+                || auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture')
+            ) && app(InsuredCredentialMedia::class)->hasSignature($titular)
+                ? route('socioeconomic-benefits.insureds.signature', $titular->id)
+                : null,
             'datosAdscripcion' => $datosAdscripcion,
             'datosPersonales' => $datosPersonales,
             'datosDomicilio' => $datosDomicilio,

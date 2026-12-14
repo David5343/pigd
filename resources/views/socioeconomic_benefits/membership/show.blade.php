@@ -24,43 +24,52 @@
     <main class="min-h-screen bg-[#F7F3EC] py-8">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
             <div x-data="{ fotoAbierta: false }">
-                <section class="relative overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
-                    <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-                        <button type="button" @click="fotoAbierta = true"
-                            :aria-expanded="fotoAbierta.toString()" aria-haspopup="dialog"
-                            aria-label="Ampliar fotografía de {{ $nombreTitular ?: 'titular' }}"
-                            class="cursor-zoom-in self-center rounded-md focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:self-auto">
-                            <img src="{{ $fotoUrl }}"
-                                onerror="this.onerror=null;this.src='{{ asset('images/icono_no_imagen.png') }}';"
-                                alt="Fotografía de {{ $nombreTitular ?: 'titular' }}"
-                                class="h-32 w-24 rounded-md border border-[#E7DFD9] object-cover">
-                        </button>
+                <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
+                    <div class="relative">
+                        <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+                            <button type="button" @click="fotoAbierta = true"
+                                :aria-expanded="fotoAbierta.toString()" aria-haspopup="dialog"
+                                aria-label="Ampliar fotografía de {{ $nombreTitular ?: 'titular' }}"
+                                class="cursor-zoom-in self-center rounded-md focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:self-auto">
+                                <img src="{{ $fotoUrl }}"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/icono_no_imagen.png') }}';"
+                                    alt="Fotografía de {{ $nombreTitular ?: 'titular' }}"
+                                    class="h-32 w-24 rounded-md border border-[#E7DFD9] object-cover">
+                            </button>
 
-                        <div class="min-w-0 flex-1 text-center sm:text-left">
-                            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
-                            <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
-                                {{ $nombreTitular ?: 'Nombre no disponible' }}
-                            </h1>
-                            <p class="mt-3 text-sm text-gray-700">
-                                <span class="font-semibold text-gray-900">Folio de afiliación:</span>
-                                {{ $folioAfiliacion ?: 'No disponible' }}
-                            </p>
+                            <div class="min-w-0 flex-1 text-center sm:text-left">
+                                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
+                                <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
+                                    {{ $nombreTitular ?: 'Nombre no disponible' }}
+                                </h1>
+                                <p class="mt-3 text-sm text-gray-700">
+                                    <span class="font-semibold text-gray-900">Folio de afiliación:</span>
+                                    {{ $folioAfiliacion ?: 'No disponible' }}
+                                </p>
+                            </div>
+
+                            <div class="shrink-0 self-center sm:self-start">
+                                <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
+                                    {{ $estatus }}
+                                </span>
+                            </div>
                         </div>
-
-                        <div class="shrink-0 self-center sm:self-start">
-                            <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
-                                {{ $estatus }}
-                            </span>
+                        <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
+                            @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                                'type' => 'insured',
+                                'id' => $titularId,
+                                'iconOnly' => true,
+                                'filledIcon' => true,
+                            ])
                         </div>
                     </div>
-                    <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
-                        @include('socioeconomic_benefits.partials.expedient-pdf-button', [
-                            'type' => 'insured',
-                            'id' => $titularId,
-                            'iconOnly' => true,
-                            'filledIcon' => true,
-                        ])
-                    </div>
+                    @if ($firmaUrl)
+                        <div class="border-t border-[#E7DFD9] px-5 py-4 sm:px-6">
+                            <p class="mb-2 text-sm font-semibold text-gray-700">Firma registrada</p>
+                            <img src="{{ $firmaUrl }}" alt="Firma de {{ $nombreTitular ?: 'titular' }}"
+                                class="max-h-24 max-w-xs rounded border border-[#E7DFD9] bg-white object-contain p-2">
+                        </div>
+                    @endif
                 </section>
 
                 <div x-cloak x-show="fotoAbierta" x-transition.opacity

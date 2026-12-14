@@ -10,38 +10,47 @@
 @endphp
 
 <div class="space-y-6" x-data>
-    <section class="relative overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
-        <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-            @include('socioeconomic_benefits.partials.insured-expedient-photo-preview', [
-                'fotoDisponible' => $fotoDisponible,
-                'fotoDialogId' => 'insured-expedient-photo-title',
-                'fotoUrl' => $fotoUrl,
-                'nombreFotografiado' => $nombreTitular,
-            ])
-            <div class="min-w-0 flex-1 text-center sm:text-left">
-                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
-                <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
-                    {{ $nombreTitular ?: 'Nombre no disponible' }}
-                </h1>
-                <div class="mt-3 flex flex-col gap-2 text-sm text-gray-700 sm:flex-row sm:flex-wrap sm:gap-x-6">
-                    <p><span class="font-semibold text-gray-900">Folio de afiliación:</span> {{ $folioAfiliacion ?: 'No disponible' }}</p>
-                    <p><span class="font-semibold text-gray-900">Tipo de derechohabiente:</span> {{ $tipoDerechohabiente }}</p>
+    <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
+        <div class="relative">
+            <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+                @include('socioeconomic_benefits.partials.insured-expedient-photo-preview', [
+                    'fotoDisponible' => $fotoDisponible,
+                    'fotoDialogId' => 'insured-expedient-photo-title',
+                    'fotoUrl' => $fotoUrl,
+                    'nombreFotografiado' => $nombreTitular,
+                ])
+                <div class="min-w-0 flex-1 text-center sm:text-left">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
+                    <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
+                        {{ $nombreTitular ?: 'Nombre no disponible' }}
+                    </h1>
+                    <div class="mt-3 flex flex-col gap-2 text-sm text-gray-700 sm:flex-row sm:flex-wrap sm:gap-x-6">
+                        <p><span class="font-semibold text-gray-900">Folio de afiliación:</span> {{ $folioAfiliacion ?: 'No disponible' }}</p>
+                        <p><span class="font-semibold text-gray-900">Tipo de derechohabiente:</span> {{ $tipoDerechohabiente }}</p>
+                    </div>
+                </div>
+                <div class="shrink-0 self-center sm:self-start">
+                    <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
+                        {{ $estatus }}
+                    </span>
                 </div>
             </div>
-            <div class="shrink-0 self-center sm:self-start">
-                <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
-                    {{ $estatus }}
-                </span>
+            <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
+                @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                    'type' => 'insured',
+                    'id' => $id,
+                    'iconOnly' => true,
+                    'filledIcon' => true,
+                ])
             </div>
         </div>
-        <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
-            @include('socioeconomic_benefits.partials.expedient-pdf-button', [
-                'type' => 'insured',
-                'id' => $id,
-                'iconOnly' => true,
-                'filledIcon' => true,
-            ])
-        </div>
+        @if ($firmaUrl)
+            <div class="border-t border-[#E7DFD9] px-5 py-4 sm:px-6">
+                <p class="mb-2 text-sm font-semibold text-gray-700">Firma registrada</p>
+                <img src="{{ $firmaUrl }}" alt="Firma de {{ $nombreTitular ?: 'titular' }}"
+                    class="max-h-24 max-w-xs rounded border border-[#E7DFD9] bg-white object-contain p-2">
+            </div>
+        @endif
     </section>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
