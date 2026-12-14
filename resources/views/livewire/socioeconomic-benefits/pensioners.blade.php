@@ -70,7 +70,7 @@
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Tipo de pensión</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">RFC</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
-                        @canany(['socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
+                        @canany(['socioeconomic-benefits.pensioners.expedient.pdf', 'socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                             <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
                         @endcanany
                     </tr>
@@ -117,7 +117,7 @@
                                     {{ $estatus ?: 'Sin estatus' }}
                                 </span>
                             </td>
-                            @canany(['socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
+                            @canany(['socioeconomic-benefits.pensioners.expedient.pdf', 'socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <div class="flex min-w-max items-center justify-center gap-2">
                                         @can('socioeconomic-benefits.pensioners.edit')
@@ -213,13 +213,18 @@
                                                 <span class="sr-only">Abrir expediente electrónico</span>
                                             </button>
                                         @endcan
+                                        @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                                            'type' => 'pensioner',
+                                            'id' => $item->id,
+                                            'iconOnly' => true,
+                                        ])
                                     </div>
                                 </td>
                             @endcanany
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 6 + ((auth()->user()?->can('socioeconomic-benefits.pensioners.show') || auth()->user()?->can('socioeconomic-benefits.pensioners.edit') || auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') || auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture')) ? 1 : 0) }}"
+                            <td colspan="{{ 6 + ((auth()->user()?->can('socioeconomic-benefits.pensioners.expedient.pdf') || auth()->user()?->can('socioeconomic-benefits.pensioners.show') || auth()->user()?->can('socioeconomic-benefits.pensioners.edit') || auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') || auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture')) ? 1 : 0) }}"
                                 class="px-6 py-8 text-center text-gray-500">
                                 No se encontraron pensionados que coincidan con la búsqueda.
                             </td>
