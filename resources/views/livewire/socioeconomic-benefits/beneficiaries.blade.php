@@ -160,6 +160,11 @@
                                         <span class="sr-only">Abrir expediente</span>
                                     </button>
                                     @endcan
+                                    @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                                        'type' => 'beneficiary',
+                                        'id' => $item->id,
+                                        'iconOnly' => true,
+                                    ])
                                     @can('socioeconomic-benefits.beneficiaries.update')
                                         @if (in_array($item->affiliate_status, ['Activo', 'Baja por aplicar'], true) && $item->status === 'active')
                                             <button type="button" wire:click="openDeactivation({{ $item->id }})"
