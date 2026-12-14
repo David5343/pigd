@@ -34,7 +34,7 @@
                 </span>
             </div>
         </div>
-        <div class="absolute bottom-[2mm] right-[2mm] z-10">
+        <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
             @include('socioeconomic_benefits.partials.expedient-pdf-button', [
                 'type' => 'insured',
                 'id' => $id,
