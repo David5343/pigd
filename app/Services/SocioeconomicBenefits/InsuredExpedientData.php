@@ -42,6 +42,10 @@ class InsuredExpedientData
             'Lugar de trabajo' => $titular->workplaceCounty?->name,
             'Motivo de registro' => $titular->register_motive,
             'Observaciones' => $titular->observations,
+            'Fecha de baja en la dependencia' => $this->formatDate($titular->inactive_date_dependency),
+            'Fecha de baja en el sistema' => $this->formatDate($titular->inactive_date),
+            'Motivo de baja' => $titular->inactive_motive,
+            'Referencia de baja' => $titular->inactive_reference,
         ];
 
         $datosPersonales = [

@@ -84,8 +84,6 @@ class MembershipController extends Controller
             'Fecha de baja en la dependencia' => $this->formatDate($titular->inactive_date_dependency),
             'Fecha de baja en el sistema' => $this->formatDate($titular->inactive_date),
             'Motivo de baja' => $titular->inactive_motive,
-            'Fecha de reingreso' => $this->formatDate($titular->reentry_date),
-            'Estatus del registro' => $titular->status,
         ];
 
         $familiares = auth()->user()?->can('socioeconomic-benefits.insureds.families.view')
