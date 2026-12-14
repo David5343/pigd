@@ -24,7 +24,7 @@
     <main class="min-h-screen bg-[#F7F3EC] py-8">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
             <div x-data="{ fotoAbierta: false }">
-                <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
+                <section class="relative overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
                     <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
                         <button type="button" @click="fotoAbierta = true"
                             :aria-expanded="fotoAbierta.toString()" aria-haspopup="dialog"
@@ -47,15 +47,19 @@
                             </p>
                         </div>
 
-                        <div class="flex shrink-0 flex-col items-center gap-3 self-center sm:items-end sm:self-start">
+                        <div class="shrink-0 self-center sm:self-start">
                             <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
                                 {{ $estatus }}
                             </span>
-                            @include('socioeconomic_benefits.partials.expedient-pdf-button', [
-                                'type' => 'insured',
-                                'id' => $titularId,
-                            ])
                         </div>
+                    </div>
+                    <div class="absolute bottom-[2mm] right-[2mm] z-10">
+                        @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                            'type' => 'insured',
+                            'id' => $titularId,
+                            'iconOnly' => true,
+                            'filledIcon' => true,
+                        ])
                     </div>
                 </section>
 

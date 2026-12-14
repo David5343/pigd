@@ -1,5 +1,6 @@
 @php
     $iconOnly = $iconOnly ?? false;
+    $filledIcon = $filledIcon ?? false;
     $pdfPermission = match ($type) {
         'insured' => 'socioeconomic-benefits.insureds.expedient.pdf',
         'beneficiary' => 'socioeconomic-benefits.beneficiaries.expedient.pdf',
@@ -13,11 +14,13 @@
     @can($pdfPermission)
         <a href="{{ route('socioeconomic-benefits.expedients.pdf', [$type, $id]) }}"
             target="_blank" rel="noopener"
-            title="Imprimir expediente"
-            aria-label="Imprimir expediente electrónico"
-            class="inline-flex items-center {{ $iconOnly
-                ? 'justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm hover:border-[#651F34] hover:bg-[#F7F3EC]'
-                : 'gap-2 rounded-md border border-[#651F34] bg-[#651F34] px-3 py-2 text-sm font-semibold text-white hover:bg-[#501729]' }} transition focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2">
+        title="Imprimir expediente"
+        aria-label="Imprimir expediente electrónico"
+        class="inline-flex items-center {{ $iconOnly
+            ? ($filledIcon
+                ? 'justify-center rounded-lg border border-[#651F34] bg-[#651F34] p-2 text-white shadow-sm hover:bg-[#501729]'
+                : 'justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm hover:border-[#651F34] hover:bg-[#F7F3EC]')
+            : 'gap-2 rounded-md border border-[#651F34] bg-[#651F34] px-3 py-2 text-sm font-semibold text-white hover:bg-[#501729]' }} transition focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                 stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round"
