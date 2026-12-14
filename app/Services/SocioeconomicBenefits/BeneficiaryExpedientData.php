@@ -47,7 +47,6 @@ class BeneficiaryExpedientData
             'Fecha de baja' => $this->formatDate($familiar->inactive_date),
             'Motivo de baja' => $familiar->inactive_motive,
             'Referencia de baja' => $familiar->inactive_reference,
-            'Fecha de reingreso' => $this->formatDate($familiar->reentry_date),
         ];
 
         $datosTitular = $titular ? [
