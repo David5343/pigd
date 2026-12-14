@@ -17,11 +17,17 @@ use Illuminate\Http\Response;
 
 class ExpedientPdfController extends Controller
 {
-    private const PDF_PERMISSION = 'socioeconomic-benefits.expedients.pdf';
+    private const PDF_PERMISSIONS = [
+        'insured' => 'socioeconomic-benefits.insureds.expedient.pdf',
+        'beneficiary' => 'socioeconomic-benefits.beneficiaries.expedient.pdf',
+        'pensioner' => 'socioeconomic-benefits.pensioners.expedient.pdf',
+        'pensioner-beneficiary' => 'socioeconomic-benefits.pensioner-beneficiaries.expedient.pdf',
+    ];
 
     public function show(string $type, int $id): Response
     {
-        abort_unless(auth()->user()?->can(self::PDF_PERMISSION), 403);
+        $permission = self::PDF_PERMISSIONS[$type] ?? null;
+        abort_unless($permission && auth()->user()?->can($permission), 403);
 
         [$expedient, $record, $photoPermission, $name, $folioLabel, $folio, $status, $typeLabel] =
             $this->expedientFor($type, $id);

@@ -58,7 +58,6 @@ Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/cred
     ->name('socioeconomic-benefits.pensioner-beneficiaries.credentials.pdf');
 Route::get('/socioeconomic_benefits/expedients/{type}/{id}/pdf', [ExpedientPdfController::class, 'show'])
     ->whereIn('type', ['insured', 'beneficiary', 'pensioner', 'pensioner-beneficiary'])
-    ->middleware('permission:socioeconomic-benefits.expedients.pdf')
     ->name('socioeconomic-benefits.expedients.pdf');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/signature', [InsuredSignatureController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.insureds.signature|socioeconomic-benefits.insureds.signature.capture')

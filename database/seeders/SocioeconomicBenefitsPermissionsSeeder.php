@@ -9,13 +9,22 @@ use Spatie\Permission\PermissionRegistrar;
 
 class SocioeconomicBenefitsPermissionsSeeder extends Seeder
 {
+    private const LEGACY_EXPEDIENT_PDF_PERMISSION = 'socioeconomic-benefits.expedients.pdf';
+
+    private const EXPEDIENT_PDF_PERMISSIONS = [
+        'socioeconomic-benefits.insureds.expedient.pdf',
+        'socioeconomic-benefits.beneficiaries.expedient.pdf',
+        'socioeconomic-benefits.pensioners.expedient.pdf',
+        'socioeconomic-benefits.pensioner-beneficiaries.expedient.pdf',
+    ];
+
     private const PERMISSIONS = [
         'socioeconomic-benefits.index', // Visibilidad del dropdown de Prestaciones.
-        'socioeconomic-benefits.expedients.pdf',
 
         'socioeconomic-benefits.insureds.index',
         'socioeconomic-benefits.insureds.create',
         'socioeconomic-benefits.insureds.show',
+        'socioeconomic-benefits.insureds.expedient.pdf',
         'socioeconomic-benefits.insureds.edit',
         'socioeconomic-benefits.insureds.update',
         'socioeconomic-benefits.insureds.families.view',
@@ -31,6 +40,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.beneficiaries.index',
         'socioeconomic-benefits.beneficiaries.create',
         'socioeconomic-benefits.beneficiaries.show',
+        'socioeconomic-benefits.beneficiaries.expedient.pdf',
         'socioeconomic-benefits.beneficiaries.edit',
         'socioeconomic-benefits.beneficiaries.update',
         'socioeconomic-benefits.beneficiaries.photo',
@@ -43,6 +53,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.pensioners.index',
         'socioeconomic-benefits.pensioners.create',
         'socioeconomic-benefits.pensioners.show',
+        'socioeconomic-benefits.pensioners.expedient.pdf',
         'socioeconomic-benefits.pensioners.edit',
         'socioeconomic-benefits.pensioners.update',
         'socioeconomic-benefits.pensioners.photo',
@@ -58,6 +69,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.pensioner-beneficiaries.edit',
         'socioeconomic-benefits.pensioner-beneficiaries.update',
         'socioeconomic-benefits.pensioner-beneficiaries.show',
+        'socioeconomic-benefits.pensioner-beneficiaries.expedient.pdf',
         'socioeconomic-benefits.pensioner-beneficiaries.photo',
         'socioeconomic-benefits.pensioner-beneficiaries.photo.capture',
         'socioeconomic-benefits.pensioner-beneficiaries.credentials.view',
@@ -105,8 +117,77 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
                     ['category' => 'PrestacionesSocioEconomicas']
                 );
             }
+
+            $this->migrateLegacyExpedientPdfPermission();
         });
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    private function migrateLegacyExpedientPdfPermission(): void
+    {
+        $legacyPermission = Permission::query()
+            ->where('name', self::LEGACY_EXPEDIENT_PDF_PERMISSION)
+            ->where('guard_name', 'web')
+            ->first();
+
+        if (! $legacyPermission) {
+            return;
+        }
+
+        $permissionIds = Permission::query()
+            ->whereIn('name', self::EXPEDIENT_PDF_PERMISSIONS)
+            ->where('guard_name', 'web')
+            ->pluck('id');
+
+        $tableNames = config('permission.table_names');
+        $columnNames = config('permission.column_names');
+        $permissionKey = $columnNames['permission_pivot_key'] ?? 'permission_id';
+        $roleKey = $columnNames['role_pivot_key'] ?? 'role_id';
+        $modelKey = $columnNames['model_morph_key'] ?? 'model_id';
+
+        $roleAssignments = DB::table($tableNames['role_has_permissions'])
+            ->where($permissionKey, $legacyPermission->id)
+            ->get([$roleKey]);
+        $modelAssignments = DB::table($tableNames['model_has_permissions'])
+            ->where($permissionKey, $legacyPermission->id)
+            ->get();
+
+        foreach ($permissionIds as $permissionId) {
+            $roleRows = $roleAssignments
+                ->map(fn ($assignment) => [
+                    $permissionKey => $permissionId,
+                    $roleKey => $assignment->{$roleKey},
+                ])
+                ->all();
+
+            if ($roleRows !== []) {
+                DB::table($tableNames['role_has_permissions'])->insertOrIgnore($roleRows);
+            }
+
+            foreach ($modelAssignments as $assignment) {
+                $modelRow = [
+                    $permissionKey => $permissionId,
+                    'model_type' => $assignment->model_type,
+                    $modelKey => $assignment->{$modelKey},
+                ];
+
+                if (config('permission.teams')) {
+                    $teamKey = $columnNames['team_foreign_key'] ?? 'team_id';
+                    $modelRow[$teamKey] = $assignment->{$teamKey};
+                }
+
+                DB::table($tableNames['model_has_permissions'])->insertOrIgnore($modelRow);
+            }
+        }
+
+        DB::table($tableNames['role_has_permissions'])
+            ->where($permissionKey, $legacyPermission->id)
+            ->delete();
+        DB::table($tableNames['model_has_permissions'])
+            ->where($permissionKey, $legacyPermission->id)
+            ->delete();
+
+        $legacyPermission->delete();
     }
 }
