@@ -9,30 +9,36 @@
 
 <div class="space-y-6">
     <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
-        <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-            @include('socioeconomic_benefits.partials.pensioner-expedient-photo-preview', [
-                'fotoDisponible' => $fotoDisponible,
-                'fotoDialogId' => 'pensioner-expedient-photo-title',
-                'fotoUrl' => $fotoUrl,
-                'nombreFotografiado' => $nombrePensionado,
-            ])
-            <div class="min-w-0 flex-1 text-center sm:text-left">
-                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
-                <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
-                    {{ $nombrePensionado ?: 'Nombre no disponible' }}
-                </h1>
-                <p class="mt-3 text-sm text-gray-700">
-                    <span class="font-semibold text-gray-900">Número de pensión (NOI):</span>
-                    {{ $noiNumber ?: 'No disponible' }}
-                </p>
+        <div class="relative">
+            <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+                @include('socioeconomic_benefits.partials.pensioner-expedient-photo-preview', [
+                    'fotoDisponible' => $fotoDisponible,
+                    'fotoDialogId' => 'pensioner-expedient-photo-title',
+                    'fotoUrl' => $fotoUrl,
+                    'nombreFotografiado' => $nombrePensionado,
+                ])
+                <div class="min-w-0 flex-1 text-center sm:text-left">
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">Expediente electrónico</p>
+                    <h1 class="mt-1 text-2xl font-bold text-[#651F34] sm:text-3xl">
+                        {{ $nombrePensionado ?: 'Nombre no disponible' }}
+                    </h1>
+                    <p class="mt-3 text-sm text-gray-700">
+                        <span class="font-semibold text-gray-900">Número de pensión (NOI):</span>
+                        {{ $noiNumber ?: 'No disponible' }}
+                    </p>
+                </div>
+                <div class="shrink-0 self-center sm:self-start">
+                    <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
+                        {{ $estatus }}
+                    </span>
+                </div>
             </div>
-            <div class="flex shrink-0 flex-col items-center gap-3 self-center sm:items-end sm:self-start">
-                <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
-                    {{ $estatus }}
-                </span>
+            <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
                 @include('socioeconomic_benefits.partials.expedient-pdf-button', [
                     'type' => 'pensioner',
                     'id' => $id,
+                    'iconOnly' => true,
+                    'filledIcon' => true,
                 ])
             </div>
         </div>
