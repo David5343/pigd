@@ -8,7 +8,7 @@
 @endphp
 
 <div class="space-y-6">
-    <section class="overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
+    <section class="relative overflow-hidden rounded-xl border border-[#E7DFD9] bg-white shadow-sm">
         <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
             @include('socioeconomic_benefits.partials.pensioner-beneficiary-expedient-photo-preview', [
                 'fotoDisponible' => $fotoDisponible,
@@ -26,15 +26,19 @@
                     <p><span class="font-semibold text-gray-900">Tipo:</span> Familiar de pensionado</p>
                 </div>
             </div>
-            <div class="flex shrink-0 flex-col items-center gap-3 self-center sm:items-end sm:self-start">
+            <div class="shrink-0 self-center sm:self-start">
                 <span class="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {{ $claseEstatus }}">
                     {{ $estatus }}
                 </span>
-                @include('socioeconomic_benefits.partials.expedient-pdf-button', [
-                    'type' => 'pensioner-beneficiary',
-                    'id' => $id,
-                ])
             </div>
+        </div>
+        <div class="absolute bottom-[2mm] right-5 z-10 sm:right-6">
+            @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                'type' => 'pensioner-beneficiary',
+                'id' => $id,
+                'iconOnly' => true,
+                'filledIcon' => true,
+            ])
         </div>
     </section>
 
