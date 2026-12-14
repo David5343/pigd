@@ -41,7 +41,6 @@ class PensionerBeneficiaryExpedientData
                 'Fecha de baja' => $this->formatDate($beneficiary->inactive_date),
                 'Motivo de baja' => $beneficiary->inactive_motive,
                 'Referencia de baja' => $beneficiary->inactive_reference,
-                'Fecha de reingreso' => $this->formatDate($beneficiary->reentry_date),
             ],
             'datosPersonales' => [
                 'Fecha de nacimiento' => $this->formatDate($beneficiary->birthday),
