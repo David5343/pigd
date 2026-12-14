@@ -188,6 +188,11 @@
                                         <span class="sr-only">Abrir expediente</span>
                                     </button>
                                 @endcan
+                                @include('socioeconomic_benefits.partials.expedient-pdf-button', [
+                                    'type' => 'pensioner-beneficiary',
+                                    'id' => $item->id,
+                                    'iconOnly' => true,
+                                ])
                                 </div>
                             </td>
                         </tr>
