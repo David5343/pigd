@@ -71,7 +71,7 @@ it('gives a deceased insured an immediate baja and credential expiry while depen
     DB::beginTransaction();
 
     try {
-        $user = authorizeDeactivation('socioeconomic-benefits.insureds.update');
+        $user = authorizeDeactivation('socioeconomic-benefits.insureds.deactivate');
         $activeStatus = affiliationStatusForDeactivation('Activo');
         affiliationStatusForDeactivation('Baja');
         affiliationStatusForDeactivation('Baja por aplicar');

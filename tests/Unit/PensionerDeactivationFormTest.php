@@ -19,7 +19,7 @@ function authorizePensionerDeactivation(): User
     $user = User::factory()->create();
     test()->actingAs($user);
     $user->givePermissionTo(Permission::firstOrCreate(
-        ['name' => 'socioeconomic-benefits.pensioners.update', 'guard_name' => 'web'],
+        ['name' => 'socioeconomic-benefits.pensioners.deactivate', 'guard_name' => 'web'],
         ['category' => 'PrestacionesSocioEconomicas']
     ));
 

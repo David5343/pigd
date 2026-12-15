@@ -165,7 +165,7 @@
                                         'id' => $item->id,
                                         'iconOnly' => true,
                                     ])
-                                    @can('socioeconomic-benefits.beneficiaries.update')
+                                    @can('socioeconomic-benefits.beneficiaries.deactivate')
                                         @if (in_array($item->affiliate_status, ['Activo', 'Baja por aplicar'], true) && $item->status === 'active')
                                             <button type="button" wire:click="openDeactivation({{ $item->id }})"
                                                 title="Dar de baja familiar"
@@ -200,7 +200,7 @@
         @can('socioeconomic-benefits.beneficiaries.edit')
             <livewire:socioeconomic-benefits.beneficiary-edit-form />
         @endcan
-        @can('socioeconomic-benefits.beneficiaries.update')
+        @can('socioeconomic-benefits.beneficiaries.deactivate')
             <livewire:socioeconomic-benefits.beneficiary-deactivation-form />
         @endcan
         @can('socioeconomic-benefits.beneficiaries.photo.capture')

@@ -161,7 +161,7 @@ class PensionerDeactivationForm extends Component
 
     private function authorizeDeactivation(): void
     {
-        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.update'), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.deactivate'), 403);
     }
 
     private function fullName(Pensioner $pensioner): string

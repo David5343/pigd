@@ -35,7 +35,7 @@ class Pensioners extends Component
 
     public function openDeactivationModal(int $pensionerId): void
     {
-        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.update'), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.deactivate'), 403);
 
         $this->successMessage = null;
         $this->dispatch('open-pensioner-deactivation', pensionerId: $pensionerId)

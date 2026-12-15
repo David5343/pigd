@@ -189,7 +189,7 @@
                                             'id' => $item->id,
                                             'iconOnly' => true,
                                         ])
-                                        @can('socioeconomic-benefits.insureds.update')
+                                        @can('socioeconomic-benefits.insureds.deactivate')
                                             @if (! in_array(mb_strtolower($estatus), ['baja', 'baja por aplicar'], true))
                                                 <button type="button" wire:click="openDeactivation({{ $item->id }})"
                                                     title="Dar de baja titular"
@@ -235,7 +235,7 @@
         @can('socioeconomic-benefits.insureds.signature.capture')
             <livewire:socioeconomic-benefits.insured-signature-capture />
         @endcan
-        @can('socioeconomic-benefits.insureds.update')
+        @can('socioeconomic-benefits.insureds.deactivate')
             <livewire:socioeconomic-benefits.deactivation-form />
         @endcan
         @can('socioeconomic-benefits.insureds.edit')

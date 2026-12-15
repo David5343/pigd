@@ -18,7 +18,7 @@ function authorizeManualBeneficiaryDeactivation(): User
     $user = User::factory()->create();
     test()->actingAs($user);
     $user->givePermissionTo(Permission::firstOrCreate(
-        ['name' => 'socioeconomic-benefits.beneficiaries.update', 'guard_name' => 'web'],
+        ['name' => 'socioeconomic-benefits.beneficiaries.deactivate', 'guard_name' => 'web'],
         ['category' => 'PrestacionesSocioEconomicas']
     ));
 

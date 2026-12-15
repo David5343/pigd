@@ -50,7 +50,7 @@ class DeactivationForm extends Component
     #[On('open-insured-deactivation')]
     public function openForInsured(int $insuredId): void
     {
-        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.update'), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.deactivate'), 403);
 
         $insured = Insured::with('affiliationStatus')->findOrFail($insuredId);
         $this->assertCanDeactivateStatus($insured->affiliationStatus?->name);
@@ -72,7 +72,7 @@ class DeactivationForm extends Component
     public function save(): void
     {
         abort_unless($this->isOpen && $this->insuredId, 404);
-        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.update'), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.deactivate'), 403);
 
         $validated = $this->validate([
             'inactiveDate' => ['required', 'date'],

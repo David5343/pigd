@@ -39,7 +39,7 @@ class Beneficiaries extends Component
 
     public function openDeactivation(int $beneficiaryId): void
     {
-        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.update'), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.deactivate'), 403);
 
         $this->successMessage = null;
         $this->dispatch('open-beneficiary-deactivation', beneficiaryId: $beneficiaryId)

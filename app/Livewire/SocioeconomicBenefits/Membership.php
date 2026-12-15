@@ -49,7 +49,7 @@ class Membership extends Component
 
     public function openDeactivation(int $insuredId): void
     {
-        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.update'), 403);
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.deactivate'), 403);
 
         $this->successMessage = null;
         $this->successRows = [];
