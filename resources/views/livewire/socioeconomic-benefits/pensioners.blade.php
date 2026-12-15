@@ -70,7 +70,7 @@
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Tipo de pensión</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">RFC</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
-                        @canany(['socioeconomic-benefits.pensioners.expedient.pdf', 'socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
+                        @canany(['socioeconomic-benefits.pensioners.expedient.pdf', 'socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.update', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                             <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
                         @endcanany
                     </tr>
@@ -117,7 +117,7 @@
                                     {{ $estatus ?: 'Sin estatus' }}
                                 </span>
                             </td>
-                            @canany(['socioeconomic-benefits.pensioners.expedient.pdf', 'socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
+                            @canany(['socioeconomic-benefits.pensioners.expedient.pdf', 'socioeconomic-benefits.pensioners.show', 'socioeconomic-benefits.pensioners.edit', 'socioeconomic-benefits.pensioners.update', 'socioeconomic-benefits.pensioners.families.view', 'socioeconomic-benefits.pensioners.credentials.view', 'socioeconomic-benefits.pensioners.photo.capture', 'socioeconomic-benefits.pensioners.signature.capture'])
                                 <td class="whitespace-nowrap px-4 py-3">
                                     <div class="flex min-w-max items-center justify-center gap-2">
                                         @can('socioeconomic-benefits.pensioners.edit')
@@ -218,13 +218,29 @@
                                             'id' => $item->id,
                                             'iconOnly' => true,
                                         ])
+                                        @can('socioeconomic-benefits.pensioners.update')
+                                            @if ($item->status === 'Activo')
+                                                <button type="button" wire:click="openDeactivationModal({{ $item->id }})"
+                                                    title="Dar de baja pensionado"
+                                                    aria-label="Dar de baja a {{ $nombrePensionado ?: 'pensionado' }}"
+                                                    aria-haspopup="dialog"
+                                                    class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                        stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M5 7h14M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                                                    </svg>
+                                                    <span class="sr-only">Dar de baja pensionado</span>
+                                                </button>
+                                            @endif
+                                        @endcan
                                     </div>
                                 </td>
                             @endcanany
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ 6 + ((auth()->user()?->can('socioeconomic-benefits.pensioners.expedient.pdf') || auth()->user()?->can('socioeconomic-benefits.pensioners.show') || auth()->user()?->can('socioeconomic-benefits.pensioners.edit') || auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') || auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture')) ? 1 : 0) }}"
+            <td colspan="{{ 6 + ((auth()->user()?->can('socioeconomic-benefits.pensioners.expedient.pdf') || auth()->user()?->can('socioeconomic-benefits.pensioners.show') || auth()->user()?->can('socioeconomic-benefits.pensioners.edit') || auth()->user()?->can('socioeconomic-benefits.pensioners.update') || auth()->user()?->can('socioeconomic-benefits.pensioners.families.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view') || auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture') || auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture')) ? 1 : 0) }}"
                                 class="px-6 py-8 text-center text-gray-500">
                                 No se encontraron pensionados que coincidan con la búsqueda.
                             </td>
@@ -240,11 +256,42 @@
         <livewire:socioeconomic-benefits.pensioner-edit-form />
         <livewire:socioeconomic-benefits.pensioner-photo-capture />
         <livewire:socioeconomic-benefits.pensioner-signature-capture />
+        @can('socioeconomic-benefits.pensioners.update')
+            <livewire:socioeconomic-benefits.pensioner-deactivation-form />
+        @endcan
 
         <livewire:socioeconomic-benefits.pensioner-families-modal />
         <livewire:socioeconomic-benefits.pensioner-expedient-modal />
         @can('socioeconomic-benefits.pensioners.credentials.view')
             <livewire:socioeconomic-benefits.pensioner-credentials-modal />
         @endcan
+
+        @if ($successMessage)
+            <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+                wire:click.self="dismissSuccessMessage"
+                x-on:keydown.escape.window="$wire.dismissSuccessMessage()"
+                role="dialog" aria-modal="true" aria-labelledby="pensioner-deactivation-success-title">
+                <section class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
+                    wire:click.stop>
+                    <div class="h-2 bg-[#651F34]"></div>
+                    <div class="p-6 text-center sm:p-8">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" class="h-9 w-9" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
+                            </svg>
+                        </div>
+                        <h2 id="pensioner-deactivation-success-title" class="mt-5 text-2xl font-bold text-[#651F34]">
+                            Baja registrada
+                        </h2>
+                        <p class="mt-3 text-sm leading-6 text-slate-600">{{ $successMessage }}</p>
+                        <button type="button" wire:click="dismissSuccessMessage"
+                            class="mt-7 inline-flex items-center justify-center rounded-lg bg-[#651F34] px-5 py-3 text-sm font-semibold text-white hover:bg-[#4F1728]">
+                            Continuar
+                        </button>
+                    </div>
+                </section>
+            </div>
+        @endif
     </section>
 </div>

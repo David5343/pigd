@@ -33,6 +33,7 @@ class Pensioner extends Model
         'email',
         'address',
         'inactive_date',
+        'inactive_motive',
         'photo',
         'signature',
         'status',

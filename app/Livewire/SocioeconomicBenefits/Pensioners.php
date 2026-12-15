@@ -15,6 +15,8 @@ class Pensioners extends Component
 
     public int $numberRows = 10;
 
+    public ?string $successMessage = null;
+
     public function openCreateModal(): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.create'), 403);
@@ -29,6 +31,27 @@ class Pensioners extends Component
 
         $this->dispatch('open-pensioner-edit-form', pensionerId: $pensionerId)
             ->to(PensionerEditForm::class);
+    }
+
+    public function openDeactivationModal(int $pensionerId): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.update'), 403);
+
+        $this->successMessage = null;
+        $this->dispatch('open-pensioner-deactivation', pensionerId: $pensionerId)
+            ->to(PensionerDeactivationForm::class);
+    }
+
+    #[On('pensioner-deactivated')]
+    public function pensionerDeactivated(string $message): void
+    {
+        $this->successMessage = $message;
+        $this->resetPage();
+    }
+
+    public function dismissSuccessMessage(): void
+    {
+        $this->successMessage = null;
     }
 
     #[On('pensioner-created')]
