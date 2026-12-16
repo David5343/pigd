@@ -2,11 +2,15 @@
 
 namespace App\Livewire\SocioeconomicBenefits;
 
-use App\Services\SocioeconomicBenefits\InsuredExpedientData;
+use App\Models\SocioeconomicBenefits\CredentialInsured;
 use App\Services\SocioeconomicBenefits\InsuredCredentialPdfReadiness;
+use App\Services\SocioeconomicBenefits\InsuredExpedientData;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Throwable;
 
 class InsuredCredentialsModal extends Component
 {
@@ -17,6 +21,9 @@ class InsuredCredentialsModal extends Component
 
     #[Locked]
     public ?int $insuredId = null;
+
+    #[Locked]
+    public ?int $credentialIdPendingExpiry = null;
 
     #[Locked]
     public bool $canCreateCredential = false;
@@ -40,6 +47,7 @@ class InsuredCredentialsModal extends Component
         $this->showCreateCredentialModal = false;
         $this->successMessage = null;
         $this->credentialPdfErrorMessage = null;
+        $this->credentialIdPendingExpiry = null;
         $this->isOpen = true;
     }
 
@@ -68,6 +76,72 @@ class InsuredCredentialsModal extends Component
         $this->credentialPdfErrorMessage = null;
     }
 
+    public function requestCredentialExpiry(int $credentialId): void
+    {
+        $this->authorizeCredentialExpiry();
+        abort_unless($this->isOpen && $this->insuredId, 404);
+
+        $credential = CredentialInsured::query()
+            ->where('insured_id', $this->insuredId)
+            ->findOrFail($credentialId);
+
+        abort_unless(mb_strtoupper(trim((string) $credential->credential_status)) === 'VIGENTE', 422);
+
+        $this->credentialIdPendingExpiry = $credentialId;
+    }
+
+    public function cancelCredentialExpiry(): void
+    {
+        $this->credentialIdPendingExpiry = null;
+    }
+
+    public function confirmCredentialExpiry(): void
+    {
+        $credentialId = $this->credentialIdPendingExpiry;
+        abort_unless($credentialId, 404);
+
+        $this->credentialIdPendingExpiry = null;
+        $this->expireCredential($credentialId);
+    }
+
+    public function expireCredential(int $credentialId): void
+    {
+        $this->authorizeCredentialExpiry();
+        abort_unless($this->isOpen && $this->insuredId, 404);
+
+        try {
+            $credentialNumber = DB::transaction(function () use ($credentialId): string {
+                $credential = CredentialInsured::query()
+                    ->where('insured_id', $this->insuredId)
+                    ->lockForUpdate()
+                    ->findOrFail($credentialId);
+
+                if (mb_strtoupper(trim((string) $credential->credential_status)) !== 'VIGENTE') {
+                    abort(422, 'Solo se pueden vencer credenciales con estatus VIGENTE.');
+                }
+
+                $credential->credential_status = 'VENCIDA';
+                $credential->expires_at = now()->startOfDay();
+                $credential->modified_by = auth()->user()?->email;
+                $credential->save();
+
+                return (string) $credential->id;
+            }, 3);
+
+            $this->expediente = app(InsuredExpedientData::class)
+                ->credencialesForId($this->insuredId);
+            $this->successMessage = "La credencial {$credentialNumber} se venció correctamente.";
+        } catch (Throwable $exception) {
+            Log::error('Error al vencer una credencial de titular desde el historial.', [
+                'insured_id' => $this->insuredId,
+                'credential_id' => $credentialId,
+                'exception' => $exception::class,
+            ]);
+
+            $this->successMessage = 'No se pudo vencer la credencial. Verifica el estatus e inténtalo nuevamente.';
+        }
+    }
+
     public function openCreateCredential(): void
     {
         $this->authorizeCredentialIssue();
@@ -81,6 +155,12 @@ class InsuredCredentialsModal extends Component
 
     public function handleEscape(): void
     {
+        if ($this->credentialIdPendingExpiry) {
+            $this->cancelCredentialExpiry();
+
+            return;
+        }
+
         if ($this->credentialPdfErrorMessage) {
             $this->dismissCredentialPdfError();
 
@@ -123,6 +203,7 @@ class InsuredCredentialsModal extends Component
         $this->insuredId = null;
         $this->canCreateCredential = false;
         $this->showCreateCredentialModal = false;
+        $this->credentialIdPendingExpiry = null;
         $this->successMessage = null;
         $this->credentialPdfErrorMessage = null;
     }
@@ -130,6 +211,11 @@ class InsuredCredentialsModal extends Component
     private function authorizeCredentialIssue(): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.issue'), 403);
+    }
+
+    private function authorizeCredentialExpiry(): void
+    {
+        abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.expire'), 403);
     }
 
     public function render()

@@ -31,6 +31,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.insureds.families.view',
         'socioeconomic-benefits.insureds.credentials.view',
         'socioeconomic-benefits.insureds.credentials.issue',
+        'socioeconomic-benefits.insureds.credentials.expire',
         'socioeconomic-benefits.insureds.photo',
         'socioeconomic-benefits.insureds.photo.capture',
         'socioeconomic-benefits.insureds.signature',
