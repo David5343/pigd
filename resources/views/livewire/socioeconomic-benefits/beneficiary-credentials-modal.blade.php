@@ -58,9 +58,9 @@
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Vigente hasta</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Tipo de vigencia</th>
                                         <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold">Estatus</th>
-                                        @can('socioeconomic-benefits.beneficiaries.credentials.pdf')
-                                            <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">PDF</th>
-                                        @endcan
+                                        @canany(['socioeconomic-benefits.beneficiaries.credentials.expire', 'socioeconomic-benefits.beneficiaries.credentials.pdf'])
+                                            <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-semibold">Acciones</th>
+                                        @endcanany
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-[#E7DFD9]">
@@ -91,32 +91,52 @@
                                                     {{ $credencial['estatus'] ?: 'Sin estatus' }}
                                                 </span>
                                             </td>
-                                            @can('socioeconomic-benefits.beneficiaries.credentials.pdf')
+                                            @canany(['socioeconomic-benefits.beneficiaries.credentials.expire', 'socioeconomic-benefits.beneficiaries.credentials.pdf'])
                                                 <td class="whitespace-nowrap px-4 py-3 text-center">
-                                                    <button type="button"
-                                                        x-on:click="
-                                                            const pdfWindow = window.open('about:blank', '_blank');
-                                                            if (!pdfWindow) {
-                                                                $wire.notifyCredentialPdfPopupBlocked();
-                                                                return;
-                                                            }
-                                                            pdfWindow.opener = null;
-                                                            $wire.prepareCredentialPdf({{ $expediente['id'] }}, {{ $credencial['numero'] }})
-                                                                .then((url) => url ? pdfWindow.location.assign(url) : pdfWindow.close())
-                                                                .catch(() => pdfWindow.close());
-                                                        "
-                                                        title="Ver o imprimir credencial familiar"
-                                                        aria-label="Ver o imprimir la credencial familiar {{ $credencial['numero'] }}"
-                                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                d="M6.75 8.25V3.75h10.5v4.5m-10.5 9H5.25A2.25 2.25 0 0 1 3 15v-4.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 10.5V15a2.25 2.25 0 0 1-2.25 2.25h-1.5m-10.5 0v4.5h10.5v-4.5m-10.5 0h10.5m-10.5-6h.008v.008H8.25v-.008Z" />
-                                                        </svg>
-                                                        <span class="sr-only">Ver PDF</span>
-                                                    </button>
+                                                    <div class="inline-flex items-center justify-center gap-2">
+                                                        @can('socioeconomic-benefits.beneficiaries.credentials.expire')
+                                                            @if (mb_strtoupper(trim((string) ($credencial['estatus'] ?? ''))) === 'VIGENTE')
+                                                                <button type="button"
+                                                                    wire:click="requestCredentialExpiry({{ $credencial['numero'] }})"
+                                                                    title="Vencer credencial"
+                                                                    aria-label="Vencer credencial {{ $credencial['numero'] }}"
+                                                                    class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                                        stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                                            d="M12 8v4l2.5 2.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                                                    </svg>
+                                                                    <span class="sr-only">Vencer credencial</span>
+                                                                </button>
+                                                            @endif
+                                                        @endcan
+                                                        @can('socioeconomic-benefits.beneficiaries.credentials.pdf')
+                                                            <button type="button"
+                                                                x-on:click="
+                                                                    const pdfWindow = window.open('about:blank', '_blank');
+                                                                    if (!pdfWindow) {
+                                                                        $wire.notifyCredentialPdfPopupBlocked();
+                                                                        return;
+                                                                    }
+                                                                    pdfWindow.opener = null;
+                                                                    $wire.prepareCredentialPdf({{ $expediente['id'] }}, {{ $credencial['numero'] }})
+                                                                        .then((url) => url ? pdfWindow.location.assign(url) : pdfWindow.close())
+                                                                        .catch(() => pdfWindow.close());
+                                                                "
+                                                                title="Ver o imprimir credencial familiar"
+                                                                aria-label="Ver o imprimir la credencial familiar {{ $credencial['numero'] }}"
+                                                                class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                                        d="M6.75 8.25V3.75h10.5v4.5m-10.5 9H5.25A2.25 2.25 0 0 1 3 15v-4.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 10.5V15a2.25 2.25 0 0 1-2.25 2.25h-1.5m-10.5 0v4.5h10.5v-4.5m-10.5 0h10.5m-10.5-6h.008v.008H8.25v-.008Z" />
+                                                                </svg>
+                                                                <span class="sr-only">Ver PDF</span>
+                                                            </button>
+                                                        @endcan
+                                                    </div>
                                                 </td>
-                                            @endcan
+                                            @endcanany
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -127,6 +147,39 @@
                             Este familiar no tiene credenciales registradas.
                         </p>
                     @endif
+                </div>
+            </section>
+        </div>
+    @endif
+
+    @if ($credentialIdPendingExpiry)
+        <div wire:click.self="cancelCredentialExpiry" wire:keydown.escape.window="handleEscape"
+            role="alertdialog" aria-modal="true" aria-labelledby="expire-beneficiary-credential-title"
+            aria-describedby="expire-beneficiary-credential-description"
+            class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
+            <section class="w-full max-w-md rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+                <header class="border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4">
+                    <h2 id="expire-beneficiary-credential-title" class="text-lg font-semibold text-[#651F34]">
+                        Confirmar vencimiento
+                    </h2>
+                </header>
+                <div class="px-5 py-5">
+                    <p id="expire-beneficiary-credential-description" class="text-sm leading-6 text-slate-700">
+                        ¿Deseas vencer la credencial
+                        <strong>{{ $credentialIdPendingExpiry }}</strong>?
+                        Su fecha de vencimiento se establecerá al día de hoy. Esta acción no se puede deshacer.
+                    </p>
+                    <footer class="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                        <button type="button" wire:click="cancelCredentialExpiry"
+                            class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                            Cancelar
+                        </button>
+                        <button type="button" wire:click="confirmCredentialExpiry" wire:loading.attr="disabled"
+                            class="rounded-lg bg-[#651F34] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#501729] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60">
+                            <span wire:loading.remove wire:target="confirmCredentialExpiry">Sí, vencer credencial</span>
+                            <span wire:loading wire:target="confirmCredentialExpiry">Procesando…</span>
+                        </button>
+                    </footer>
                 </div>
             </section>
         </div>
