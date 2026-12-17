@@ -58,8 +58,8 @@
 
         .reverse-legend {
             position: absolute;
-            top: 77.5%;
-            left: 51.15%;
+            top: 83.16%;
+            left: 54.6%;
             right: 1.15%;
             font-size: 4pt;
             line-height: 1.2;
