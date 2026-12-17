@@ -32,8 +32,8 @@
             position: absolute;
             left: 42pt;
             top: 22pt;
-            width: 528pt;
-            height: 159.4pt;
+            width: 17.4cm;
+            height: 5.3cm;
             overflow: hidden;
         }
 
@@ -50,18 +50,31 @@
 
         .divider {
             position: absolute;
-            top: 15.62pt;
-            left: 305.5pt;
-            height: 172.15pt;
+            top: 0;
+            left: 50%;
+            height: 100%;
             border-left: 1pt dashed #111;
+        }
+
+        .reverse-legend {
+            position: absolute;
+            top: 77.5%;
+            left: 51.15%;
+            right: 1.15%;
+            font-size: 4pt;
+            line-height: 1.2;
+        }
+
+        .reverse-legend p {
+            margin: 0;
         }
 
         .background {
             position: absolute;
             top: 0;
             left: 0;
-            width: 528pt;
-            height: 159.4pt;
+            width: 100%;
+            height: 100%;
         }
 
         .photo-frame {
@@ -139,8 +152,8 @@
 
         .blood-type {
             position: absolute;
-            top: 109.1pt;
-            left: 197pt;
+            top: 68.44%;
+            left: 37.31%;
             width: 13%;
             font-size: 6.5pt;
             font-weight: bold;
@@ -156,7 +169,7 @@
             position: absolute;
             top: 88%;
             left: 3%;
-            width: 50%;
+            width: 47%;
             font-size: 8pt;
             font-weight: bold;
             text-transform: uppercase;
@@ -270,6 +283,11 @@
             </div>
 
             <div class="full-name">{{ $fullName }}</div>
+
+            <div class="reverse-legend">
+                <p>En caso de extravío, el portador deberá reportarlo a la autoridad correspondiente, así como también a su corporación a la cual se encuentra adscrito (a).</p>
+                <p>9na. Sur Poniente #462 entre 3a. y 4a. Poniente, Barrio Los Milagros, C.P. 29066, Tuxtla Gutiérrez, Chiapas.</p>
+            </div>
 
             <div class="barcode">
                 <img src="{{ $barcodeDataUri }}" alt="" style="display:block; width:100%; height:100%;">
