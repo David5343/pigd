@@ -32,17 +32,17 @@
             position: absolute;
             top: 22pt;
             left: 42pt;
-            width: 528pt;
-            height: 159.4pt;
-            overflow: visible;
+            width: 17.4cm;
+            height: 5.3cm;
+            overflow: hidden;
         }
 
         .background {
             position: absolute;
             top: 0;
             left: 0;
-            width: 528pt;
-            height: 159.4pt;
+            width: 100%;
+            height: 100%;
         }
 
         .photo-frame {
@@ -126,10 +126,23 @@
 
         .divider {
             position: absolute;
-            top: -4%;
-            left: 263.5pt;
-            height: 108%;
+            top: 0;
+            left: 50%;
+            height: 100%;
             border-left: 1pt dashed #111;
+        }
+
+        .reverse-legend {
+            position: absolute;
+            top: 83.16%;
+            left: 54.6%;
+            right: 1.15%;
+            font-size: 4pt;
+            line-height: 1.2;
+        }
+
+        .reverse-legend p {
+            margin: 0;
         }
 
         .credential-outline {
@@ -220,6 +233,11 @@
             </div>
 
             <div class="full-name">{{ $fullName }}</div>
+
+            <div class="reverse-legend">
+                <p>En caso de extravío, el portador deberá reportarlo a la autoridad correspondiente, así como también a su corporación a la cual se encuentra adscrito (a).</p>
+                <p>9na. Sur Poniente #462 entre 3a. y 4a. Poniente, Barrio Los Milagros, C.P. 29066, Tuxtla Gutiérrez, Chiapas.</p>
+            </div>
 
             @if ($barcodeDataUri)
                 <div class="barcode">
