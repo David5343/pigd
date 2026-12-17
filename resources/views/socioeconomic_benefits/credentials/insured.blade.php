@@ -153,7 +153,7 @@
         .blood-type {
             position: absolute;
             top: 68.44%;
-            left: 37.31%;
+            left: 35.59%;
             width: 13%;
             font-size: 6.5pt;
             font-weight: bold;
@@ -305,9 +305,9 @@
                 DR. DELMAR H. ROMÁN LLAVEN<br>
                 COORDINADOR GENERAL
             </div>
+            <div class="divider" aria-hidden="true"></div>
             <div class="credential-outline" aria-hidden="true"></div>
         </div>
-        <div class="divider" aria-hidden="true"></div>
     </div>
 </body>
 
