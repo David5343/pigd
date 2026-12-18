@@ -47,10 +47,10 @@
 
         .photo-frame {
             position: absolute;
-            top: 41.98pt;
+            top: 21.74%;
             left: 1.25pt;
             width: 68.25pt;
-            height: 88.38pt;
+            height: 59%;
             overflow: hidden;
             border: 1px solid #222;
             background: #fff;
@@ -127,7 +127,7 @@
         .divider {
             position: absolute;
             top: 0;
-            left: 50%;
+            left: 8.7cm;
             height: 100%;
             border-left: 1pt dashed #111;
         }
