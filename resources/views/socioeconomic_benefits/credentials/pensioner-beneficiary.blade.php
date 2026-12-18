@@ -10,9 +10,9 @@
         .page { position: relative; width: 612pt; height: 792pt; background: #fff; }
         .credential {
             position: absolute; top: 22pt; left: 42pt;
-            width: 528pt; height: 159.4pt; overflow: hidden;
+            width: 17.4cm; height: 5.3cm; overflow: hidden;
         }
-        .background { position: absolute; top: 0; left: 0; width: 528pt; height: 159.4pt; }
+        .background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
         .photo-frame {
             position: absolute; top: 21%; left: -0.8%; width: 14%; height: 59%;
             overflow: hidden; border: 1px solid #222; background: #fff;
@@ -34,6 +34,11 @@
             position: absolute; top: 88%; left: 3%; width: 50%;
             font-size: 8.4pt; font-weight: bold; text-transform: uppercase;
         }
+        .reverse-legend {
+            position: absolute; top: 83.16%; left: 54.6%; right: 1.15%;
+            font-size: 4pt; line-height: 1.2;
+        }
+        .reverse-legend p { margin: 0; }
         .barcode { position: absolute; top: 4%; left: 58%; width: 38%; height: 17%; }
         .barcode img { display: block; width: 100%; height: 100%; }
         .pensioner-data {
@@ -57,8 +62,8 @@
             font-size: 4.2pt; font-weight: bold; line-height: 6pt; text-align: center; white-space: nowrap;
         }
         .divider {
-            position: absolute; top: 15.62pt; left: 310.22pt;
-            height: 172.15pt; border-left: 1pt dashed #111;
+            position: absolute; top: 0; left: 8.7cm;
+            height: 100%; border-left: 1pt dashed #111;
         }
         .credential-outline {
             position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10;
@@ -95,6 +100,10 @@
                 VIGENCIA: {{ Carbon\Carbon::parse($credential->expires_at)->format('d/m/Y') }}
             </div>
             <div class="full-name">{{ $fullName }}</div>
+            <div class="reverse-legend">
+                <p>En caso de extravío, el portador deberá reportarlo a la autoridad correspondiente, así como también a su corporación a la cual se encuentra adscrito (a).</p>
+                <p>9na. Sur Poniente #462 entre 3a. y 4a. Poniente, Barrio Los Milagros, C.P. 29066, Tuxtla Gutiérrez, Chiapas.</p>
+            </div>
             @if ($barcodeDataUri)
                 <div class="barcode"><img src="{{ $barcodeDataUri }}" alt=""></div>
             @endif
@@ -113,9 +122,9 @@
                 DR. DELMAR H. ROMÁN LLAVEN<br>
                 COORDINADOR GENERAL
             </div>
+            <div class="divider" aria-hidden="true"></div>
             <div class="credential-outline" aria-hidden="true"></div>
         </div>
-        <div class="divider" aria-hidden="true"></div>
     </div>
 </body>
 
