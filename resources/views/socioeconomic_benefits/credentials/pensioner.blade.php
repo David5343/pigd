@@ -32,8 +32,8 @@
             position: absolute;
             left: 42pt;
             top: 22pt;
-            width: 528pt;
-            height: 159.4pt;
+            width: 17.4cm;
+            height: 5.3cm;
             overflow: hidden;
         }
 
@@ -50,9 +50,9 @@
 
         .divider {
             position: absolute;
-            top: 15.62pt;
-            left: 310.22pt;
-            height: 172.15pt;
+            top: 0;
+            left: 8.7cm;
+            height: 100%;
             border-left: 1pt dashed #111;
         }
 
@@ -60,8 +60,8 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 528pt;
-            height: 159.4pt;
+            width: 100%;
+            height: 100%;
         }
 
         .photo-frame {
@@ -131,6 +131,19 @@
             font-size: 8pt;
             font-weight: bold;
             text-transform: uppercase;
+        }
+
+        .reverse-legend {
+            position: absolute;
+            top: 83.16%;
+            left: 54.6%;
+            right: 1.15%;
+            font-size: 4pt;
+            line-height: 1.2;
+        }
+
+        .reverse-legend p {
+            margin: 0;
         }
 
         .barcode {
@@ -238,6 +251,11 @@
 
             <div class="full-name">{{ $fullName }}</div>
 
+            <div class="reverse-legend">
+                <p>En caso de extravío, el portador deberá reportarlo a la autoridad correspondiente, así como también a su corporación a la cual se encuentra adscrito (a).</p>
+                <p>9na. Sur Poniente #462 entre 3a. y 4a. Poniente, Barrio Los Milagros, C.P. 29066, Tuxtla Gutiérrez, Chiapas.</p>
+            </div>
+
             <div class="barcode">
                 <img src="{{ $barcodeDataUri }}" alt="" style="display:block; width:100%; height:100%;">
             </div>
@@ -254,9 +272,9 @@
                 DR. DELMAR H. ROMÁN LLAVEN<br>
                 COORDINADOR GENERAL
             </div>
+            <div class="divider" aria-hidden="true"></div>
             <div class="credential-outline" aria-hidden="true"></div>
         </div>
-        <div class="divider" aria-hidden="true"></div>
     </div>
 </body>
 
