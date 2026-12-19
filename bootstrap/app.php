@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 'permission' => PermissionMiddleware::class,
                 'role_or_permission' => RoleOrPermissionMiddleware::class,
             ]);
+            // The origin is firewall-restricted to the institutional proxy.
+            $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (UnauthorizedException $exception, Request $request) {
