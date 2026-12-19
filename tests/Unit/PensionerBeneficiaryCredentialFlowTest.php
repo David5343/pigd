@@ -13,6 +13,10 @@ use Spatie\Permission\Models\Permission;
 
 uses(Tests\TestCase::class);
 
+beforeEach(function () {
+    config(['institutional_notice.enabled' => false]);
+});
+
 it('issues one active family credential, refreshes history, and reconstructs its pensioner-background PDF', function () {
     DB::beginTransaction();
 

@@ -58,7 +58,7 @@ class InsuredCredentialPdfReadiness
             return 'No se encontró el fondo de credencial para titulares.';
         }
 
-        if (! $this->media->publicAssetDataUri('images/firma_coordinador.png')) {
+        if (! $this->media->authoritySignatureDataUri()) {
             return 'No se encontró la firma de la autoridad.';
         }
 

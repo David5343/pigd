@@ -89,12 +89,9 @@ class PensionerExpedientData
 
     private function identity(Pensioner $pensioner): array
     {
-        $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.pensioners.photo')
-            || auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture');
-        $canViewSignature = auth()->user()?->can('socioeconomic-benefits.pensioners.signature')
-            || auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture');
+        $canViewExpedient = (bool) auth()->user()?->can('socioeconomic-benefits.pensioners.show');
         $mediaStorage = app(NasMediaStorage::class);
-        $fotoDisponible = $canViewPhoto && $mediaStorage->pensionerPhotoPath($pensioner) !== null;
+        $fotoDisponible = $canViewExpedient && $mediaStorage->pensionerPhotoPath($pensioner) !== null;
 
         return [
             'id' => $pensioner->id,
@@ -107,7 +104,7 @@ class PensionerExpedientData
                 ? route('socioeconomic-benefits.pensioners.photo', $pensioner->id)
                 : asset('images/icono_no_imagen.png'),
             'fotoDisponible' => $fotoDisponible,
-            'firmaUrl' => $canViewSignature && $mediaStorage->pensionerSignaturePath($pensioner)
+            'firmaUrl' => $canViewExpedient && $mediaStorage->pensionerSignaturePath($pensioner)
                 ? route('socioeconomic-benefits.pensioners.signature', $pensioner->id)
                 : null,
         ];

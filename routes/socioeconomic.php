@@ -29,20 +29,21 @@ use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\Route;
 
 // Expedientes y medios protegidos del módulo de Prestaciones.
+// Ver el expediente autoriza ver sus imágenes; la captura conserva permisos propios.
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/photo', [InsuredPhotoController::class, 'show'])
-    ->middleware('permission:socioeconomic-benefits.insureds.photo|socioeconomic-benefits.insureds.photo.capture')
+    ->middleware('permission:socioeconomic-benefits.insureds.show')
     ->name('socioeconomic-benefits.insureds.photo');
 Route::get('/socioeconomic_benefits/beneficiaries/{beneficiaryId}/photo', [BeneficiaryPhotoController::class, 'show'])
-    ->middleware('permission:socioeconomic-benefits.beneficiaries.photo|socioeconomic-benefits.beneficiaries.photo.capture')
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.show')
     ->name('socioeconomic-benefits.beneficiaries.photo');
 Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/photo', [PensionerPhotoController::class, 'show'])
-    ->middleware('permission:socioeconomic-benefits.pensioners.photo|socioeconomic-benefits.pensioners.photo.capture')
+    ->middleware('permission:socioeconomic-benefits.pensioners.show')
     ->name('socioeconomic-benefits.pensioners.photo');
 Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/photo', [PensionerBeneficiaryPhotoController::class, 'show'])
-    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.photo|socioeconomic-benefits.pensioner-beneficiaries.photo.capture')
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.show')
     ->name('socioeconomic-benefits.pensioner-beneficiaries.photo');
 Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/signature', [PensionerSignatureController::class, 'show'])
-    ->middleware('permission:socioeconomic-benefits.pensioners.signature|socioeconomic-benefits.pensioners.signature.capture')
+    ->middleware('permission:socioeconomic-benefits.pensioners.show')
     ->name('socioeconomic-benefits.pensioners.signature');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/credentials/{credentialId}/pdf', [InsuredCredentialPdfController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.insureds.credentials.pdf')
@@ -60,7 +61,7 @@ Route::get('/socioeconomic_benefits/expedients/{type}/{id}/pdf', [ExpedientPdfCo
     ->whereIn('type', ['insured', 'beneficiary', 'pensioner', 'pensioner-beneficiary'])
     ->name('socioeconomic-benefits.expedients.pdf');
 Route::get('/socioeconomic_benefits/insureds/{insuredId}/signature', [InsuredSignatureController::class, 'show'])
-    ->middleware('permission:socioeconomic-benefits.insureds.signature|socioeconomic-benefits.insureds.signature.capture')
+    ->middleware('permission:socioeconomic-benefits.insureds.show')
     ->name('socioeconomic-benefits.insureds.signature');
 
 // Panel de Prestaciones y derechohabientes.
@@ -199,7 +200,7 @@ Route::get('/socioeconomic_benefits/reports/insureds_by_adscripcion', [InsuredRe
     ->middleware('permission:socioeconomic-benefits.reports.insureds-by-adscripcion')
     ->name('socioeconomic-benefits.reports.insureds-by-adscripcion');
 
-// Rutas heredadas para imágenes por folio; se conservan para compatibilidad.
+// Rutas heredadas para imágenes por folio; el acceso sigue la consulta del expediente.
 Route::get('/photo/insureds/{filename}', function ($filename) {
     abort_unless(preg_match('/^[A-Za-z0-9_-]{1,15}\.jpg$/i', $filename) === 1, 404);
 
@@ -221,7 +222,7 @@ Route::get('/photo/insureds/{filename}', function ($filename) {
         'X-Content-Type-Options' => 'nosniff',
     ]);
 })
-    ->middleware('permission:socioeconomic-benefits.legacy.insureds.photo')
+    ->middleware('permission:socioeconomic-benefits.insureds.show')
     ->name('socioeconomic-benefits.legacy.insureds.photo');
 
 Route::get('/photo/beneficiaries/{filename}', function ($filename) {
@@ -245,5 +246,5 @@ Route::get('/photo/beneficiaries/{filename}', function ($filename) {
         'X-Content-Type-Options' => 'nosniff',
     ]);
 })
-    ->middleware('permission:socioeconomic-benefits.legacy.beneficiaries.photo')
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.show')
     ->name('socioeconomic-benefits.legacy.beneficiaries.photo');

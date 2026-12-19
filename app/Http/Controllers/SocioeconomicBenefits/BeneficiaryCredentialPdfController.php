@@ -38,7 +38,7 @@ class BeneficiaryCredentialPdfController extends Controller
         $photoDataUri = $this->imageDataUri($media->beneficiaryPhotoPath($beneficiary))
             ?? $this->missingPhotoPlaceholderDataUri();
         $backgroundDataUri = $this->imageDataUri(public_path('images/credenciales/Familiar-credencial.png'));
-        $authoritySignatureDataUri = $this->imageDataUri(public_path('images/firma_coordinador.png'));
+        $authoritySignatureDataUri = $this->imageDataUri(config('credential_media.authority_signature_path'));
 
         abort_if(blank($photoDataUri), 500, 'No se encontró la imagen temporal para la credencial familiar.');
         abort_if(blank($backgroundDataUri), 500, 'No se encontró el fondo de credencial para familiares.');

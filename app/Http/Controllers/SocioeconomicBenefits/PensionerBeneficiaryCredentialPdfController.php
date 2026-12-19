@@ -42,7 +42,7 @@ class PensionerBeneficiaryCredentialPdfController extends Controller
         $photoDataUri = $this->imageDataUri(app(NasMediaStorage::class)->pensionerBeneficiaryPhotoPath($beneficiary))
             ?? $this->missingPhotoPlaceholderDataUri();
         $backgroundDataUri = $this->imageDataUri(public_path('images/credenciales/Pensionado-credencial.png'));
-        $authoritySignatureDataUri = $this->imageDataUri(public_path('images/firma_coordinador.png'));
+        $authoritySignatureDataUri = $this->imageDataUri(config('credential_media.authority_signature_path'));
 
         abort_if(blank($backgroundDataUri), 500, 'No se encontró el fondo de credencial para pensionados.');
         abort_if(blank($authoritySignatureDataUri), 500, 'No se encontró la firma de la autoridad.');

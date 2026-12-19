@@ -18,9 +18,8 @@ class PensionerBeneficiaryExpedientData
         $nombreFamiliar = collect([$beneficiary->last_name_1, $beneficiary->last_name_2, $beneficiary->name])
             ->filter(fn ($part) => filled($part))
             ->implode(' ');
-        $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.photo')
-            || auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture');
-        $fotoDisponible = $canViewPhoto
+        $canViewExpedient = (bool) auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.show');
+        $fotoDisponible = $canViewExpedient
             && app(NasMediaStorage::class)->pensionerBeneficiaryPhotoPath($beneficiary) !== null;
         $canViewCredentials = auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.credentials.view');
 

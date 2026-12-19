@@ -44,7 +44,8 @@ class PensionerBeneficiaryCredentialPdfReadiness
             return 'No se encontró el fondo de credencial para pensionados.';
         }
 
-        if (! is_file(public_path('images/firma_coordinador.png'))) {
+        $authoritySignaturePath = config('credential_media.authority_signature_path');
+        if (! is_string($authoritySignaturePath) || ! is_file($authoritySignaturePath)) {
             return 'No se encontró la firma de la autoridad.';
         }
 

@@ -42,7 +42,7 @@ class PensionerCredentialPdfController extends Controller
         $photoDataUri = $media->photoDataUri($pensioner);
         $signatureDataUri = $media->signatureDataUri($pensioner);
         $backgroundDataUri = $media->publicAssetDataUri('images/credenciales/Pensionado-credencial.png');
-        $authoritySignatureDataUri = $media->publicAssetDataUri('images/firma_coordinador.png');
+        $authoritySignatureDataUri = $media->authoritySignatureDataUri();
 
         abort_if(blank($photoDataUri), 422, 'No se encontró el archivo de fotografía del pensionado.');
         abort_if(blank($signatureDataUri), 422, 'No se encontró el archivo de firma del pensionado.');

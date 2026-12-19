@@ -105,13 +105,10 @@ class InsuredExpedientData
         $nombreTitular = collect([$titular->last_name_1, $titular->last_name_2, $titular->name])
             ->filter(fn ($parte) => filled($parte))
             ->implode(' ');
-        $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.insureds.photo')
-            || auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture');
-        $canViewSignature = auth()->user()?->can('socioeconomic-benefits.insureds.signature')
-            || auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture');
+        $canViewExpedient = (bool) auth()->user()?->can('socioeconomic-benefits.insureds.show');
         $media = app(InsuredCredentialMedia::class);
-        $fotoDisponible = $canViewPhoto && $media->hasPhoto($titular);
-        $firmaDisponible = $canViewSignature && $media->hasSignature($titular);
+        $fotoDisponible = $canViewExpedient && $media->hasPhoto($titular);
+        $firmaDisponible = $canViewExpedient && $media->hasSignature($titular);
 
         return [
             'id' => $titular->id,

@@ -3,6 +3,11 @@
 $isWindows = PHP_OS_FAMILY === 'Windows';
 
 return [
+    // Stored under resources/, never exposed as a public static asset.
+    'authority_signature_path' => env(
+        'CREDENTIAL_AUTHORITY_SIGNATURE_PATH',
+        resource_path('private/firma_coordinador.png')
+    ),
     'nas_mount_root' => env('PIGD_NAS_MOUNT_ROOT', $isWindows ? null : '/mnt/nas'),
     'insured_photo_root' => env(
         'INSURED_PHOTOS_PATH',

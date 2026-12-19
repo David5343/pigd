@@ -45,6 +45,13 @@ class InsuredCredentialMedia
         return $this->dataUri(is_file($path) ? $path : null);
     }
 
+    public function authoritySignatureDataUri(): ?string
+    {
+        $path = config('credential_media.authority_signature_path');
+
+        return $this->dataUri(is_string($path) && is_file($path) ? $path : null);
+    }
+
     private function dataUri(?string $path): ?string
     {
         if (! $path || ! is_file($path)) {

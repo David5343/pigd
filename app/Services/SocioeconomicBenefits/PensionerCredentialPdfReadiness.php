@@ -57,7 +57,7 @@ class PensionerCredentialPdfReadiness
             return 'No se encontró el fondo de credencial para pensionados.';
         }
 
-        if (! $this->media->publicAssetDataUri('images/firma_coordinador.png')) {
+        if (! $this->media->authoritySignatureDataUri()) {
             return 'No se encontró la firma de la autoridad.';
         }
 

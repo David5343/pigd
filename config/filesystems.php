@@ -45,11 +45,12 @@ return [
             'serve' => true, 
             'throw' => false,
         ],
+        // NAS data contains private photos/signatures; do not publish or serve it directly.
         'nas' => [
             'driver' => 'local',
-            'root' => '/mnt/nas/development',
-            'url' => env('APP_URL').'/storage/nas',
-            'visibility' => 'public',
+            'root' => env('PIGD_NAS_FILESYSTEM_ROOT', '/mnt/nas/development'),
+            'visibility' => 'private',
+            'serve' => false,
             'throw' => false,
         ],
 

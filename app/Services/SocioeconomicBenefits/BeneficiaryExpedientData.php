@@ -59,9 +59,8 @@ class BeneficiaryExpedientData
             'Área o unidad' => $titular->subdependency?->name,
             'Estatus de afiliación' => $titular->affiliationStatus?->name,
         ] : [];
-        $canViewPhoto = auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo')
-            || auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture');
-        $fotoDisponible = $canViewPhoto
+        $canViewExpedient = (bool) auth()->user()?->can('socioeconomic-benefits.beneficiaries.show');
+        $fotoDisponible = $canViewExpedient
             && app(NasMediaStorage::class)->beneficiaryPhotoPath($familiar) !== null;
 
         $credenciales = auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view')

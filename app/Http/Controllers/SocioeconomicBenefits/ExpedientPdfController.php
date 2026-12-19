@@ -29,13 +29,12 @@ class ExpedientPdfController extends Controller
         $permission = self::PDF_PERMISSIONS[$type] ?? null;
         abort_unless($permission && auth()->user()?->can($permission), 403);
 
-        [$expedient, $record, $photoPermission, $name, $folioLabel, $folio, $status, $typeLabel] =
+        [$expedient, $record, $name, $folioLabel, $folio, $status, $typeLabel] =
             $this->expedientFor($type, $id);
 
         $user = auth()->user();
-        $canViewPhoto = $user?->can($photoPermission)
-            || $user?->can($photoPermission.'.capture');
-        $photoPath = $canViewPhoto ? $this->photoPath($type, $record) : null;
+        // Access to this PDF already requires the type-specific expediente permission.
+        $photoPath = $this->photoPath($type, $record);
 
         $sections = $this->sectionsFor($type, $expedient, $user);
 
@@ -70,7 +69,6 @@ class ExpedientPdfController extends Controller
                 return [
                     $data,
                     $record,
-                    'socioeconomic-benefits.insureds.photo',
                     $data['nombreTitular'],
                     'Folio de afiliación',
                     $data['folioAfiliacion'],
@@ -85,7 +83,6 @@ class ExpedientPdfController extends Controller
                 return [
                     $data,
                     $record,
-                    'socioeconomic-benefits.beneficiaries.photo',
                     $data['nombreFamiliar'],
                     'Folio de afiliación',
                     $data['folioAfiliacion'],
@@ -100,7 +97,6 @@ class ExpedientPdfController extends Controller
                 return [
                     $data,
                     $record,
-                    'socioeconomic-benefits.pensioners.photo',
                     $data['nombrePensionado'],
                     'Número de pensión (NOI)',
                     $data['noiNumber'],
@@ -115,7 +111,6 @@ class ExpedientPdfController extends Controller
                 return [
                     $data,
                     $record,
-                    'socioeconomic-benefits.pensioner-beneficiaries.photo',
                     $data['nombreFamiliar'],
                     'Folio de afiliación',
                     $data['folioAfiliacion'],

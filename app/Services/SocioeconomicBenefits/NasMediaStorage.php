@@ -11,6 +11,21 @@ use RuntimeException;
 
 class NasMediaStorage
 {
+    // Bound decoded image memory, then standardize newly captured portrait photos.
+    private const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+    private const MAX_IMAGE_WIDTH = 1920;
+
+    private const MAX_IMAGE_HEIGHT = 1920;
+
+    private const MAX_IMAGE_PIXELS = 3_072_000;
+
+    private const PORTRAIT_WIDTH = 400;
+
+    private const PORTRAIT_HEIGHT = 480;
+
+    private const MAX_PORTRAIT_BYTES = 153_600;
+
     public function insuredPhotoPath(Insured $insured): ?string
     {
         return $this->existingPath('insured_photo_root', $insured->file_number);
@@ -53,7 +68,7 @@ class NasMediaStorage
 
     public function storeInsuredPhoto(UploadedFile $photo, Insured $insured): string
     {
-        return $this->storeJpeg('insured_photo_root', $insured->file_number, $photo);
+        return $this->storeJpeg('insured_photo_root', $insured->file_number, $photo, true);
     }
 
     public function storeInsuredSignature(UploadedFile $signature, Insured $insured): string
@@ -63,17 +78,17 @@ class NasMediaStorage
 
     public function storeBeneficiaryPhoto(UploadedFile $photo, Beneficiary $beneficiary): string
     {
-        return $this->storeJpeg('beneficiary_photo_root', $beneficiary->file_number, $photo);
+        return $this->storeJpeg('beneficiary_photo_root', $beneficiary->file_number, $photo, true);
     }
 
     public function storePensionerPhoto(UploadedFile $photo, Pensioner $pensioner): string
     {
-        return $this->storeJpeg('pensioner_photo_root', $pensioner->noi_number, $photo);
+        return $this->storeJpeg('pensioner_photo_root', $pensioner->noi_number, $photo, true);
     }
 
     public function storePensionerBeneficiaryPhoto(UploadedFile $photo, PensionerBeneficiary $beneficiary): string
     {
-        return $this->storeJpeg('pensioner_beneficiary_photo_root', $beneficiary->file_number, $photo);
+        return $this->storeJpeg('pensioner_beneficiary_photo_root', $beneficiary->file_number, $photo, true);
     }
 
     public function storePensionerSignature(UploadedFile $signature, Pensioner $pensioner): string
@@ -100,7 +115,12 @@ class NasMediaStorage
         return is_file($path) ? $path : null;
     }
 
-    private function storeJpeg(string $rootKey, ?string $fileNumber, UploadedFile $upload): string
+    private function storeJpeg(
+        string $rootKey,
+        ?string $fileNumber,
+        UploadedFile $upload,
+        bool $normalizePortrait = false
+    ): string
     {
         $fileNumber = $this->safeFileNumber($fileNumber);
         $root = config('credential_media.'.$rootKey);
@@ -121,14 +141,33 @@ class NasMediaStorage
             throw new RuntimeException('La extensión GD es necesaria para guardar las imágenes en formato JPG.');
         }
 
+        $imageInfo = @getimagesize($upload->getPathname());
+        $uploadSize = $upload->getSize();
+
+        if (
+            $imageInfo === false
+            || ! isset($imageInfo[0], $imageInfo[1])
+            || $imageInfo[0] < 1
+            || $imageInfo[1] < 1
+            || $imageInfo[0] > self::MAX_IMAGE_WIDTH
+            || $imageInfo[1] > self::MAX_IMAGE_HEIGHT
+            || $imageInfo[0] * $imageInfo[1] > self::MAX_IMAGE_PIXELS
+            || $uploadSize === false
+            || $uploadSize > self::MAX_UPLOAD_BYTES
+        ) {
+            throw new RuntimeException('La imagen excede el tamaño o las dimensiones permitidas.');
+        }
+
         $source = @imagecreatefromstring($upload->get());
 
         if ($source === false) {
             throw new RuntimeException('No se pudo procesar la imagen recibida.');
         }
 
-        $width = imagesx($source);
-        $height = imagesy($source);
+        $sourceWidth = imagesx($source);
+        $sourceHeight = imagesy($source);
+        $width = $normalizePortrait ? self::PORTRAIT_WIDTH : $sourceWidth;
+        $height = $normalizePortrait ? self::PORTRAIT_HEIGHT : $sourceHeight;
         $jpegImage = imagecreatetruecolor($width, $height);
 
         if ($jpegImage === false) {
@@ -138,15 +177,58 @@ class NasMediaStorage
 
         $white = imagecolorallocate($jpegImage, 255, 255, 255);
         imagefill($jpegImage, 0, 0, $white);
-        imagecopy($jpegImage, $source, 0, 0, 0, 0, $width, $height);
+        if ($normalizePortrait) {
+            $targetRatio = self::PORTRAIT_WIDTH / self::PORTRAIT_HEIGHT;
+            $sourceRatio = $sourceWidth / $sourceHeight;
+            if ($sourceRatio > $targetRatio) {
+                $cropWidth = (int) round($sourceHeight * $targetRatio);
+                $sourceX = (int) floor(($sourceWidth - $cropWidth) / 2);
+                $sourceY = 0;
+                $cropHeight = $sourceHeight;
+            } else {
+                $cropWidth = $sourceWidth;
+                $sourceX = 0;
+                $cropHeight = (int) round($sourceWidth / $targetRatio);
+                $sourceY = (int) floor(($sourceHeight - $cropHeight) / 2);
+            }
+            imagecopyresampled(
+                $jpegImage,
+                $source,
+                0,
+                0,
+                $sourceX,
+                $sourceY,
+                self::PORTRAIT_WIDTH,
+                self::PORTRAIT_HEIGHT,
+                $cropWidth,
+                $cropHeight
+            );
+        } else {
+            imagecopy($jpegImage, $source, 0, 0, 0, 0, $width, $height);
+        }
 
-        ob_start();
-        $encoded = imagejpeg($jpegImage, null, 90);
-        $contents = ob_get_clean();
+        $contents = null;
+        $encoded = false;
+        for ($quality = $normalizePortrait ? 85 : 90; $quality >= ($normalizePortrait ? 70 : 80); $quality -= 5) {
+            ob_start();
+            $encoded = imagejpeg($jpegImage, null, $quality);
+            $candidate = ob_get_clean();
+            if ($encoded && is_string($candidate) && $candidate !== '') {
+                $contents = $candidate;
+                if (! $normalizePortrait || strlen($contents) <= self::MAX_PORTRAIT_BYTES) {
+                    break;
+                }
+            }
+        }
         imagedestroy($source);
         imagedestroy($jpegImage);
 
-        if (! $encoded || ! is_string($contents) || $contents === '') {
+        if (
+            ! $encoded
+            || ! is_string($contents)
+            || $contents === ''
+            || ($normalizePortrait && strlen($contents) > self::MAX_PORTRAIT_BYTES)
+        ) {
             throw new RuntimeException('No se pudo convertir la imagen al formato JPG.');
         }
 

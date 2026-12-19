@@ -70,7 +70,7 @@ it('shows the linked pensioner and authorized photo and history without exposing
         $user->givePermissionTo($showPermission);
         $modal->open($beneficiary->id);
         expect($modal->isOpen)->toBeTrue()
-            ->and($modal->expediente['fotoDisponible'])->toBeFalse()
+            ->and($modal->expediente['fotoDisponible'])->toBeTrue()
             ->and($modal->expediente['credenciales'])->toBe([]);
 
         foreach ([

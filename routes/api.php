@@ -23,10 +23,17 @@ use App\Http\Controllers\Api\SocioeconomicBenefits\WorkRiskApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [ApiController::class, 'login']);
-Route::get('/users', [ApiController::class, 'index']);
-
-Route::middleware('auth:sanctum')->group(function () {
+/*
+ * API heredada de la aplicación C#. Se deshabilita al publicar la versión web
+ * porque ya no habrá consumidores; conservar el código comentado para futuras
+ * integraciones, que deberán reactivarse con autenticación y permisos definidos.
+ *
+ * No descomentar la ruta pública /users: exponía el listado sin autenticación.
+ *
+ * Route::post('/login', [ApiController::class, 'login']);
+ * Route::get('/users', [ApiController::class, 'index']);
+ *
+ * Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/users', [ApiController::class, 'index']);
     //Rutas de titulares
@@ -125,5 +132,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/prestaciones/turnos/{id}', [TicketApiController::class, 'show']);
     Route::put('/prestaciones/turnos/update/{id}', [TicketApiController::class, 'update']);
     Route::put('/prestaciones/turnos/cancel/{id}', [TicketApiController::class, 'cancel']);
-});
+ * });
+ */
 
