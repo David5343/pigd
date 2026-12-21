@@ -144,12 +144,17 @@
                             <div x-cloak x-show="stream"
                                 class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
                                 aria-hidden="true">
-                                <div class="h-[82%] w-[58%] rounded-[50%] border-2 border-dashed border-yellow-300"
-                                    style="filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));"></div>
+                                <svg class="h-[82%] w-[58%] overflow-visible"
+                                    viewBox="0 0 200 280" fill="none" preserveAspectRatio="none">
+                                    <path
+                                        d="M12 270 C18 235 38 220 72 208 L76 180 C59 165 52 142 52 112 C52 57 70 25 100 25 C130 25 148 57 148 112 C148 142 141 165 124 180 L128 208 C162 220 182 235 188 270 Z"
+                                        stroke="#FDE047" stroke-width="3" stroke-dasharray="8 7"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
                             </div>
                         </div>
                         <p class="mt-2 text-center text-xs text-slate-500">
-                            Centra el rostro y los hombros dentro del óvalo. La guía no se guarda en la foto.
+                            Centra la cabeza y los hombros dentro de la silueta. La guía no se guarda en la foto.
                         </p>
                         <div class="mt-3 flex flex-wrap justify-center gap-2">
                             <button type="button" x-on:click="startCamera()"
@@ -192,12 +197,17 @@
                                     class="block max-h-64 max-w-full rounded-lg object-contain shadow-sm">
                                 <div class="pointer-events-none absolute inset-0 flex items-center justify-center"
                                     aria-hidden="true">
-                                    <div class="h-[78%] w-[58%] rounded-[50%] border-2 border-dashed border-yellow-400"
-                                        style="filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));"></div>
+                                    <svg class="h-[78%] w-[58%] overflow-visible"
+                                        viewBox="0 0 200 280" fill="none" preserveAspectRatio="none">
+                                        <path
+                                            d="M12 270 C18 235 38 220 72 208 L76 180 C59 165 52 142 52 112 C52 57 70 25 100 25 C130 25 148 57 148 112 C148 142 141 165 124 180 L128 208 C162 220 182 235 188 270 Z"
+                                            stroke="#FDE047" stroke-width="3" stroke-dasharray="8 7"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
                                 </div>
                             </div>
                             <p class="mt-2 text-center text-xs text-slate-500">
-                                Usa el óvalo como guía para centrar el rostro y los hombros.
+                                Usa la silueta como guía para centrar la cabeza y los hombros.
                             </p>
                         </div>
                     @endif

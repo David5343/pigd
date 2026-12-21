@@ -6,6 +6,7 @@ use App\Models\SocioeconomicBenefits\Insured;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -52,6 +53,9 @@ class InsuredPhotoCapture extends Component
         $this->resetErrorBag('photo');
         $this->uploadError = null;
 
+        $stage = 'validación';
+        $reference = (string) Str::uuid();
+
         try {
             $this->validate([
                 'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -65,23 +69,36 @@ class InsuredPhotoCapture extends Component
             ]);
 
             $titularId = $this->titular['id'] ?? null;
+            $stage = 'localización del titular';
             $titular = Insured::findOrFail($titularId);
-            $fileName = app(NasMediaStorage::class)->storeInsuredPhoto($this->photo, $titular);
-
-            DB::transaction(function () use ($titular, $fileName): void {
-                $lockedTitular = Insured::query()->lockForUpdate()->findOrFail($titular->id);
-                $lockedTitular->photo = $fileName;
-                $lockedTitular->modified_by = auth()->user()->email;
-                $lockedTitular->save();
-            }, 3);
+            $stage = 'escritura en NAS';
+            app(NasMediaStorage::class)->storeInsuredPhotoAndPersist(
+                $this->photo,
+                $titular,
+                function (string $fileName) use ($titular, &$stage): void {
+                    $stage = 'actualización de base de datos';
+                    DB::transaction(function () use ($titular, $fileName): void {
+                        $lockedTitular = Insured::query()->lockForUpdate()->findOrFail($titular->id);
+                        $lockedTitular->photo = $fileName;
+                        $lockedTitular->modified_by = auth()->user()->email;
+                        $lockedTitular->save();
+                    }, 3);
+                }
+            );
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del titular se guardó correctamente.';
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
-            Log::error('Error al guardar fotografía de titular: '.$exception->getMessage());
-            $this->uploadError = 'No se pudo guardar la fotografía. Intenta nuevamente.';
+            Log::error('Error al guardar fotografía de titular.', [
+                'reference' => $reference,
+                'stage' => $stage,
+                'insured_id' => $this->titular['id'] ?? null,
+                'exception' => $exception,
+            ]);
+            $this->uploadError = "No se pudo guardar la fotografía durante {$stage}. "
+                ."Referencia de soporte: {$reference}.";
         }
     }
 

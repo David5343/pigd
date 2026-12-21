@@ -71,6 +71,14 @@ class NasMediaStorage
         return $this->storeJpeg('insured_photo_root', $insured->file_number, $photo, true);
     }
 
+    public function storeInsuredPhotoAndPersist(
+        UploadedFile $photo,
+        Insured $insured,
+        callable $persist
+    ): string {
+        return $this->storeJpeg('insured_photo_root', $insured->file_number, $photo, true, $persist);
+    }
+
     public function storeInsuredSignature(UploadedFile $signature, Insured $insured): string
     {
         return $this->storeJpeg('insured_signature_root', $insured->file_number, $signature);
@@ -119,7 +127,8 @@ class NasMediaStorage
         string $rootKey,
         ?string $fileNumber,
         UploadedFile $upload,
-        bool $normalizePortrait = false
+        bool $normalizePortrait = false,
+        ?callable $persist = null
     ): string
     {
         $fileNumber = $this->safeFileNumber($fileNumber);
@@ -235,6 +244,7 @@ class NasMediaStorage
         $targetPath = $this->path($root, $fileNumber);
         $temporaryPath = rtrim($root, '\\/').DIRECTORY_SEPARATOR
             .'.pigd-'.$fileNumber.'-'.bin2hex(random_bytes(8)).'.tmp';
+        $backupPath = null;
         $bytesWritten = @file_put_contents($temporaryPath, $contents, LOCK_EX);
 
         if ($bytesWritten !== strlen($contents)) {
@@ -242,9 +252,45 @@ class NasMediaStorage
             throw new RuntimeException('No se pudo escribir el archivo en la carpeta compartida del NAS.');
         }
 
+        if ($persist !== null && is_file($targetPath)) {
+            $backupPath = rtrim($root, '\\/').DIRECTORY_SEPARATOR
+                .'.pigd-'.$fileNumber.'-'.bin2hex(random_bytes(8)).'.bak';
+            if (! @copy($targetPath, $backupPath)) {
+                @unlink($temporaryPath);
+                throw new RuntimeException('No se pudo respaldar la fotografía actual en el NAS.');
+            }
+        }
+
         if (! $this->replaceFile($temporaryPath, $targetPath)) {
             @unlink($temporaryPath);
+            if ($backupPath !== null) {
+                @unlink($backupPath);
+            }
             throw new RuntimeException('No se pudo actualizar el archivo en la carpeta compartida del NAS.');
+        }
+
+        if ($persist !== null) {
+            try {
+                $persist($fileNumber.'.jpg');
+            } catch (\Throwable $exception) {
+                if ($backupPath !== null) {
+                    @unlink($targetPath);
+                    if (! @rename($backupPath, $targetPath)) {
+                        throw new RuntimeException(
+                            'Falló la base de datos y no se pudo restaurar la fotografía anterior desde el NAS.',
+                            previous: $exception
+                        );
+                    }
+                } else {
+                    @unlink($targetPath);
+                }
+
+                throw $exception;
+            }
+        }
+
+        if ($backupPath !== null) {
+            @unlink($backupPath);
         }
 
         return $fileNumber.'.jpg';
