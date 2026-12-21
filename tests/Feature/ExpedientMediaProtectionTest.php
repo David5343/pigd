@@ -29,7 +29,7 @@ it('does not register the retired legacy API endpoints', function () {
 it('keeps the authority signature outside the public document root', function () {
     $privatePath = config('credential_media.authority_signature_path');
 
-    expect($privatePath)->toBe(resource_path('private/firma_coordinador.png'))
+    expect($privatePath)->toBe(resource_path('private/coordinador_firma.png'))
         ->and(is_file($privatePath))->toBeTrue()
-        ->and(is_file(public_path('images/firma_coordinador.png')))->toBeFalse();
+        ->and(is_file(public_path('images/coordinador_firma.png')))->toBeFalse();
 });
