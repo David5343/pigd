@@ -4,6 +4,7 @@ namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\Catalogs\AffiliationStatus;
 use App\Models\SocioeconomicBenefits\Insured;
+use App\Services\SocioeconomicBenefits\InsuredCredentialMedia;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
@@ -158,6 +159,21 @@ class MembershipEdit extends MembershipCreate
             $titular->interior_number = $this->nullableTrim($this->interior_number);
             $titular->cp = $this->nullableTrim($this->cp);
             $titular->locality = $this->nullableTrim($this->locality);
+
+            if (
+                $titular->affiliationStatus?->name === 'Preafiliado'
+                && $this->hasCredentialRequirements($titular)
+            ) {
+                $activeStatusId = AffiliationStatus::query()
+                    ->where('name', 'Activo')
+                    ->whereNull('deleted_at')
+                    ->value('id');
+
+                if ($activeStatusId) {
+                    $titular->affiliation_status_id = $activeStatusId;
+                }
+            }
+
             $titular->modified_by = Auth::user()->email;
             $titular->save();
 
@@ -200,5 +216,35 @@ class MembershipEdit extends MembershipCreate
     private function dateForInput(?string $date): ?string
     {
         return filled($date) ? Carbon::parse($date)->toDateString() : null;
+    }
+
+    private function hasCredentialRequirements(Insured $titular): bool
+    {
+        $dependencyName = $titular->subdependency()
+            ->with('dependency')
+            ->first()
+            ?->dependency
+            ?->name;
+
+        foreach ([
+            $titular->file_number,
+            $titular->rfc,
+            $titular->curp,
+            $dependencyName,
+            $titular->blood_type,
+            $titular->name,
+        ] as $value) {
+            if (blank($value)) {
+                return false;
+            }
+        }
+
+        if (blank($titular->last_name_1) && blank($titular->last_name_2)) {
+            return false;
+        }
+
+        $media = app(InsuredCredentialMedia::class);
+
+        return $media->hasPhoto($titular) && $media->hasSignature($titular);
     }
 }
