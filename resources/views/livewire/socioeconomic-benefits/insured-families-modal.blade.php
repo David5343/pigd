@@ -2,9 +2,9 @@
     @if ($isOpen && $expediente)
         <div wire:click.self="close" wire:keydown.escape.window="close"
             role="dialog" aria-modal="true" aria-labelledby="insured-families-modal-title"
-            class="fixed inset-0 z-[90] overflow-y-auto bg-black/60 p-3 sm:p-6">
+            class="fixed inset-0 z-[90] overflow-y-auto bg-black/60 p-2 sm:p-6">
             <section
-                class="relative mx-auto my-2 flex max-h-[calc(100vh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl sm:my-6 sm:max-h-[calc(100vh-3rem)]">
+                class="relative mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)]">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-4 sm:px-6">
                     <div class="min-w-0">
                         <h2 id="insured-families-modal-title" class="text-lg font-semibold text-[#651F34]">

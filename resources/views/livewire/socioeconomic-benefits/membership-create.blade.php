@@ -418,20 +418,20 @@
             </div>
         </fieldset> --}}
         <!-- Botones alineados a la derecha -->
-        <div class="flex w-full basis-full justify-end gap-3 pt-2">
+        <div class="flex w-full basis-full flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             @if ($inModal)
                 <button type="button" wire:click="cerrarModal"
-                    class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                    class="w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-3 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto sm:py-2">
                     Cancelar
                 </button>
             @else
                 <a href="{{ route('socioeconomic-benefits.insureds.index') }}"
-                    class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                    class="w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-3 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto sm:py-2">
                     Cancelar
                 </a>
             @endif
             <button type="submit"
-                class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2">Guardar titular</button>
+                class="w-full rounded-lg bg-[#651F34] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:w-auto sm:py-2">Guardar titular</button>
         </div>
 
     </form>

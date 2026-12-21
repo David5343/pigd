@@ -246,15 +246,15 @@
         @endcan
 
         @if ($successMessage)
-            <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            <div class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
                 wire:click.self="dismissSuccessModal"
                 x-on:keydown.escape.window="$wire.dismissSuccessModal()"
                 role="dialog" aria-modal="true" aria-labelledby="insured-created-title"
                 aria-describedby="insured-created-message">
-                <section class="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
+                <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
                     wire:click.stop>
                     <div class="h-2 bg-[#651F34]"></div>
-                    <div class="p-6 text-center sm:p-8">
+                    <div class="p-4 text-center sm:p-8">
                         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" class="h-9 w-9" aria-hidden="true">
@@ -305,11 +305,11 @@
         @endif
 
         @if ($showingCreateModal && auth()->user()?->can('socioeconomic-benefits.insureds.create'))
-            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 sm:p-5"
+            <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 sm:items-center sm:p-5"
                 wire:click.self="closeCreateModal"
                 x-on:keydown.escape.window="$wire.closeCreateModal()"
                 role="dialog" aria-modal="true" aria-labelledby="create-insured-modal-title">
-                <div class="flex max-h-[95vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
+                <div class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
                     wire:click.stop>
                     <div class="flex shrink-0 items-center justify-between border-b border-[#E7DFD9] bg-white px-5 py-4 sm:px-7">
                         <h2 id="create-insured-modal-title" class="text-lg font-semibold text-[#651F34]">
@@ -324,7 +324,7 @@
                             </svg>
                         </button>
                     </div>
-                    <div class="min-h-0 overflow-y-auto">
+                    <div class="min-h-0 flex-1 overflow-y-auto">
                         <livewire:socioeconomic-benefits.membership-create
                             :in-modal="true"
                             @insured-created="insuredCreated($event.detail.message)"

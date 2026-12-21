@@ -1,13 +1,13 @@
 <div>
     @if ($isOpen && $titularData)
-        <div class="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-2 sm:p-5"
+        <div class="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 sm:items-center sm:p-5"
             wire:click.self="close"
             x-on:keydown.escape.window="$wire.close()"
             role="dialog" aria-modal="true" aria-labelledby="edit-insured-modal-title">
-            <section class="flex max-h-[95vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
+            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
                 wire:click.stop>
-                <header class="flex shrink-0 items-center justify-between border-b border-[#E7DFD9] bg-white px-5 py-4 sm:px-7">
-                    <div>
+                <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-7 sm:py-4">
+                    <div class="min-w-0">
                         <h2 id="edit-insured-modal-title" class="text-lg font-semibold text-[#651F34]">
                             Editar titular
                         </h2>
@@ -24,7 +24,7 @@
                         </svg>
                     </button>
                 </header>
-                <div class="min-h-0 overflow-y-auto">
+                <div class="min-h-0 flex-1 overflow-y-auto">
                     <div class="w-full bg-white p-4 sm:p-6">
     @session('msg_busqueda')
         <div class="p-4" x-data="{ show: true }">
@@ -440,13 +440,13 @@
             </div>
         </fieldset> --}}
         <!-- Botones alineados a la derecha -->
-        <div class="flex w-full basis-full justify-end gap-3 pt-2">
+        <div class="flex w-full basis-full flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <button type="button" wire:click="close"
-                class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
                 Cerrar
             </button>
             <button type="submit"
-                class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2">
+                class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:w-auto">
                 Guardar cambios
             </button>
         </div>

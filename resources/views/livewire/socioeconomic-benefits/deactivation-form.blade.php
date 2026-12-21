@@ -1,12 +1,12 @@
 <div>
     @if ($isOpen)
-        <div class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-4"
+        <div class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 sm:items-center sm:p-4"
             wire:click.self="close"
             x-on:keydown.escape.window="$wire.close()"
             role="dialog" aria-modal="true" aria-labelledby="deactivation-title">
-            <section class="w-full max-w-xl overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
+            <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
                 wire:click.stop>
-                <header class="border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4">
+                <header class="border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-3 sm:px-5 sm:py-4">
                     <h2 id="deactivation-title" class="text-lg font-semibold text-[#651F34]">
                         Baja de titular
                     </h2>
@@ -15,7 +15,7 @@
                     </p>
                 </header>
 
-                <form wire:submit="save" class="space-y-4 p-5">
+                <form wire:submit="save" class="space-y-4 p-4 sm:p-5">
                     <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                         Se actualizarán el titular y todos sus familiares asociados. Por defunción, los familiares
                         quedarán como “Baja por aplicar” durante 60 días naturales; el titular y su credencial pasarán a baja
@@ -71,13 +71,13 @@
                         <x-input-error for="inactiveReference" class="mt-1" />
                     </div>
 
-                    <footer class="flex justify-end gap-3 border-t border-slate-100 pt-4">
+                    <footer class="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
                         <button type="button" wire:click="close"
-                            class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] hover:bg-[#F7F3EC]">
+                            class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] hover:bg-[#F7F3EC] sm:w-auto">
                             Cancelar
                         </button>
                         <button type="submit" wire:loading.attr="disabled"
-                            class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4F1728] disabled:opacity-60">
+                            class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4F1728] disabled:opacity-60 sm:w-auto">
                             <span wire:loading.remove>Confirmar baja</span>
                             <span wire:loading>Guardando…</span>
                         </button>
