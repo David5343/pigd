@@ -59,7 +59,9 @@
             {{ $slot }}
         </main>
 
-        <x-floating-user-menu />
+        <div class="hidden lg:block">
+            <x-floating-user-menu />
+        </div>
     </div>
 
     @stack('modals')

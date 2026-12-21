@@ -354,6 +354,40 @@
                     @endif
                 </div>
             @endif
+
+            <div class="mt-3 border-t border-white/10 px-3 py-4">
+                <div class="mb-3 flex min-w-0 items-center gap-3">
+                    @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
+                        <img class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/20"
+                            src="{{ Auth::user()->profile_photo_url }}" alt="{{ Auth::user()->name }}">
+                    @else
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-bold text-white">
+                            {{ str(mb_substr(Auth::user()->name, 0, 1))->upper() }}
+                        </span>
+                    @endif
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-white">{{ Auth::user()->name }}</p>
+                        <p class="truncate text-xs text-teal-100/70">{{ Auth::user()->email }}</p>
+                    </div>
+                </div>
+                <a href="{{ route('profile.show') }}"
+                    class="block rounded-lg px-3 py-2.5 text-sm text-teal-50 transition hover:bg-white/10 hover:text-white">
+                    {{ __('Perfil y seguridad') }}
+                </a>
+                @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
+                    <a href="{{ route('api-tokens.index') }}"
+                        class="block rounded-lg px-3 py-2.5 text-sm text-teal-50 transition hover:bg-white/10 hover:text-white">
+                        {{ __('API Tokens') }}
+                    </a>
+                @endif
+                <form method="POST" action="{{ route('logout') }}" class="mt-2 border-t border-white/10 pt-2">
+                    @csrf
+                    <button type="submit"
+                        class="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-rose-200 transition hover:bg-rose-500/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+                        {{ __('Cerrar sesión') }}
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </nav>
