@@ -2,9 +2,9 @@
     @if ($isOpen && $expediente)
         <div wire:click.self="close" wire:keydown.escape.window="handleEscape"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-credentials-title"
-            class="fixed inset-0 z-[90] overflow-y-auto bg-black/60 p-3 sm:p-6">
+            class="fixed inset-0 z-[90] overflow-y-auto bg-black/60 p-2 sm:p-6">
             <section
-                class="relative mx-auto my-2 flex max-h-[calc(100vh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl sm:my-6 sm:max-h-[calc(100vh-3rem)]">
+                class="relative mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)]">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-4 sm:px-6">
                     <div class="min-w-0">
                         <h2 id="pensioner-beneficiary-credentials-title" class="text-lg font-semibold text-[#651F34]">
@@ -149,8 +149,8 @@
         <div wire:click.self="cancelCredentialExpiry" wire:keydown.escape.window="handleEscape"
             role="alertdialog" aria-modal="true" aria-labelledby="expire-pensioner-beneficiary-credential-title"
             aria-describedby="expire-pensioner-beneficiary-credential-description"
-            class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
-            <section class="w-full max-w-md rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 sm:items-center sm:p-4">
+            <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
                 <header class="border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4">
                     <h2 id="expire-pensioner-beneficiary-credential-title" class="text-lg font-semibold text-[#651F34]">
                         Confirmar vencimiento
@@ -164,11 +164,11 @@
                     </p>
                     <footer class="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
                         <button type="button" wire:click="cancelCredentialExpiry"
-                            class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                            class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
                             Cancelar
                         </button>
                         <button type="button" wire:click="confirmCredentialExpiry" wire:loading.attr="disabled"
-                            class="rounded-lg bg-[#651F34] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#501729] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60">
+                            class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#501729] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
                             <span wire:loading.remove wire:target="confirmCredentialExpiry">Sí, vencer credencial</span>
                             <span wire:loading wire:target="confirmCredentialExpiry">Procesando…</span>
                         </button>

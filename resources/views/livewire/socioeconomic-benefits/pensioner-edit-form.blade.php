@@ -4,10 +4,10 @@
             role="dialog" aria-modal="true" aria-labelledby="edit-pensioner-modal-title"
             class="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-5">
             <section
-                class="mx-auto flex max-h-[calc(100vh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl sm:my-2 sm:max-h-[calc(100vh-2.5rem)]">
+                class="mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]">
                 <header
-                    class="flex shrink-0 items-center justify-between border-b border-[#E7DFD9] bg-white px-5 py-4 sm:px-7">
-                    <div>
+                    class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-7 sm:py-4">
+                    <div class="min-w-0">
                         <h2 id="edit-pensioner-modal-title" class="text-lg font-semibold text-[#651F34]">
                             Editar pensionado
                         </h2>
@@ -345,15 +345,15 @@
                     </p>
                 </div>
 
-                <footer class="flex shrink-0 justify-end gap-3 border-t border-[#E7DFD9] bg-white px-5 py-4 sm:px-7">
+                <footer class="flex shrink-0 flex-col-reverse gap-2 border-t border-[#E7DFD9] bg-white px-4 py-3 sm:flex-row sm:justify-end sm:px-7 sm:py-4">
                     <button type="button" wire:click="close"
-                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-sm font-semibold text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                        class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-sm font-semibold text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
                         Cerrar
                     </button>
                     @can('socioeconomic-benefits.pensioners.update')
                         <button type="submit" form="pensioner-edit-form"
                             wire:loading.attr="disabled" wire:target="savePensioner"
-                            class="inline-flex items-center justify-center rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
+                            class="min-h-11 w-full rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
                             <span wire:loading.remove wire:target="savePensioner">Guardar cambios</span>
                             <span wire:loading wire:target="savePensioner">Guardando…</span>
                         </button>
@@ -368,15 +368,15 @@
     @endif
 
     @if ($successMessage)
-        <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+        <div class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
             wire:click.self="dismissSuccessModal"
             x-on:keydown.escape.window="$wire.dismissSuccessModal()"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-updated-title"
             aria-describedby="pensioner-updated-message">
-            <section class="w-full max-w-md overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
+            <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
                 wire:click.stop>
                 <div class="h-2 bg-[#651F34]"></div>
-                <div class="p-6 text-center sm:p-8">
+                <div class="p-4 text-center sm:p-8">
                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" class="h-9 w-9" aria-hidden="true">

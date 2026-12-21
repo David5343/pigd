@@ -2,8 +2,8 @@
     @if ($isOpen)
         <div wire:click.self="close" wire:keydown.escape.window="close" x-cloak
             role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-edit-title"
-            class="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-3 sm:p-6">
-            <section class="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-6">
+            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-3 sm:px-6">
                     <div class="min-w-0">
                         <h2 id="pensioner-beneficiary-edit-title" class="font-semibold text-[#651F34]">

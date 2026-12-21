@@ -2,9 +2,9 @@
     @if ($isOpen && $expediente)
         <div wire:click.self="close" wire:keydown.escape.window="handleEscape"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-expedient-title"
-            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:items-center sm:p-6">
+            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/70 p-2 sm:items-center sm:p-6">
             <section
-                class="relative my-2 flex max-h-[calc(100vh-1.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl sm:my-6 sm:max-h-[calc(100vh-3rem)]">
+                class="relative my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)]">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-6">
                     <h2 id="pensioner-beneficiary-expedient-title" class="font-semibold text-[#651F34]">
                         Expediente electrónico del familiar de pensionado

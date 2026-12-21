@@ -267,14 +267,14 @@
         @endcan
 
         @if ($successMessage)
-            <div class="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            <div class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
                 wire:click.self="dismissSuccessMessage"
                 x-on:keydown.escape.window="$wire.dismissSuccessMessage()"
                 role="dialog" aria-modal="true" aria-labelledby="pensioner-deactivation-success-title">
-                <section class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
+                <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
                     wire:click.stop>
                     <div class="h-2 bg-[#651F34]"></div>
-                    <div class="p-6 text-center sm:p-8">
+                    <div class="p-4 text-center sm:p-8">
                         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" class="h-9 w-9" aria-hidden="true">
@@ -286,7 +286,7 @@
                         </h2>
                         <p class="mt-3 text-sm leading-6 text-slate-600">{{ $successMessage }}</p>
                         <button type="button" wire:click="dismissSuccessMessage"
-                            class="mt-7 inline-flex items-center justify-center rounded-lg bg-[#651F34] px-5 py-3 text-sm font-semibold text-white hover:bg-[#4F1728]">
+                            class="mt-7 min-h-11 w-full rounded-lg bg-[#651F34] px-5 py-3 text-sm font-semibold text-white hover:bg-[#4F1728] sm:w-auto">
                             Continuar
                         </button>
                     </div>
