@@ -80,8 +80,8 @@
             }"
             wire:click.self="close" wire:keydown.escape.window="close"
             role="dialog" aria-modal="true" aria-labelledby="beneficiary-photo-modal-title"
-            class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <section class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4">
+            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
                 <header class="flex items-start justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4 sm:px-6">
                     <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">
@@ -106,7 +106,7 @@
                     </button>
                 </header>
 
-                <div class="space-y-5 p-5 sm:p-6">
+                <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-3 sm:p-6">
                     <div class="flex rounded-lg border border-[#E7DFD9] bg-[#F7F3EC] p-1" role="tablist"
                         aria-label="Origen de la fotografía">
                         <button type="button" role="tab" aria-controls="beneficiary-webcam-panel"
@@ -152,12 +152,12 @@
                         <div class="mt-3 flex flex-wrap justify-center gap-2">
                             <button type="button" x-on:click="startCamera()"
                                 x-bind:disabled="!secureContext || !!stream"
-                                class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
+                                class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 sm:w-auto">
                                 Activar webcam
                             </button>
                             <button type="button" x-on:click="captureFrame($wire)"
                                 x-bind:disabled="!stream"
-                                class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-300">
+                                class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto">
                                 Capturar foto
                             </button>
                         </div>
@@ -222,12 +222,12 @@
 
                     <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
                         <button type="button" wire:click="close"
-                            class="rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                            class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
                             Cerrar
                         </button>
                         <button type="button" wire:click="savePhoto" wire:loading.attr="disabled"
                             wire:target="savePhoto,photo" @disabled(! $photo)
-                            class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300">
+                            class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto">
                             Guardar fotografía
                         </button>
                     </div>

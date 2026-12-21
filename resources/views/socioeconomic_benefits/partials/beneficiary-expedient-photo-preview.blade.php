@@ -17,7 +17,7 @@
             @click.self="fotoAmpliada = false"
             @keydown.escape.window="fotoAmpliada = false"
             role="dialog" aria-modal="true" aria-labelledby="{{ $fotoDialogId }}"
-            class="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-4 sm:p-8">
+            class="fixed inset-0 z-[130] flex items-center justify-center overflow-y-auto bg-black/80 p-2 sm:p-8">
             <section @click.stop class="relative flex max-h-full max-w-full flex-col items-center">
                 <h2 id="{{ $fotoDialogId }}" class="sr-only">
                     Fotografía ampliada de {{ $nombreFotografiado ?: 'familiar' }}
@@ -32,7 +32,7 @@
                 </button>
                 <img src="{{ $fotoUrl }}"
                     alt="Fotografía ampliada de {{ $nombreFotografiado ?: 'familiar' }}"
-                    class="max-h-[90vh] max-w-[92vw] rounded-lg bg-white object-contain shadow-2xl">
+                    class="max-h-[calc(100dvh-2rem)] max-w-[96vw] rounded-lg bg-white object-contain shadow-2xl sm:max-h-[calc(100dvh-4rem)] sm:max-w-[92vw]">
             </section>
         </div>
     </div>
