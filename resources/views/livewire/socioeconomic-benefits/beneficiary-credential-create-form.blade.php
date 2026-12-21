@@ -35,13 +35,18 @@
                     @if ($eligibilityIssues)
                         <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
                             role="alert">
-                            <p class="font-semibold">No se puede generar la credencial:</p>
-                            <ul class="mt-2 list-inside list-disc">
+                            <p class="font-semibold">Aún no se puede generar la credencial:</p>
+                            <ul class="mt-2 list-inside list-disc space-y-1">
                                 @foreach ($eligibilityIssues as $issue)
                                     <li>{{ $issue }}</li>
                                 @endforeach
                             </ul>
                         </div>
+                    @else
+                        <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+                            role="status">
+                            Los requisitos previos están completos.
+                        </p>
                     @endif
 
                     @if ($errors->any())
@@ -73,7 +78,7 @@
                                 class="mb-1 block text-sm font-medium text-slate-700">
                                 Fecha de vigencia <span class="text-red-600">*</span>
                             </label>
-                            <input id="beneficiary-credential-expires-at" type="date" wire:model="expiresAt" required
+                            <input id="beneficiary-credential-expires-at" type="date" wire:model.live="expiresAt" required
                                 @disabled($eligibilityIssues)
                                 class="w-full rounded-lg border border-[#D9CBC5] px-3 py-2.5 text-sm focus:border-[#651F34] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20 disabled:cursor-not-allowed disabled:bg-slate-100">
                             @error('expiresAt')
