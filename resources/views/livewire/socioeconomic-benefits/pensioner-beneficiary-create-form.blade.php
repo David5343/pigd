@@ -5,7 +5,7 @@
             class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-6">
             <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-3 sm:px-6">
-                    <div>
+                    <div class="min-w-0">
                         <h2 id="pensioner-beneficiary-create-title" class="font-semibold text-[#651F34]">Nuevo familiar de pensionado</h2>
                         <p class="mt-1 text-xs text-slate-600">Selecciona un pensionado activo para asociar el registro.</p>
                     </div>
@@ -247,12 +247,12 @@
                             </fieldset>
                             <footer class="flex flex-col-reverse justify-end gap-2 border-t border-[#E7DFD9] pt-4 sm:flex-row">
                                 <button type="button" wire:click="close"
-                                    class="rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-sm font-medium text-[#651F34] transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                                    class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-sm font-medium text-[#651F34] transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:w-auto">
                                     Cancelar
                                 </button>
                                 <button type="submit" wire:loading.attr="disabled" wire:target="saveFamily"
                                     @disabled(! $selectedPensioner)
-                                    class="rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-60">
+                                    class="min-h-11 w-full rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
                                     <span wire:loading.remove wire:target="saveFamily">Guardar familiar</span>
                                     <span wire:loading wire:target="saveFamily">Guardando...</span>
                                 </button>

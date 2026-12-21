@@ -113,14 +113,14 @@
                             x-bind:aria-selected="(source === 'webcam').toString()"
                             x-on:click="selectSource('webcam')"
                             x-bind:class="source === 'webcam' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            class="min-h-11 flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                             Webcam
                         </button>
                         <button type="button" role="tab" aria-controls="pensioner-beneficiary-mobile-panel"
                             x-bind:aria-selected="(source === 'mobile').toString()"
                             x-on:click="selectSource('mobile')"
                             x-bind:class="source === 'mobile' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            class="min-h-11 flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                             Cámara del móvil
                         </button>
                     </div>
