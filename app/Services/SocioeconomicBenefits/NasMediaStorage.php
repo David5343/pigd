@@ -84,6 +84,14 @@ class NasMediaStorage
         return $this->storeJpeg('insured_signature_root', $insured->file_number, $signature);
     }
 
+    public function storeInsuredSignatureAndPersist(
+        UploadedFile $signature,
+        Insured $insured,
+        callable $persist
+    ): string {
+        return $this->storeJpeg('insured_signature_root', $insured->file_number, $signature, false, $persist);
+    }
+
     public function storeBeneficiaryPhoto(UploadedFile $photo, Beneficiary $beneficiary): string
     {
         return $this->storeJpeg('beneficiary_photo_root', $beneficiary->file_number, $photo, true);
@@ -126,6 +134,14 @@ class NasMediaStorage
     public function storePensionerSignature(UploadedFile $signature, Pensioner $pensioner): string
     {
         return $this->storeJpeg('pensioner_signature_root', $pensioner->noi_number, $signature);
+    }
+
+    public function storePensionerSignatureAndPersist(
+        UploadedFile $signature,
+        Pensioner $pensioner,
+        callable $persist
+    ): string {
+        return $this->storeJpeg('pensioner_signature_root', $pensioner->noi_number, $signature, false, $persist);
     }
 
     private function existingPath(string $rootKey, ?string $fileNumber): ?string

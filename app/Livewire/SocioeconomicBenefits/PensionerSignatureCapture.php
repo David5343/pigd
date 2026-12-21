@@ -6,6 +6,7 @@ use App\Models\SocioeconomicBenefits\Pensioner;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -77,21 +78,30 @@ class PensionerSignatureCapture extends Component
             'signatureImage' => 'firma',
         ]);
 
+        $stage = 'localización del pensionado';
+        $reference = (string) Str::uuid();
+
         try {
             $pensioner = Pensioner::query()
                 ->whereNull('deleted_at')
                 ->findOrFail($this->pensioner['id']);
-            $fileName = app(NasMediaStorage::class)->storePensionerSignature($this->signatureImage, $pensioner);
-
-            DB::transaction(function () use ($pensioner, $fileName): void {
-                $lockedPensioner = Pensioner::query()
-                    ->whereNull('deleted_at')
-                    ->lockForUpdate()
-                    ->findOrFail($pensioner->id);
-                $lockedPensioner->signature = $fileName;
-                $lockedPensioner->modified_by = auth()->user()->email;
-                $lockedPensioner->save();
-            }, 3);
+            $stage = 'escritura en NAS';
+            app(NasMediaStorage::class)->storePensionerSignatureAndPersist(
+                $this->signatureImage,
+                $pensioner,
+                function (string $fileName) use ($pensioner, &$stage): void {
+                    $stage = 'actualización de base de datos';
+                    DB::transaction(function () use ($pensioner, $fileName): void {
+                        $lockedPensioner = Pensioner::query()
+                            ->whereNull('deleted_at')
+                            ->lockForUpdate()
+                            ->findOrFail($pensioner->id);
+                        $lockedPensioner->signature = $fileName;
+                        $lockedPensioner->modified_by = auth()->user()->email;
+                        $lockedPensioner->save();
+                    }, 3);
+                }
+            );
 
             $this->signatureImage = null;
             $this->hasLegacySignature = false;
@@ -100,8 +110,14 @@ class PensionerSignatureCapture extends Component
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
-            Log::error('Error al guardar firma de pensionado: '.$exception->getMessage());
-            $this->uploadError = 'No se pudo guardar la firma. Intenta nuevamente.';
+            Log::error('Error al guardar firma de pensionado.', [
+                'reference' => $reference,
+                'stage' => $stage,
+                'pensioner_id' => $this->pensioner['id'] ?? null,
+                'exception' => $exception,
+            ]);
+            $this->uploadError = "No se pudo guardar la firma durante {$stage}. "
+                ."Referencia de soporte: {$reference}.";
         }
     }
 

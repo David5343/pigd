@@ -93,3 +93,50 @@ it('restores the previous photo for every non-insured beneficiary type when pers
         rmdir($root);
     }
 });
+
+it('restores previous signatures when the insured or pensioner database update fails', function () {
+    $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pigd-firmas-'.bin2hex(random_bytes(8));
+    mkdir($root);
+    $cases = [
+        ['insured_signature_root', 'storeInsuredSignatureAndPersist', Insured::class, 'T004'],
+        ['pensioner_signature_root', 'storePensionerSignatureAndPersist', Pensioner::class, 'P005'],
+    ];
+    $createdPaths = [];
+
+    try {
+        foreach ($cases as [$rootKey, $method, $modelClass, $identifier]) {
+            config()->set('credential_media.'.$rootKey, $root);
+            $record = new $modelClass();
+            if ($modelClass === Pensioner::class) {
+                $record->noi_number = $identifier;
+            } else {
+                $record->file_number = $identifier;
+            }
+
+            $target = $root.DIRECTORY_SEPARATOR.$identifier.'.jpg';
+            $previousSignature = 'firma-anterior-'.$identifier;
+            file_put_contents($target, $previousSignature);
+            $createdPaths[] = $target;
+
+            expect(fn () => app(NasMediaStorage::class)->{$method}(
+                UploadedFile::fake()->image('firma.png', 640, 220),
+                $record,
+                fn () => throw new RuntimeException('Fallo simulado de base de datos.')
+            ))->toThrow(RuntimeException::class, 'Fallo simulado de base de datos.');
+
+            expect(file_get_contents($target))->toBe($previousSignature);
+        }
+
+        expect(glob($root.DIRECTORY_SEPARATOR.'.pigd-*'))->toBe([]);
+    } finally {
+        foreach ($createdPaths as $createdPath) {
+            if (is_file($createdPath)) {
+                unlink($createdPath);
+            }
+        }
+        foreach (glob($root.DIRECTORY_SEPARATOR.'.pigd-*') ?: [] as $temporaryFile) {
+            unlink($temporaryFile);
+        }
+        rmdir($root);
+    }
+});
