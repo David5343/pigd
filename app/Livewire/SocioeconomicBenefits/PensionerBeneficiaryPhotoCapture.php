@@ -6,6 +6,7 @@ use App\Models\SocioeconomicBenefits\PensionerBeneficiary;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -70,6 +71,9 @@ class PensionerBeneficiaryPhotoCapture extends Component
             'photo' => 'fotografía',
         ]);
 
+        $stage = 'localización del familiar de pensionado';
+        $reference = (string) Str::uuid();
+
         try {
             $beneficiary = PensionerBeneficiary::query()
                 ->whereNull('deleted_at')
@@ -91,21 +95,33 @@ class PensionerBeneficiaryPhotoCapture extends Component
                 return;
             }
 
-            DB::transaction(function () use ($beneficiary, $fileNumber): void {
-                $lockedBeneficiary = PensionerBeneficiary::query()
-                    ->whereNull('deleted_at')
-                    ->lockForUpdate()
-                    ->findOrFail($beneficiary->id);
-                if (trim((string) $lockedBeneficiary->file_number) !== $fileNumber) {
-                    throw new \RuntimeException('El folio del familiar cambió durante la captura.');
-                }
+            $stage = 'escritura en NAS';
+            app(NasMediaStorage::class)->storePensionerBeneficiaryPhotoAndPersist(
+                $this->photo,
+                $beneficiary,
+                function (string $fileName) use ($beneficiary, $fileNumber, &$stage): void {
+                    $stage = 'actualización de base de datos';
+                    DB::transaction(function () use ($beneficiary, $fileNumber, $fileName): void {
+                        $lockedBeneficiary = PensionerBeneficiary::query()
+                            ->whereNull('deleted_at')
+                            ->lockForUpdate()
+                            ->findOrFail($beneficiary->id);
+                        if (trim((string) $lockedBeneficiary->file_number) !== $fileNumber) {
+                            throw new \RuntimeException('El folio del familiar cambió durante la captura.');
+                        }
+                        if (PensionerBeneficiary::query()
+                            ->where('file_number', $fileNumber)
+                            ->where('id', '!=', $lockedBeneficiary->id)
+                            ->exists()) {
+                            throw new \RuntimeException('El folio está asignado a otro familiar de pensionado.');
+                        }
 
-                $fileName = app(NasMediaStorage::class)
-                    ->storePensionerBeneficiaryPhoto($this->photo, $lockedBeneficiary);
-                $lockedBeneficiary->photo = $fileName;
-                $lockedBeneficiary->modified_by = auth()->user()->email;
-                $lockedBeneficiary->save();
-            }, 3);
+                        $lockedBeneficiary->photo = $fileName;
+                        $lockedBeneficiary->modified_by = auth()->user()->email;
+                        $lockedBeneficiary->save();
+                    }, 3);
+                }
+            );
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del familiar de pensionado se guardó correctamente.';
@@ -113,9 +129,13 @@ class PensionerBeneficiaryPhotoCapture extends Component
             throw $exception;
         } catch (Throwable $exception) {
             Log::error('Error al guardar fotografía de familiar de pensionado.', [
-                'exception' => $exception::class,
+                'reference' => $reference,
+                'stage' => $stage,
+                'pensioner_beneficiary_id' => $this->familiar['id'] ?? null,
+                'exception' => $exception,
             ]);
-            $this->uploadError = 'No se pudo guardar la fotografía. Intenta nuevamente.';
+            $this->uploadError = "No se pudo guardar la fotografía durante {$stage}. "
+                ."Referencia de soporte: {$reference}.";
         }
     }
 

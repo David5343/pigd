@@ -6,6 +6,7 @@ use App\Models\SocioeconomicBenefits\Beneficiary;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -67,16 +68,25 @@ class BeneficiaryPhotoCapture extends Component
             'photo' => 'fotografía',
         ]);
 
+        $stage = 'localización del familiar';
+        $reference = (string) Str::uuid();
+
         try {
             $beneficiary = Beneficiary::findOrFail($this->familiar['id']);
-            $fileName = app(NasMediaStorage::class)->storeBeneficiaryPhoto($this->photo, $beneficiary);
-
-            DB::transaction(function () use ($beneficiary, $fileName): void {
-                $lockedBeneficiary = Beneficiary::query()->lockForUpdate()->findOrFail($beneficiary->id);
-                $lockedBeneficiary->photo = $fileName;
-                $lockedBeneficiary->modified_by = auth()->user()->email;
-                $lockedBeneficiary->save();
-            }, 3);
+            $stage = 'escritura en NAS';
+            app(NasMediaStorage::class)->storeBeneficiaryPhotoAndPersist(
+                $this->photo,
+                $beneficiary,
+                function (string $fileName) use ($beneficiary, &$stage): void {
+                    $stage = 'actualización de base de datos';
+                    DB::transaction(function () use ($beneficiary, $fileName): void {
+                        $lockedBeneficiary = Beneficiary::query()->lockForUpdate()->findOrFail($beneficiary->id);
+                        $lockedBeneficiary->photo = $fileName;
+                        $lockedBeneficiary->modified_by = auth()->user()->email;
+                        $lockedBeneficiary->save();
+                    }, 3);
+                }
+            );
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del familiar se guardó correctamente.';
@@ -84,9 +94,13 @@ class BeneficiaryPhotoCapture extends Component
             throw $exception;
         } catch (Throwable $exception) {
             Log::error('Error al guardar fotografía de familiar.', [
-                'exception' => $exception::class,
+                'reference' => $reference,
+                'stage' => $stage,
+                'beneficiary_id' => $this->familiar['id'] ?? null,
+                'exception' => $exception,
             ]);
-            $this->uploadError = 'No se pudo guardar la fotografía. Intenta nuevamente.';
+            $this->uploadError = "No se pudo guardar la fotografía durante {$stage}. "
+                ."Referencia de soporte: {$reference}.";
         }
     }
 

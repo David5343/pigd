@@ -6,6 +6,7 @@ use App\Models\SocioeconomicBenefits\Pensioner;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -70,21 +71,30 @@ class PensionerPhotoCapture extends Component
             'photo' => 'fotografía',
         ]);
 
+        $stage = 'localización del pensionado';
+        $reference = (string) Str::uuid();
+
         try {
             $pensioner = Pensioner::query()
                 ->whereNull('deleted_at')
                 ->findOrFail($this->pensioner['id']);
-            $fileName = app(NasMediaStorage::class)->storePensionerPhoto($this->photo, $pensioner);
-
-            DB::transaction(function () use ($pensioner, $fileName): void {
-                $lockedPensioner = Pensioner::query()
-                    ->whereNull('deleted_at')
-                    ->lockForUpdate()
-                    ->findOrFail($pensioner->id);
-                $lockedPensioner->photo = $fileName;
-                $lockedPensioner->modified_by = auth()->user()->email;
-                $lockedPensioner->save();
-            }, 3);
+            $stage = 'escritura en NAS';
+            app(NasMediaStorage::class)->storePensionerPhotoAndPersist(
+                $this->photo,
+                $pensioner,
+                function (string $fileName) use ($pensioner, &$stage): void {
+                    $stage = 'actualización de base de datos';
+                    DB::transaction(function () use ($pensioner, $fileName): void {
+                        $lockedPensioner = Pensioner::query()
+                            ->whereNull('deleted_at')
+                            ->lockForUpdate()
+                            ->findOrFail($pensioner->id);
+                        $lockedPensioner->photo = $fileName;
+                        $lockedPensioner->modified_by = auth()->user()->email;
+                        $lockedPensioner->save();
+                    }, 3);
+                }
+            );
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del pensionado se guardó correctamente.';
@@ -92,9 +102,13 @@ class PensionerPhotoCapture extends Component
             throw $exception;
         } catch (Throwable $exception) {
             Log::error('Error al guardar fotografía de pensionado.', [
-                'exception' => $exception::class,
+                'reference' => $reference,
+                'stage' => $stage,
+                'pensioner_id' => $this->pensioner['id'] ?? null,
+                'exception' => $exception,
             ]);
-            $this->uploadError = 'No se pudo guardar la fotografía. Intenta nuevamente.';
+            $this->uploadError = "No se pudo guardar la fotografía durante {$stage}. "
+                ."Referencia de soporte: {$reference}.";
         }
     }
 

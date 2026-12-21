@@ -89,14 +89,38 @@ class NasMediaStorage
         return $this->storeJpeg('beneficiary_photo_root', $beneficiary->file_number, $photo, true);
     }
 
+    public function storeBeneficiaryPhotoAndPersist(
+        UploadedFile $photo,
+        Beneficiary $beneficiary,
+        callable $persist
+    ): string {
+        return $this->storeJpeg('beneficiary_photo_root', $beneficiary->file_number, $photo, true, $persist);
+    }
+
     public function storePensionerPhoto(UploadedFile $photo, Pensioner $pensioner): string
     {
         return $this->storeJpeg('pensioner_photo_root', $pensioner->noi_number, $photo, true);
     }
 
+    public function storePensionerPhotoAndPersist(
+        UploadedFile $photo,
+        Pensioner $pensioner,
+        callable $persist
+    ): string {
+        return $this->storeJpeg('pensioner_photo_root', $pensioner->noi_number, $photo, true, $persist);
+    }
+
     public function storePensionerBeneficiaryPhoto(UploadedFile $photo, PensionerBeneficiary $beneficiary): string
     {
         return $this->storeJpeg('pensioner_beneficiary_photo_root', $beneficiary->file_number, $photo, true);
+    }
+
+    public function storePensionerBeneficiaryPhotoAndPersist(
+        UploadedFile $photo,
+        PensionerBeneficiary $beneficiary,
+        callable $persist
+    ): string {
+        return $this->storeJpeg('pensioner_beneficiary_photo_root', $beneficiary->file_number, $photo, true, $persist);
     }
 
     public function storePensionerSignature(UploadedFile $signature, Pensioner $pensioner): string
