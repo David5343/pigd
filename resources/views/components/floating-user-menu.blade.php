@@ -1,11 +1,13 @@
-<div class="fixed bottom-4 left-4 z-50" x-data="{ open: false }" @click.away="open = false"
+<div class="fixed bottom-4 left-4 z-50" x-data="{ open: false }"
+    @profile-photo-updated.window="document.querySelectorAll('[data-profile-photo]').forEach((image) => image.src = $event.detail.photoUrl)"
+    @click.away="open = false"
     @keydown.escape.window="open = false">
     <div x-show="open" x-cloak x-transition
         class="absolute bottom-full left-0 mb-3 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
         <div class="flex items-center gap-3 px-4 py-4">
             @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
                 <img class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-teal-100"
-                    src="{{ Auth::user()->profile_photo_url }}" alt="{{ Auth::user()->name }}">
+                    data-profile-photo src="{{ Auth::user()->profile_photo_url }}" alt="{{ Auth::user()->name }}">
             @else
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm font-bold text-white">
                     {{ str(mb_substr(Auth::user()->name, 0, 1))->upper() }}
@@ -41,7 +43,7 @@
         class="flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-white/20 bg-[#075e56] py-2 ps-2 pe-4 text-sm font-medium text-white shadow-lg shadow-slate-900/20 transition hover:bg-[#064f49] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2">
         @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
             <img class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white/40"
-                src="{{ Auth::user()->profile_photo_url }}" alt="">
+                data-profile-photo src="{{ Auth::user()->profile_photo_url }}" alt="">
         @else
             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-white">
                 {{ str(mb_substr(Auth::user()->name, 0, 1))->upper() }}

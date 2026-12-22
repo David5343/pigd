@@ -12,8 +12,12 @@ class UpdateProfilePhotoForm extends Component
 
     public $photo = null;
 
+    public ?string $successMessage = null;
+
     public function save(): void
     {
+        $this->successMessage = null;
+
         $this->validate([
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:1024'],
         ]);
@@ -21,8 +25,12 @@ class UpdateProfilePhotoForm extends Component
         Auth::user()->updateProfilePhoto($this->photo);
 
         $this->reset('photo');
+        $this->successMessage = 'La foto de perfil se actualizó correctamente.';
         $this->dispatch('refresh-navigation-menu');
-        $this->dispatch('profile-photo-updated');
+        $this->dispatch(
+            'profile-photo-updated',
+            photoUrl: Auth::user()->fresh()->profile_photo_url,
+        );
     }
 
     public function render()

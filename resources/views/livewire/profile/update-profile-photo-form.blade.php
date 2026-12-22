@@ -1,5 +1,4 @@
-<div class="flex flex-col gap-4 border-b border-[#E7DFD9] px-5 py-5 sm:flex-row sm:items-center sm:px-7"
-    x-data="{ preview: null }">
+<div class="flex flex-col gap-4 border-b border-[#E7DFD9] px-5 py-5 sm:flex-row sm:items-center sm:px-7">
     <div class="flex items-center gap-4">
         <img
             src="{{ $photo ? $photo->temporaryUrl() : auth()->user()->profile_photo_url }}"
@@ -36,6 +35,11 @@
         <span wire:loading wire:target="photo,save" class="text-sm text-slate-600" role="status">
             Procesando…
         </span>
+        @if ($successMessage)
+            <p class="w-full text-sm font-medium text-green-700" role="status" aria-live="polite">
+                {{ $successMessage }}
+            </p>
+        @endif
         @error('photo')
             <p class="w-full text-sm text-red-700" role="alert">{{ $message }}</p>
         @enderror
