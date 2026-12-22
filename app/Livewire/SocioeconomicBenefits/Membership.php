@@ -143,6 +143,7 @@ class Membership extends Component
         $this->resetPage();
     }
 
+    #[\Livewire\Attributes\On('insured-updated')]
     public function insuredUpdated(string $message): void
     {
         $this->successTitle = 'Titular actualizado';
