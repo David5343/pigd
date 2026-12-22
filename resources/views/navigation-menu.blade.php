@@ -374,12 +374,7 @@
                     class="block rounded-lg px-3 py-2.5 text-sm text-teal-50 transition hover:bg-white/10 hover:text-white">
                     {{ __('Perfil y seguridad') }}
                 </a>
-                @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
-                    <a href="{{ route('api-tokens.index') }}"
-                        class="block rounded-lg px-3 py-2.5 text-sm text-teal-50 transition hover:bg-white/10 hover:text-white">
-                        {{ __('API Tokens') }}
-                    </a>
-                @endif
+                {{-- API Tokens hidden until profile work is complete. --}}
                 <form method="POST" action="{{ route('logout') }}" class="mt-2 border-t border-white/10 pt-2">
                     @csrf
                     <button type="submit"

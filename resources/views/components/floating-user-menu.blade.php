@@ -22,12 +22,7 @@
                 class="block px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
                 {{ __('Perfil y seguridad') }}
             </a>
-            @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
-                <a href="{{ route('api-tokens.index') }}"
-                    class="block px-4 py-2.5 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-800">
-                    {{ __('API Tokens') }}
-                </a>
-            @endif
+            {{-- API Tokens hidden until profile work is complete. --}}
         </div>
 
         <div class="border-t border-slate-100 py-1">
