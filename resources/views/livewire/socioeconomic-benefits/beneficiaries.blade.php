@@ -57,15 +57,16 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto rounded-lg border border-neutral-200 dark:border-white/10">
+        <div @class([
+            'grid items-start gap-4',
+            'lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]' => $managedBeneficiary,
+        ])>
+        <div class="min-w-0 overflow-x-auto rounded-lg border border-neutral-200 dark:border-white/10">
             <table class="min-w-full text-left text-sm text-surface dark:text-white">
                 <thead class="border-b border-neutral-200 bg-neutral-50 font-medium dark:border-white/10 dark:bg-neutral-800">
                     <tr>
-                        <th scope="col" class="whitespace-nowrap px-4 py-3">#</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3">Folio</th>
                         <th scope="col" class="px-4 py-3">Nombre</th>
-                        <th scope="col" class="whitespace-nowrap px-4 py-3">CURP</th>
-                        <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Estatus</th>
                         <th scope="col" class="whitespace-nowrap px-4 py-3 text-center">Acciones</th>
                     </tr>
                 </thead>
@@ -85,113 +86,158 @@
                                 default => ['badge' => 'border-slate-200 bg-slate-50 text-slate-700', 'dot' => 'bg-slate-400'],
                             };
                         @endphp
-                        <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/60">
-                            <td class="whitespace-nowrap px-4 py-3 font-medium">{{ $item->id }}</td>
+                        <tr wire:key="beneficiary-{{ $item->id }}"
+                            @class([
+                                'transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800/60',
+                                'bg-[#FDF4F4] dark:bg-[#651F34]/20' => $managedBeneficiary?->id === $item->id,
+                            ])>
                             <td class="whitespace-nowrap px-4 py-3">{{ $item->file_number }}</td>
-                            <td class="max-w-xs break-words px-4 py-3">{{ $nombreFamiliar ?: 'Nombre no disponible' }}</td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $item->curp }}</td>
-                            <td class="whitespace-nowrap px-4 py-3 text-center">
-                                <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm {{ $estiloEstatus['badge'] }}">
-                                    <span class="h-2 w-2 rounded-full ring-2 ring-white {{ $estiloEstatus['dot'] }}"
-                                        aria-hidden="true"></span>
+                            <td class="min-w-40 max-w-xs px-4 py-3">
+                                <div class="break-words font-medium">{{ $nombreFamiliar ?: 'Nombre no disponible' }}</div>
+                                <span class="mt-1 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold {{ $estiloEstatus['badge'] }}">
+                                    <span class="h-2 w-2 rounded-full {{ $estiloEstatus['dot'] }}" aria-hidden="true"></span>
                                     {{ $estatus ?: 'Sin estatus de afiliación' }}
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-4 py-3">
-                                <div class="flex min-w-max items-center justify-center gap-2">
-                                    @can('socioeconomic-benefits.beneficiaries.edit')
-                                        <button type="button" wire:click="openEditModal({{ $item->id }})"
-                                        @disabled($item->affiliate_status !== 'Activo' || $item->status !== 'active')
-                                        title="{{ $item->affiliate_status === 'Activo' && $item->status === 'active' ? 'Editar familiar' : 'Solo se editan familiares activos' }}"
-                                        aria-label="{{ $item->affiliate_status === 'Activo' && $item->status === 'active' ? 'Editar familiar '.$nombreFamiliar : 'No editable: familiar inactivo' }}"
-                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                                @canany(['socioeconomic-benefits.beneficiaries.edit', 'socioeconomic-benefits.beneficiaries.photo.capture', 'socioeconomic-benefits.beneficiaries.credentials.view', 'socioeconomic-benefits.beneficiaries.show', 'socioeconomic-benefits.beneficiaries.expedient.pdf', 'socioeconomic-benefits.beneficiaries.deactivate'])
+                                    <button type="button" wire:click="openManagePanel({{ $item->id }})"
+                                        aria-label="Gestionar familiar {{ $nombreFamiliar ?: 'sin nombre' }}"
+                                        aria-expanded="{{ $managedBeneficiary?->id === $item->id ? 'true' : 'false' }}"
+                                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#651F34] bg-white px-4 py-2 text-sm font-semibold text-[#651F34] shadow-sm transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
+                                        Gestionar
+                                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L10.94 10 7.23 6.29a.75.75 0 1 1 1.06-1.06l4.24 4.24a.75.75 0 0 1 0 1.06l-4.24 4.24a.75.75 0 0 1-1.08 0Z" clip-rule="evenodd" />
                                         </svg>
-                                        <span class="sr-only">Editar</span>
                                     </button>
-                                    @endcan
-                                    @can('socioeconomic-benefits.beneficiaries.photo.capture')
-                                    <button type="button" wire:click="openPhotoCapture({{ $item->id }})"
-                                        title="Capturar fotografía"
-                                        aria-label="Capturar fotografía de {{ $nombreFamiliar ?: 'familiar' }}"
-                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M6.75 7.5 8.1 5.7a1.5 1.5 0 0 1 1.2-.6h5.4a1.5 1.5 0 0 1 1.2.6l1.35 1.8h1.5A2.25 2.25 0 0 1 21 9.75v8.1a2.25 2.25 0 0 1-2.25 2.25h-13.5A2.25 2.25 0 0 1 3 17.85v-8.1A2.25 2.25 0 0 1 5.25 7.5h1.5Z" />
-                                            <circle cx="12" cy="13.5" r="3.25" />
-                                        </svg>
-                                        <span class="sr-only">Capturar fotografía</span>
-                                    </button>
-                                    @endcan
-                                    @can('socioeconomic-benefits.beneficiaries.credentials.view')
-                                    <button type="button" wire:click="openCredentials({{ $item->id }})"
-                                        title="Historial de credenciales"
-                                        aria-label="Ver historial de credenciales de {{ $nombreFamiliar ?: 'familiar' }}"
-                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                            <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-                                            <circle cx="8.5" cy="10" r="2" />
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M5.75 16a2.75 2.75 0 0 1 5.5 0m2.25-6.5h4m-4 3h4m-4 3h2.5" />
-                                        </svg>
-                                        <span class="sr-only">Historial de credenciales</span>
-                                    </button>
-                                    @endcan
-                                    @can('socioeconomic-benefits.beneficiaries.show')
-                                    <button type="button" wire:click="openExpedient({{ $item->id }})"
-                                        title="Abrir expediente electrónico"
-                                        aria-label="Abrir expediente electrónico de {{ $nombreFamiliar ?: 'familiar' }}"
-                                        aria-haspopup="dialog"
-                                        class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M3.25 8V6.75A1.75 1.75 0 0 1 5 5h5l2 2h7A1.75 1.75 0 0 1 20.75 8.75V10" />
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M3.25 9.75h17.5v8.5A1.75 1.75 0 0 1 19 20H5a1.75 1.75 0 0 1-1.75-1.75z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M7 13.25h10m-10 3h6" />
-                                        </svg>
-                                        <span class="sr-only">Abrir expediente</span>
-                                    </button>
-                                    @endcan
-                                    @include('socioeconomic_benefits.partials.expedient-pdf-button', [
-                                        'type' => 'beneficiary',
-                                        'id' => $item->id,
-                                        'iconOnly' => true,
-                                    ])
-                                    @can('socioeconomic-benefits.beneficiaries.deactivate')
-                                        @if (in_array($item->affiliate_status, ['Activo', 'Baja por aplicar'], true) && $item->status === 'active')
-                                            <button type="button" wire:click="openDeactivation({{ $item->id }})"
-                                                title="Dar de baja familiar"
-                                                aria-label="Dar de baja a {{ $nombreFamiliar ?: 'familiar' }}"
-                                                class="inline-flex items-center justify-center rounded-lg border border-[#E7DFD9] bg-white p-2 text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M5 7h14M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
-                                                </svg>
-                                                <span class="sr-only">Dar de baja</span>
-                                            </button>
-                                        @endif
-                                    @endcan
-                                </div>
+                                @endcanany
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                            <td colspan="3" class="px-6 py-8 text-center text-gray-500">
                                 No se encontraron familiares que coincidan con la búsqueda.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+        @if ($managedBeneficiary)
+            @php
+                $managedName = collect([$managedBeneficiary->last_name_1, $managedBeneficiary->last_name_2, $managedBeneficiary->name])
+                    ->filter(fn ($part) => filled($part))->implode(' ');
+                $managedStatus = trim($managedBeneficiary->affiliate_status ?? '');
+                $canEditManaged = $managedStatus === 'Activo'
+                    && $managedBeneficiary->status === 'active';
+                $canDeactivateManaged = in_array($managedStatus, ['Activo', 'Baja por aplicar'], true)
+                    && $managedBeneficiary->status === 'active';
+            @endphp
+            <div class="fixed inset-0 z-[80] flex justify-end bg-slate-950/45 p-2 sm:p-4 lg:static lg:col-start-2 lg:row-start-1 lg:bg-transparent lg:p-0">
+                <section role="dialog" aria-modal="true" aria-labelledby="beneficiary-manage-title"
+                    wire:keydown.escape.window="closeManagePanel"
+                    class="flex h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl lg:h-auto lg:min-h-[34rem] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+                    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7DFD9] px-5 py-5 sm:px-7">
+                        <div class="min-w-0">
+                            <h2 id="beneficiary-manage-title" class="break-words text-2xl font-bold text-[#651F34]">
+                                {{ $managedName ?: 'Familiar sin nombre' }}
+                            </h2>
+                            <p class="mt-1 text-base text-slate-600">Folio {{ $managedBeneficiary->file_number ?: 'No disponible' }}</p>
+                        </div>
+                        <button type="button" wire:click="closeManagePanel" aria-label="Cerrar panel de gestión"
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
+                            </svg>
+                        </button>
+                    </header>
+                    <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-7">
+                        @canany(['socioeconomic-benefits.beneficiaries.edit', 'socioeconomic-benefits.beneficiaries.photo.capture'])
+                            <h3 class="mb-2 text-lg font-bold text-slate-900">Datos del familiar</h3>
+                            @can('socioeconomic-benefits.beneficiaries.edit')
+                                <button type="button" wire:click="openEditModal({{ $managedBeneficiary->id }})"
+                                    @disabled(! $canEditManaged)
+                                    class="flex min-h-12 w-full items-center justify-between border-b border-[#E7DFD9] py-3 text-left text-base text-slate-800 hover:text-[#651F34] disabled:cursor-not-allowed disabled:opacity-50">
+                                    <span class="flex items-center gap-4">
+                                        <svg class="h-6 w-6 shrink-0 text-[#651F34]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931ZM14.5 6.85l2.65 2.65M4 21h16" />
+                                        </svg>
+                                        <span>Editar familiar</span>
+                                    </span>
+                                    <span class="text-xl text-[#651F34]" aria-hidden="true">›</span>
+                                </button>
+                            @endcan
+                            @can('socioeconomic-benefits.beneficiaries.photo.capture')
+                                <button type="button" wire:click="openPhotoCapture({{ $managedBeneficiary->id }})" class="flex min-h-12 w-full items-center justify-between border-b border-[#E7DFD9] py-3 text-left text-base text-slate-800 hover:text-[#651F34]">
+                                    <span class="flex items-center gap-4">
+                                        <svg class="h-6 w-6 shrink-0 text-[#651F34]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m6.75 7.5 1.35-1.8a1.5 1.5 0 0 1 1.2-.6h5.4a1.5 1.5 0 0 1 1.2.6l1.35 1.8h1.5A2.25 2.25 0 0 1 21 9.75v8.1a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 17.85v-8.1A2.25 2.25 0 0 1 5.25 7.5h1.5Z" />
+                                            <circle cx="12" cy="13.5" r="3.25" />
+                                        </svg>
+                                        <span>Tomar fotografía</span>
+                                    </span>
+                                    <span class="text-xl text-[#651F34]" aria-hidden="true">›</span>
+                                </button>
+                            @endcan
+                        @endcanany
+
+                        @can('socioeconomic-benefits.beneficiaries.credentials.view')
+                            <h3 class="mb-2 mt-6 border-t border-[#E7DFD9] pt-5 text-lg font-bold text-slate-900">Consultas</h3>
+                            <button type="button" wire:click="openCredentials({{ $managedBeneficiary->id }})" class="flex min-h-12 w-full items-center justify-between border-b border-[#E7DFD9] py-3 text-left text-base text-slate-800 hover:text-[#651F34]">
+                                <span class="flex items-center gap-4">
+                                    <svg class="h-6 w-6 shrink-0 text-[#651F34]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                        <rect x="3" y="4.5" width="18" height="15" rx="2" />
+                                        <circle cx="8.25" cy="10" r="2" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 16a2.75 2.75 0 0 1 5.5 0m3-5.5h4m-4 3h4" />
+                                    </svg>
+                                    <span>Ver historial de credenciales</span>
+                                </span>
+                                <span class="text-xl text-[#651F34]" aria-hidden="true">›</span>
+                            </button>
+                        @endcan
+
+                        @canany(['socioeconomic-benefits.beneficiaries.show', 'socioeconomic-benefits.beneficiaries.expedient.pdf'])
+                            <h3 class="mb-2 mt-6 border-t border-[#E7DFD9] pt-5 text-lg font-bold text-slate-900">Expediente</h3>
+                            @can('socioeconomic-benefits.beneficiaries.show')
+                                <button type="button" wire:click="openExpedient({{ $managedBeneficiary->id }})" class="flex min-h-12 w-full items-center justify-between border-b border-[#E7DFD9] py-3 text-left text-base text-slate-800 hover:text-[#651F34]">
+                                    <span class="flex items-center gap-4">
+                                        <svg class="h-6 w-6 shrink-0 text-[#651F34]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.25 8V6.75A1.75 1.75 0 0 1 5 5h5l2 2h7a1.75 1.75 0 0 1 1.75 1.75v10.5A1.75 1.75 0 0 1 19 21H5a1.75 1.75 0 0 1-1.75-1.75V8Z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 13h10m-10 3h6" />
+                                        </svg>
+                                        <span>Abrir expediente electrónico</span>
+                                    </span>
+                                    <span class="text-xl text-[#651F34]" aria-hidden="true">›</span>
+                                </button>
+                            @endcan
+                            @can('socioeconomic-benefits.beneficiaries.expedient.pdf')
+                                <a href="{{ route('socioeconomic-benefits.expedients.pdf', ['beneficiary', $managedBeneficiary->id]) }}" target="_blank" rel="noopener" class="flex min-h-12 w-full items-center justify-between border-b border-[#E7DFD9] py-3 text-left text-base text-slate-800 hover:text-[#651F34]">
+                                    <span class="flex items-center gap-4">
+                                        <svg class="h-6 w-6 shrink-0 text-[#651F34]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.25V3.75h10.5v4.5m-10.5 9H5.25A2.25 2.25 0 0 1 3 15v-4.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 10.5V15a2.25 2.25 0 0 1-2.25 2.25h-1.5m-10.5 0v4.5h10.5v-4.5m-10.5 0h10.5" />
+                                        </svg>
+                                        <span>Imprimir expediente</span>
+                                    </span>
+                                    <span class="text-xl text-[#651F34]" aria-hidden="true">›</span>
+                                </a>
+                            @endcan
+                        @endcanany
+                    </div>
+                    @can('socioeconomic-benefits.beneficiaries.deactivate')
+                        @if ($canDeactivateManaged)
+                            <footer class="shrink-0 border-t border-[#E7DFD9] p-5 sm:px-7">
+                                <button type="button" wire:click="openDeactivation({{ $managedBeneficiary->id }})" class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-600 px-4 py-3 font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-600">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 18.5a7.5 7.5 0 0 0 3.2-.7 3 3 0 0 0-3.8-4.6M16 18.5v.2a10.5 10.5 0 0 1-13 0v-.1a5.5 5.5 0 0 1 10.5-2.3M13.5 6.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM19 8v5m-2.5-2.5h5" />
+                                    </svg>
+                                    Dar de baja al familiar
+                                </button>
+                            </footer>
+                        @endif
+                    @endcan
+                </section>
+            </div>
+        @endif
         </div>
         {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
         @can('socioeconomic-benefits.beneficiaries.create')
