@@ -262,7 +262,7 @@
                 </div>
             @endif
             </div>
-            {{ $lista->links('livewire.socioeconomic-benefits.pagination') }}
+            {{ $lista->links('livewire.socioeconomic-benefits.responsive-pagination') }}
         </section>
 
         @can('socioeconomic-benefits.insureds.show')
