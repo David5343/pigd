@@ -128,6 +128,13 @@
                 @endphp
                 <div class="fixed inset-0 z-[80] flex justify-end bg-slate-950/45 p-2 sm:p-4 lg:static lg:col-start-2 lg:row-start-1 lg:bg-transparent lg:p-0">
                     <section role="dialog" aria-modal="true" aria-labelledby="insured-manage-title"
+                        x-data="{ panelVisible: false }"
+                        x-init="$nextTick(() => panelVisible = true)"
+                        x-cloak
+                        x-show="panelVisible"
+                        x-transition:enter="transition ease-out duration-500"
+                        x-transition:enter-start="translate-x-8 opacity-0"
+                        x-transition:enter-end="translate-x-0 opacity-100"
                         wire:keydown.escape.window="closeManagePanel"
                         class="flex h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl lg:h-auto lg:min-h-[34rem] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
                         <header class="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7DFD9] px-5 py-5 sm:px-7">
