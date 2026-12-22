@@ -6,7 +6,7 @@
     </x-slot>
 
     <div>
-        <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
+        <div class="w-full py-10">
             @php($profileUser = auth()->user())
             <section aria-labelledby="profile-details-title"
                 class="overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-sm">
