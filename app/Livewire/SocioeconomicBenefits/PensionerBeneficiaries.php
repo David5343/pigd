@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\PensionerBeneficiary;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,6 +16,9 @@ class PensionerBeneficiaries extends Component
 
     public int $numberRows = 10;
 
+    #[Locked]
+    public ?int $managedBeneficiaryId = null;
+
     public ?string $successMessage = null;
 
     public string $successTitle = 'Familiar de pensionado registrado';
@@ -23,6 +27,7 @@ class PensionerBeneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.create'), 403);
 
+        $this->managedBeneficiaryId = null;
         $this->successMessage = null;
         $this->dispatch('open-pensioner-beneficiary-create-form')
             ->to(PensionerBeneficiaryCreateForm::class);
@@ -46,9 +51,32 @@ class PensionerBeneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.edit'), 403);
 
+        $this->managedBeneficiaryId = null;
         $this->successMessage = null;
         $this->dispatch('open-pensioner-beneficiary-edit-form', beneficiaryId: $beneficiaryId)
             ->to(PensionerBeneficiaryEditForm::class);
+    }
+
+    public function openManagePanel(int $beneficiaryId): void
+    {
+        $user = auth()->user();
+        $abilities = [
+            'socioeconomic-benefits.pensioner-beneficiaries.edit',
+            'socioeconomic-benefits.pensioner-beneficiaries.photo.capture',
+            'socioeconomic-benefits.pensioner-beneficiaries.credentials.view',
+            'socioeconomic-benefits.pensioner-beneficiaries.show',
+            'socioeconomic-benefits.pensioner-beneficiaries.expedient.pdf',
+        ];
+
+        abort_unless($user && collect($abilities)->contains(fn (string $ability) => $user->can($ability)), 403);
+
+        PensionerBeneficiary::query()->whereNull('deleted_at')->findOrFail($beneficiaryId);
+        $this->managedBeneficiaryId = $beneficiaryId;
+    }
+
+    public function closeManagePanel(): void
+    {
+        $this->managedBeneficiaryId = null;
     }
 
     #[On('pensioner-beneficiary-updated')]
@@ -63,6 +91,7 @@ class PensionerBeneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.photo.capture'), 403);
 
+        $this->managedBeneficiaryId = null;
         $this->dispatch('open-pensioner-beneficiary-photo-capture', beneficiaryId: $beneficiaryId)
             ->to(PensionerBeneficiaryPhotoCapture::class);
     }
@@ -71,6 +100,7 @@ class PensionerBeneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.credentials.view'), 403);
 
+        $this->managedBeneficiaryId = null;
         $this->dispatch('open-pensioner-beneficiary-credentials', beneficiaryId: $beneficiaryId)
             ->to(PensionerBeneficiaryCredentialsModal::class);
     }
@@ -79,6 +109,7 @@ class PensionerBeneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioner-beneficiaries.show'), 403);
 
+        $this->managedBeneficiaryId = null;
         $this->dispatch('open-pensioner-beneficiary-expedient', beneficiaryId: $beneficiaryId)
             ->to(PensionerBeneficiaryExpedientModal::class);
     }
@@ -86,6 +117,7 @@ class PensionerBeneficiaries extends Component
     public function updatingSearch(): void
     {
         $this->resetPage();
+        $this->managedBeneficiaryId = null;
     }
 
     public function updatingNumberRows(): void
@@ -136,8 +168,15 @@ class PensionerBeneficiaries extends Component
             ->orderBy('id')
             ->paginate($numberRows);
 
+        $managedBeneficiary = $this->managedBeneficiaryId
+            ? PensionerBeneficiary::with(['pensioner' => fn ($query) => $query->whereNull('deleted_at')])
+                ->whereNull('deleted_at')
+                ->find($this->managedBeneficiaryId)
+            : null;
+
         return view('livewire.socioeconomic-benefits.pensioner-beneficiaries', [
             'lista' => $lista,
+            'managedBeneficiary' => $managedBeneficiary,
         ]);
     }
 }
