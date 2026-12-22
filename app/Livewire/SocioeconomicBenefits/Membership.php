@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Insured;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -13,6 +14,9 @@ class Membership extends Component
     public $search = '';
 
     public $numberRows = 10;
+
+    #[Locked]
+    public ?int $managedInsuredId = null;
 
     public bool $showingCreateModal = false;
 
@@ -28,6 +32,7 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.create'), 403);
 
+        $this->managedInsuredId = null;
         $this->successMessage = null;
         $this->successRows = [];
         $this->createModalInstance++;
@@ -43,14 +48,41 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.edit'), 403);
 
+        $this->managedInsuredId = null;
         $this->dispatch('open-membership-edit', insuredId: $insuredId)
             ->to(MembershipEdit::class);
+    }
+
+    public function openManagePanel(int $insuredId): void
+    {
+        $user = auth()->user();
+        $abilities = [
+            'socioeconomic-benefits.insureds.edit',
+            'socioeconomic-benefits.insureds.photo.capture',
+            'socioeconomic-benefits.insureds.signature.capture',
+            'socioeconomic-benefits.insureds.families.view',
+            'socioeconomic-benefits.insureds.credentials.view',
+            'socioeconomic-benefits.insureds.show',
+            'socioeconomic-benefits.insureds.expedient.pdf',
+            'socioeconomic-benefits.insureds.deactivate',
+        ];
+
+        abort_unless($user && collect($abilities)->contains(fn (string $ability) => $user->can($ability)), 403);
+
+        Insured::query()->findOrFail($insuredId);
+        $this->managedInsuredId = $insuredId;
+    }
+
+    public function closeManagePanel(): void
+    {
+        $this->managedInsuredId = null;
     }
 
     public function openDeactivation(int $insuredId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.deactivate'), 403);
 
+        $this->managedInsuredId = null;
         $this->successMessage = null;
         $this->successRows = [];
         $this->dispatch('open-insured-deactivation', insuredId: $insuredId)
@@ -61,6 +93,7 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.show'), 403);
 
+        $this->managedInsuredId = null;
         $this->dispatch('open-socioeconomic-insured-expedient', insuredId: $insuredId)
             ->to(InsuredExpedientModal::class);
     }
@@ -69,6 +102,7 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.families.view'), 403);
 
+        $this->managedInsuredId = null;
         $this->dispatch('open-socioeconomic-insured-families', insuredId: $insuredId)
             ->to(InsuredFamiliesModal::class);
     }
@@ -77,6 +111,7 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.credentials.view'), 403);
 
+        $this->managedInsuredId = null;
         $this->dispatch('open-socioeconomic-insured-credentials', insuredId: $insuredId)
             ->to(InsuredCredentialsModal::class);
     }
@@ -85,6 +120,7 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.photo.capture'), 403);
 
+        $this->managedInsuredId = null;
         $this->dispatch('open-insured-photo-capture', insuredId: $insuredId)
             ->to(InsuredPhotoCapture::class);
     }
@@ -93,6 +129,7 @@ class Membership extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.signature.capture'), 403);
 
+        $this->managedInsuredId = null;
         $this->dispatch('open-insured-signature-capture', insuredId: $insuredId)
             ->to(InsuredSignatureCapture::class);
     }
@@ -132,6 +169,7 @@ class Membership extends Component
     public function updatingSearch(): void
     {
         $this->resetPage();
+        $this->managedInsuredId = null;
     }
 
     public function updatingNumberRows(): void
@@ -166,8 +204,13 @@ class Membership extends Component
             ->orderByDesc('id')
             ->paginate($numberRows);
 
+        $managedInsured = $this->managedInsuredId
+            ? Insured::with('affiliationStatus')->find($this->managedInsuredId)
+            : null;
+
         return view('livewire.socioeconomic-benefits.membership', [
             'lista' => $lista,
+            'managedInsured' => $managedInsured,
         ]);
     }
 }
