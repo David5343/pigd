@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Pensioner;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,12 +16,16 @@ class Pensioners extends Component
 
     public int $numberRows = 10;
 
+    #[Locked]
+    public ?int $managedPensionerId = null;
+
     public ?string $successMessage = null;
 
     public function openCreateModal(): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.create'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-create-modal')
             ->to(PensionerCreateForm::class);
     }
@@ -29,14 +34,41 @@ class Pensioners extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.edit'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-edit-form', pensionerId: $pensionerId)
             ->to(PensionerEditForm::class);
+    }
+
+    public function openManagePanel(int $pensionerId): void
+    {
+        $user = auth()->user();
+        $abilities = [
+            'socioeconomic-benefits.pensioners.edit',
+            'socioeconomic-benefits.pensioners.photo.capture',
+            'socioeconomic-benefits.pensioners.signature.capture',
+            'socioeconomic-benefits.pensioners.families.view',
+            'socioeconomic-benefits.pensioners.credentials.view',
+            'socioeconomic-benefits.pensioners.show',
+            'socioeconomic-benefits.pensioners.expedient.pdf',
+            'socioeconomic-benefits.pensioners.deactivate',
+        ];
+
+        abort_unless($user && collect($abilities)->contains(fn (string $ability) => $user->can($ability)), 403);
+
+        Pensioner::query()->whereNull('deleted_at')->findOrFail($pensionerId);
+        $this->managedPensionerId = $pensionerId;
+    }
+
+    public function closeManagePanel(): void
+    {
+        $this->managedPensionerId = null;
     }
 
     public function openDeactivationModal(int $pensionerId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.deactivate'), 403);
 
+        $this->managedPensionerId = null;
         $this->successMessage = null;
         $this->dispatch('open-pensioner-deactivation', pensionerId: $pensionerId)
             ->to(PensionerDeactivationForm::class);
@@ -72,6 +104,7 @@ class Pensioners extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.families.view'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-families', pensionerId: $pensionerId)
             ->to(PensionerFamiliesModal::class);
     }
@@ -80,6 +113,7 @@ class Pensioners extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.show'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-expedient', pensionerId: $pensionerId)
             ->to(PensionerExpedientModal::class);
     }
@@ -88,6 +122,7 @@ class Pensioners extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.credentials.view'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-credentials', pensionerId: $pensionerId)
             ->to(PensionerCredentialsModal::class);
     }
@@ -96,6 +131,7 @@ class Pensioners extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.photo.capture'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-photo-capture', pensionerId: $pensionerId)
             ->to(PensionerPhotoCapture::class);
     }
@@ -104,6 +140,7 @@ class Pensioners extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.pensioners.signature.capture'), 403);
 
+        $this->managedPensionerId = null;
         $this->dispatch('open-pensioner-signature-capture', pensionerId: $pensionerId)
             ->to(PensionerSignatureCapture::class);
     }
@@ -111,6 +148,7 @@ class Pensioners extends Component
     public function updatingSearch(): void
     {
         $this->resetPage();
+        $this->managedPensionerId = null;
     }
 
     public function updatingNumberRows(): void
@@ -147,8 +185,13 @@ class Pensioners extends Component
             ->orderByDesc('id')
             ->paginate($numberRows);
 
+        $managedPensioner = $this->managedPensionerId
+            ? Pensioner::with('pensionType')->whereNull('deleted_at')->find($this->managedPensionerId)
+            : null;
+
         return view('livewire.socioeconomic-benefits.pensioners', [
             'lista' => $lista,
+            'managedPensioner' => $managedPensioner,
         ]);
     }
 }
