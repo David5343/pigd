@@ -1,13 +1,13 @@
 <div class="bg-white p-4 sm:p-5 lg:p-6">
     <section aria-label="Listado de roles">
         <div class="mb-4 flex justify-end">
-            <a href="{{ route('roles.create') }}"
+            <button type="button" wire:click="$dispatch('open-role-create')"
                 class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-xs font-semibold uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
                 </svg>
                 Nuevo rol
-            </a>
+            </button>
         </div>
 
         <div class="mb-5 rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-4 sm:p-5"
@@ -118,4 +118,6 @@
 
         <div class="mt-4">{{ $lista->links() }}</div>
     </section>
+
+    <livewire:roles.roles-create />
 </div>

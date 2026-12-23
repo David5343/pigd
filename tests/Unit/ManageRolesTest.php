@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Roles\ManageRoles;
+use App\Livewire\Roles\RolesCreate;
 use App\Livewire\Roles\Roles;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -102,4 +103,24 @@ it('uses the default role page size when an unsupported size is submitted', func
     Livewire::test(Roles::class)
         ->set('numberRows', '999')
         ->assertViewHas('lista', fn ($roles) => $roles->perPage() === 10);
+});
+
+it('opens the create-role modal and creates the role from its independent component', function () {
+    DB::beginTransaction();
+
+    try {
+        $name = 'ModalRole'.bin2hex(random_bytes(4));
+
+        Livewire::test(RolesCreate::class)
+            ->dispatch('open-role-create')
+            ->assertSet('showModal', true)
+            ->set('name', $name)
+            ->call('guardar')
+            ->assertSet('creationComplete', true)
+            ->assertDispatched('role-created');
+
+        expect(Role::where('name', $name)->where('guard_name', 'web')->exists())->toBeTrue();
+    } finally {
+        DB::rollBack();
+    }
 });

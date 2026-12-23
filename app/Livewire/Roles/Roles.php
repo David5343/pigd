@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Roles;
 
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
@@ -26,6 +27,12 @@ class Roles extends Component
         if (! in_array((int) $this->numberRows, [10, 25, 50, 100], true)) {
             $this->numberRows = 10;
         }
+    }
+
+    #[On('role-created')]
+    public function roleCreated(): void
+    {
+        $this->resetPage();
     }
 
     public function render()
