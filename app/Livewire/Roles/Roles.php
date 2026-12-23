@@ -37,6 +37,8 @@ class Roles extends Component
 
     public function openEditModal(int $roleId): void
     {
+        abort_unless(auth()->user()?->can('roles.edit'), 403);
+
         $this->dispatch('open-role-edit', roleId: $roleId);
     }
 
@@ -48,6 +50,8 @@ class Roles extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()?->can('roles.index'), 403);
+
         $numberRows = in_array((int) $this->numberRows, [10, 25, 50, 100], true)
             ? (int) $this->numberRows
             : 10;

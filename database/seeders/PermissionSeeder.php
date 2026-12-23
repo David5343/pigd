@@ -21,9 +21,24 @@ class PermissionSeeder extends Seeder
             'eliminar-usuarios',
         ];
 
-        DB::transaction(function () use ($permissions) {
+        $rolesPermissions = [
+            'roles.index',
+            'roles.create',
+            'roles.edit',
+            'roles.update',
+            'roles.manage',
+        ];
+
+        DB::transaction(function () use ($permissions, $rolesPermissions) {
             foreach ($permissions as $permission) {
                 Permission::firstOrCreate(['name' => $permission]);
+            }
+
+            foreach ($rolesPermissions as $permission) {
+                Permission::firstOrCreate(
+                    ['name' => $permission, 'guard_name' => 'web'],
+                    ['category' => 'Tecnologias'],
+                );
             }
         });
     }

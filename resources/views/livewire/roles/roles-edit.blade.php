@@ -60,16 +60,29 @@
 
                     <div>
                         <label for="role-edit-name" class="mb-2 block text-sm font-semibold text-slate-800">
-                            Nombre del rol <span class="text-[#651F34]" aria-hidden="true">*</span>
+                            Nombre del rol
+                            @can('roles.update')
+                                <span class="text-[#651F34]" aria-hidden="true">*</span>
+                            @endcan
                         </label>
-                        <input wire:model="name" type="text" id="role-edit-name" name="name"
-                            maxlength="30" required autocomplete="off"
-                            aria-describedby="role-edit-name-help"
-                            @error('name') aria-invalid="true" @enderror
-                            class="min-h-12 w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 @error('name') border-red-500 focus:border-red-600 focus:ring-red-200 @enderror"
-                            placeholder="Ejemplo: JefaturaTransparencia" />
+                        @can('roles.update')
+                            <input wire:model="name" type="text" id="role-edit-name" name="name"
+                                maxlength="30" required autocomplete="off"
+                                aria-describedby="role-edit-name-help"
+                                @error('name') aria-invalid="true" @enderror
+                                class="min-h-12 w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 @error('name') border-red-500 focus:border-red-600 focus:ring-red-200 @enderror"
+                                placeholder="Ejemplo: JefaturaTransparencia" />
+                        @else
+                            <input type="text" id="role-edit-name" value="{{ $name }}" readonly
+                                aria-describedby="role-edit-name-help"
+                                class="min-h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-700" />
+                        @endcan
                         <p id="role-edit-name-help" class="mt-2 text-xs text-slate-500">
-                            Hasta 30 caracteres. El nombre debe ser único.
+                            @can('roles.update')
+                                Hasta 30 caracteres. El nombre debe ser único.
+                            @else
+                                No cuentas con permiso para guardar cambios en roles.
+                            @endcan
                         </p>
                         @error('name')
                             <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
@@ -82,11 +95,13 @@
                             class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#D9CBC5] bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:opacity-50 sm:w-auto">
                             Cancelar
                         </button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="guardar"
-                            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#501829] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:w-auto">
-                            <span wire:loading.remove wire:target="guardar">Guardar cambios</span>
-                            <span wire:loading wire:target="guardar">Guardando…</span>
-                        </button>
+                        @can('roles.update')
+                            <button type="submit" wire:loading.attr="disabled" wire:target="guardar"
+                                class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#501829] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                                <span wire:loading.remove wire:target="guardar">Guardar cambios</span>
+                                <span wire:loading wire:target="guardar">Guardando…</span>
+                            </button>
+                        @endcan
                     </div>
                 </form>
             @endif

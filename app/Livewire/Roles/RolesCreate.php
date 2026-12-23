@@ -21,12 +21,16 @@ class RolesCreate extends Component
 
     public function mount(bool $initiallyOpen = false): void
     {
-        $this->showModal = $initiallyOpen;
+        if ($initiallyOpen) {
+            $this->openModal();
+        }
     }
 
     #[On('open-role-create')]
     public function openModal(): void
     {
+        abort_unless(auth()->user()?->can('roles.create'), 403);
+
         $this->reset('name', 'createdRoleName', 'creationComplete');
         $this->resetValidation();
         $this->showModal = true;
@@ -34,6 +38,8 @@ class RolesCreate extends Component
 
     public function guardar(): void
     {
+        abort_unless(auth()->user()?->can('roles.create'), 403);
+
         $this->name = trim($this->name);
         $this->validate();
 

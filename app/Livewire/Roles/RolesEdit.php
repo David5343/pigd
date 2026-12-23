@@ -31,6 +31,8 @@ class RolesEdit extends Component
     #[On('open-role-edit')]
     public function openModal(int $roleId): void
     {
+        abort_unless(auth()->user()?->can('roles.edit'), 403);
+
         $role = Role::query()
             ->where('guard_name', 'web')
             ->findOrFail($roleId);
@@ -45,6 +47,8 @@ class RolesEdit extends Component
 
     public function guardar(): void
     {
+        abort_unless(auth()->user()?->can('roles.update'), 403);
+
         abort_unless($this->roleId !== null, 404);
 
         $role = Role::query()

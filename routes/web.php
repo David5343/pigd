@@ -47,13 +47,21 @@ Route::middleware([
             Route::get('/permissions/create', [PermissionController::class, 'create'])->name('permissions.create');
             Route::get('/permissions/{id}/edit', [PermissionController::class, 'edit'])->name('permissions.edit');
             Route::put('/permissions/{id}', [PermissionController::class, 'update'])->name('permissions.update');
+        });
 
-            // Rutas de Roles
-            Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
-            Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
-            Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])->name('roles.edit');
-            Route::get('/roles/manage', [RoleController::class, 'manage'])->name('roles.manage');
-            });
+        // Rutas de Roles: autorización granular mediante permisos.
+        Route::get('/roles', [RoleController::class, 'index'])
+            ->middleware('permission:roles.index')
+            ->name('roles.index');
+        Route::get('/roles/create', [RoleController::class, 'create'])
+            ->middleware('permission:roles.create')
+            ->name('roles.create');
+        Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])
+            ->middleware('permission:roles.edit')
+            ->name('roles.edit');
+        Route::get('/roles/manage', [RoleController::class, 'manage'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.manage');
         
             require __DIR__.'/human.php';
             require __DIR__.'/medical.php';

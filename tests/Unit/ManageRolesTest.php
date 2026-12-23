@@ -12,12 +12,26 @@ use Spatie\Permission\Models\Role;
 
 uses(Tests\TestCase::class);
 
+function rolePermissionTestUser(string ...$permissionNames): User
+{
+    $user = User::factory()->create();
+
+    foreach ($permissionNames as $permissionName) {
+        $permission = Permission::firstOrCreate(
+            ['name' => $permissionName, 'guard_name' => 'web'],
+            ['category' => 'Tecnologias'],
+        );
+        $user->givePermissionTo($permission);
+    }
+
+    return $user;
+}
+
 it('saves the selected permissions for a role as one batch', function () {
     DB::beginTransaction();
 
     try {
-        $user = User::factory()->create();
-        $user->assignRole(Role::findOrCreate('SuperAdmin', 'web'));
+        $user = rolePermissionTestUser('roles.manage');
 
         $suffix = bin2hex(random_bytes(4));
         $role = Role::create(['name' => 'ManageRoles'.$suffix, 'guard_name' => 'web']);
@@ -55,26 +69,13 @@ it('saves the selected permissions for a role as one batch', function () {
     }
 });
 
-it('denies permission synchronization to users without an administrator role', function () {
+it('denies permission synchronization to users without roles.manage', function () {
     DB::beginTransaction();
 
     try {
-        $user = User::factory()->create();
-        $role = Role::create(['name' => 'ManageRoles'.bin2hex(random_bytes(4)), 'guard_name' => 'web']);
-        $permission = Permission::create([
-            'name' => 'socioeconomic-benefits.test-'.bin2hex(random_bytes(4)),
-            'guard_name' => 'web',
-            'category' => 'PrestacionesSocioEconomicas',
-        ]);
-
-        Livewire::actingAs($user)
+        Livewire::actingAs(User::factory()->create())
             ->test(ManageRoles::class)
-            ->set('selectedRole', $role->id)
-            ->set('selectedPermissions', [$permission->id])
-            ->call('savePermissions')
             ->assertForbidden();
-
-        expect($role->fresh()->permissions)->toBeEmpty();
     } finally {
         DB::rollBack();
     }
@@ -84,6 +85,7 @@ it('resets role pagination when the page size changes', function () {
     DB::beginTransaction();
 
     try {
+        $user = rolePermissionTestUser('roles.index');
         for ($index = 0; $index < 12; $index++) {
             Role::create([
                 'name' => 'PaginatedRole'.bin2hex(random_bytes(4)),
@@ -91,7 +93,7 @@ it('resets role pagination when the page size changes', function () {
             ]);
         }
 
-        Livewire::test(Roles::class)
+        Livewire::actingAs($user)->test(Roles::class)
             ->call('setPage', 2)
             ->set('numberRows', '25')
             ->assertSet('paginators.page', 1);
@@ -101,7 +103,7 @@ it('resets role pagination when the page size changes', function () {
 });
 
 it('uses the default role page size when an unsupported size is submitted', function () {
-    Livewire::test(Roles::class)
+    Livewire::actingAs(rolePermissionTestUser('roles.index'))->test(Roles::class)
         ->set('numberRows', '999')
         ->assertViewHas('lista', fn ($roles) => $roles->perPage() === 10);
 });
@@ -111,8 +113,9 @@ it('opens the create-role modal and creates the role from its independent compon
 
     try {
         $name = 'ModalRole'.bin2hex(random_bytes(4));
+        $user = rolePermissionTestUser('roles.create');
 
-        Livewire::test(RolesCreate::class)
+        Livewire::actingAs($user)->test(RolesCreate::class)
             ->dispatch('open-role-create')
             ->assertSet('showModal', true)
             ->set('name', $name)
@@ -126,6 +129,13 @@ it('opens the create-role modal and creates the role from its independent compon
     }
 });
 
+it('blocks role creation when the user lacks roles.create', function () {
+    Livewire::actingAs(User::factory()->create())
+        ->test(RolesCreate::class)
+        ->dispatch('open-role-create')
+        ->assertForbidden();
+});
+
 it('opens the edit-role component and updates the selected role', function () {
     DB::beginTransaction();
 
@@ -135,8 +145,9 @@ it('opens the edit-role component and updates the selected role', function () {
             'guard_name' => 'web',
         ]);
         $newName = 'RoleAfterEdit'.bin2hex(random_bytes(4));
+        $user = rolePermissionTestUser('roles.edit', 'roles.update');
 
-        Livewire::test(RolesEdit::class)
+        Livewire::actingAs($user)->test(RolesEdit::class)
             ->dispatch('open-role-edit', roleId: $role->id)
             ->assertSet('showModal', true)
             ->assertSet('name', $role->name)
@@ -151,6 +162,29 @@ it('opens the edit-role component and updates the selected role', function () {
     }
 });
 
+it('requires roles.update to persist an edited role', function () {
+    DB::beginTransaction();
+
+    try {
+        $role = Role::create([
+            'name' => 'RoleWithoutUpdate'.bin2hex(random_bytes(4)),
+            'guard_name' => 'web',
+        ]);
+        $user = rolePermissionTestUser('roles.edit');
+
+        Livewire::actingAs($user)
+            ->test(RolesEdit::class)
+            ->dispatch('open-role-edit', roleId: $role->id)
+            ->set('name', 'UnauthorizedRename')
+            ->call('guardar')
+            ->assertForbidden();
+
+        expect($role->fresh()->name)->not->toBe('UnauthorizedRename');
+    } finally {
+        DB::rollBack();
+    }
+});
+
 it('rejects a duplicate name when editing a role', function () {
     DB::beginTransaction();
 
@@ -158,8 +192,9 @@ it('rejects a duplicate name when editing a role', function () {
         $suffix = bin2hex(random_bytes(4));
         $role = Role::create(['name' => 'Editable'.$suffix, 'guard_name' => 'web']);
         $existingRole = Role::create(['name' => 'Existing'.$suffix, 'guard_name' => 'web']);
+        $user = rolePermissionTestUser('roles.edit', 'roles.update');
 
-        Livewire::test(RolesEdit::class)
+        Livewire::actingAs($user)->test(RolesEdit::class)
             ->dispatch('open-role-edit', roleId: $role->id)
             ->set('name', $existingRole->name)
             ->call('guardar')
@@ -175,13 +210,14 @@ it('keeps permission switches focused within their visible control area', functi
     DB::beginTransaction();
 
     try {
+        $user = rolePermissionTestUser('roles.manage');
         Permission::create([
             'name' => 'permission-switch-test-'.bin2hex(random_bytes(4)),
             'guard_name' => 'web',
             'category' => 'Test',
         ]);
 
-        Livewire::test(ManageRoles::class)
+        Livewire::actingAs($user)->test(ManageRoles::class)
             ->assertSee('peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0')
             ->assertDontSee('peer sr-only');
     } finally {

@@ -28,6 +28,7 @@ class ManageRoles extends Component
 
     public function updatedSelectedRole()
     {
+        $this->authorizeManagement();
         $this->loadPermissions();
     }
     private function loadPermissions()
@@ -37,10 +38,7 @@ class ManageRoles extends Component
     }
     public function savePermissions(): void
     {
-        abort_unless(
-            auth()->user()?->hasAnyRole(['Tecnologías', 'SuperAdmin']),
-            403
-        );
+        $this->authorizeManagement();
 
         $validated = $this->validate([
             'selectedRole' => ['required', 'integer', 'exists:roles,id'],
@@ -64,7 +62,14 @@ class ManageRoles extends Component
 
     public function render()
     {
+        $this->authorizeManagement();
+
         return view('livewire.roles.manage-roles');
+    }
+
+    private function authorizeManagement(): void
+    {
+        abort_unless(auth()->user()?->can('roles.manage'), 403);
     }
 }
 
