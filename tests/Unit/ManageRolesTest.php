@@ -40,7 +40,10 @@ it('saves the selected permissions for a role as one batch', function () {
             ->set('selectedRole', $role->id)
             ->set('selectedPermissions', [$permissionA->id, $permissionB->id])
             ->call('savePermissions')
-            ->assertDispatched('notify', 'Permisos sincronizados correctamente.');
+            ->assertDispatched(
+                'permissions-synced',
+                'Los permisos seleccionados se sincronizaron correctamente con el rol.'
+            );
 
         expect($role->fresh()->permissions->modelKeys())
             ->toEqualCanonicalizing([$permissionA->id, $permissionB->id]);

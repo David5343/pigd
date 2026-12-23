@@ -56,7 +56,10 @@ class ManageRoles extends Component
         DB::transaction(fn () => $role->syncPermissions($permissions));
 
         $this->loadPermissions();
-        $this->dispatch('notify', 'Permisos sincronizados correctamente.');
+        $this->dispatch(
+            'permissions-synced',
+            'Los permisos seleccionados se sincronizaron correctamente con el rol.'
+        );
     }
 
     public function render()

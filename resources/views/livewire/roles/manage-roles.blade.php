@@ -3,17 +3,40 @@
 
     <!-- Notificación -->
     <div
-        x-data="{ message: '', timeout: null }"
-        @notify.window="message = $event.detail; clearTimeout(timeout); timeout = setTimeout(() => message = '', 3000)"
-        class="pointer-events-none fixed bottom-4 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2"
-        role="status"
-        aria-live="polite"
+        x-data="{ successModalOpen: false, successMessage: '' }"
+        x-on:permissions-synced.window="successMessage = $event.detail; successModalOpen = true"
+        x-on:keydown.escape.window="successModalOpen = false"
     >
-        <template x-if="message">
-            <div class="rounded-md border border-green-400 bg-green-100 px-4 py-3 text-center text-green-700 shadow-lg">
-                <span x-text="message"></span>
+        <div
+            x-cloak
+            x-show="successModalOpen"
+            x-transition.opacity
+            x-on:click.self="successModalOpen = false"
+            class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-4 py-8 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="role-permissions-success-title"
+            aria-describedby="role-permissions-success-message"
+        >
+            <div class="w-full max-w-xl rounded-2xl border border-[#E7DFD9] bg-white p-7 text-center shadow-2xl sm:p-10">
+                <div class="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 mx-auto">
+                    <svg class="h-11 w-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12 4 4L19 6" />
+                    </svg>
+                </div>
+                <h2 id="role-permissions-success-title" class="mt-6 text-xl font-bold text-[#651F34] sm:text-2xl">
+                    Permisos sincronizados
+                </h2>
+                <p id="role-permissions-success-message" class="mt-3 text-sm leading-6 text-slate-600 sm:text-base" x-text="successMessage"></p>
+                <button
+                    type="button"
+                    x-on:click="successModalOpen = false"
+                    class="mt-7 inline-flex items-center justify-center rounded-lg bg-[#651F34] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#501829] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2"
+                >
+                    Entendido
+                </button>
             </div>
-        </template>
+        </div>
     </div>
 
     <!-- Select de Roles -->
