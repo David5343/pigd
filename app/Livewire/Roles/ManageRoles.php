@@ -9,33 +9,32 @@ use Spatie\Permission\Models\Role;
 
 class ManageRoles extends Component
 {
-    public $roles;
-    public $permissionsGrouped = [];
     public $selectedRole;
     public array $selectedPermissions = [];
 
-    public function mount()
+    public function mount(): void
     {
-        $this->roles = Role::all();
-        $this->permissionsGrouped = Permission::all()->groupBy('category')->map(fn($permissions) => $permissions->toArray())->toArray();
-    
-        // Seleccionar automáticamente el primer rol si existe
-        if ($this->roles->isNotEmpty()) {
-            $this->selectedRole = $this->roles->first()->id;
+        $firstRoleId = Role::query()->orderBy('id')->value('id');
+
+        if ($firstRoleId !== null) {
+            $this->selectedRole = $firstRoleId;
             $this->loadPermissions();
         }
     }
 
-    public function updatedSelectedRole()
+    public function updatedSelectedRole(): void
     {
         $this->authorizeManagement();
         $this->loadPermissions();
     }
-    private function loadPermissions()
+
+    private function loadPermissions(): void
     {
-        $role = Role::find($this->selectedRole);
-        $this->selectedPermissions = $role ? $role->permissions->pluck('id')->toArray() : [];
+        $this->selectedPermissions = $this->selectedRole
+            ? Role::query()->find($this->selectedRole)?->permissions()->pluck('permissions.id')->all() ?? []
+            : [];
     }
+
     public function savePermissions(): void
     {
         $this->authorizeManagement();
@@ -56,7 +55,7 @@ class ManageRoles extends Component
         $this->loadPermissions();
         $this->dispatch(
             'permissions-synced',
-            'Los permisos seleccionados se sincronizaron correctamente con el rol.'
+            message: 'Los permisos seleccionados se sincronizaron correctamente con el rol.'
         );
     }
 
@@ -64,7 +63,16 @@ class ManageRoles extends Component
     {
         $this->authorizeManagement();
 
-        return view('livewire.roles.manage-roles');
+        $roles = Role::query()->orderBy('name')->get(['id', 'name']);
+        $permissionsGrouped = Permission::query()
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get(['id', 'name', 'category'])
+            ->groupBy('category')
+            ->map(fn ($permissions) => $permissions->toArray())
+            ->toArray();
+
+        return view('livewire.roles.manage-roles', compact('roles', 'permissionsGrouped'));
     }
 
     private function authorizeManagement(): void

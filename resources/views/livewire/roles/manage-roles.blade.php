@@ -4,7 +4,7 @@
     <!-- Notificación -->
     <div
         x-data="{ successModalOpen: false, successMessage: '' }"
-        x-on:permissions-synced.window="successMessage = $event.detail; successModalOpen = true"
+        x-on:permissions-synced.window="successMessage = $event.detail.message; successModalOpen = true"
         x-on:keydown.escape.window="successModalOpen = false"
     >
         <div

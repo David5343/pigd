@@ -59,7 +59,7 @@ it('saves the selected permissions for a role as one batch', function () {
             ->call('savePermissions')
             ->assertDispatched(
                 'permissions-synced',
-                'Los permisos seleccionados se sincronizaron correctamente con el rol.'
+                message: 'Los permisos seleccionados se sincronizaron correctamente con el rol.'
             );
 
         expect($role->fresh()->permissions->modelKeys())
