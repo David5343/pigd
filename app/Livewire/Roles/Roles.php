@@ -35,6 +35,17 @@ class Roles extends Component
         $this->resetPage();
     }
 
+    public function openEditModal(int $roleId): void
+    {
+        $this->dispatch('open-role-edit', roleId: $roleId);
+    }
+
+    #[On('role-updated')]
+    public function roleUpdated(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $numberRows = in_array((int) $this->numberRows, [10, 25, 50, 100], true)

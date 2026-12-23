@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Roles\ManageRoles;
+use App\Livewire\Roles\RolesEdit;
 use App\Livewire\Roles\RolesCreate;
 use App\Livewire\Roles\Roles;
 use App\Models\User;
@@ -120,6 +121,51 @@ it('opens the create-role modal and creates the role from its independent compon
             ->assertDispatched('role-created');
 
         expect(Role::where('name', $name)->where('guard_name', 'web')->exists())->toBeTrue();
+    } finally {
+        DB::rollBack();
+    }
+});
+
+it('opens the edit-role component and updates the selected role', function () {
+    DB::beginTransaction();
+
+    try {
+        $role = Role::create([
+            'name' => 'RoleBeforeEdit'.bin2hex(random_bytes(4)),
+            'guard_name' => 'web',
+        ]);
+        $newName = 'RoleAfterEdit'.bin2hex(random_bytes(4));
+
+        Livewire::test(RolesEdit::class)
+            ->dispatch('open-role-edit', roleId: $role->id)
+            ->assertSet('showModal', true)
+            ->assertSet('name', $role->name)
+            ->set('name', $newName)
+            ->call('guardar')
+            ->assertSet('editComplete', true)
+            ->assertDispatched('role-updated');
+
+        expect($role->fresh()->name)->toBe($newName);
+    } finally {
+        DB::rollBack();
+    }
+});
+
+it('rejects a duplicate name when editing a role', function () {
+    DB::beginTransaction();
+
+    try {
+        $suffix = bin2hex(random_bytes(4));
+        $role = Role::create(['name' => 'Editable'.$suffix, 'guard_name' => 'web']);
+        $existingRole = Role::create(['name' => 'Existing'.$suffix, 'guard_name' => 'web']);
+
+        Livewire::test(RolesEdit::class)
+            ->dispatch('open-role-edit', roleId: $role->id)
+            ->set('name', $existingRole->name)
+            ->call('guardar')
+            ->assertHasErrors(['name' => 'unique']);
+
+        expect($role->fresh()->name)->toBe('Editable'.$suffix);
     } finally {
         DB::rollBack();
     }
