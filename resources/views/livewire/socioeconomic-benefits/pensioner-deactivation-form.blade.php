@@ -5,7 +5,7 @@
             x-on:keydown.escape.window="$wire.close()"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-deactivation-title">
             <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
-                wire:click.stop>
+                x-on:click.stop="$event.stopPropagation()">
                 <header class="border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-3 sm:px-5 sm:py-4">
                     <h2 id="pensioner-deactivation-title" class="text-lg font-semibold text-[#651F34]">
                         Baja de pensionado

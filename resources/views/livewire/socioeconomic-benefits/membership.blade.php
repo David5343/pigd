@@ -297,7 +297,7 @@
                 role="dialog" aria-modal="true" aria-labelledby="insured-created-title"
                 aria-describedby="insured-created-message">
                 <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
-                    wire:click.stop>
+                    x-on:click.stop="$event.stopPropagation()">
                     <div class="h-2 bg-[#651F34]"></div>
                     <div class="p-4 text-center sm:p-8">
                         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
@@ -355,7 +355,7 @@
                 x-on:keydown.escape.window="$wire.closeCreateModal()"
                 role="dialog" aria-modal="true" aria-labelledby="create-insured-modal-title">
                 <div class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
-                    wire:click.stop>
+                    x-on:click.stop="$event.stopPropagation()">
                     <div class="flex shrink-0 items-center justify-between border-b border-[#E7DFD9] bg-white px-5 py-4 sm:px-7">
                         <h2 id="create-insured-modal-title" class="text-lg font-semibold text-[#651F34]">
                             Nuevo titular

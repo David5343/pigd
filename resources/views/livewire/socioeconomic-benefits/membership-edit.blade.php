@@ -5,7 +5,7 @@
             x-on:keydown.escape.window="$wire.close()"
             role="dialog" aria-modal="true" aria-labelledby="edit-insured-modal-title">
             <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
-                wire:click.stop>
+                x-on:click.stop="$event.stopPropagation()">
                 <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-7 sm:py-4">
                     <div class="min-w-0">
                         <h2 id="edit-insured-modal-title" class="text-lg font-semibold text-[#651F34]">

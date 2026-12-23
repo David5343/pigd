@@ -4,7 +4,7 @@
         role="alertdialog" aria-modal="true" aria-labelledby="pensioner-credential-pdf-error-title"
         aria-describedby="pensioner-credential-pdf-error-message">
         <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-red-200 bg-white shadow-2xl"
-            wire:click.stop>
+            x-on:click.stop="$event.stopPropagation()">
             <div class="h-2 bg-red-700"></div>
             <div class="p-4 text-center sm:p-8">
                 <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-700 ring-1 ring-red-200">

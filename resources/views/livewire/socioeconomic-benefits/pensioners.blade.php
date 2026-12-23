@@ -319,7 +319,7 @@
                 x-on:keydown.escape.window="$wire.dismissSuccessMessage()"
                 role="dialog" aria-modal="true" aria-labelledby="pensioner-deactivation-success-title">
                 <section class="my-auto max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl"
-                    wire:click.stop>
+                    x-on:click.stop="$event.stopPropagation()">
                     <div class="h-2 bg-[#651F34]"></div>
                     <div class="p-4 text-center sm:p-8">
                         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
