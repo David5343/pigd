@@ -71,15 +71,16 @@
                     <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                         @foreach ($permissions as $permission)
                             <label class="flex min-w-0 items-start gap-2 cursor-pointer sm:items-center">
-                                <input type="checkbox"
-                                    wire:model="selectedPermissions"
-                                    value="{{ $permission['id'] }}"
-                                    class="peer sr-only">
-                                <div class="relative mt-0.5 h-5 w-10 shrink-0 rounded-full bg-gray-300 transition duration-300 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-[#651F34] peer-focus-visible:ring-offset-2 sm:mt-0">
-                                    <div
-                                        class="absolute left-1 top-1 h-3.5 w-3.5 rounded-full bg-white transition duration-300 peer-checked:translate-x-5">
-                                    </div>
-                                </div>
+                                <span class="relative mt-0.5 inline-flex h-5 w-10 shrink-0 sm:mt-0">
+                                    <input type="checkbox"
+                                        wire:model="selectedPermissions"
+                                        value="{{ $permission['id'] }}"
+                                        class="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0">
+                                    <span aria-hidden="true"
+                                        class="absolute inset-0 rounded-full bg-gray-300 transition duration-300 peer-checked:bg-[#651F34] peer-focus-visible:ring-2 peer-focus-visible:ring-[#651F34] peer-focus-visible:ring-offset-2"></span>
+                                    <span aria-hidden="true"
+                                        class="absolute left-1 top-1 h-3.5 w-3.5 rounded-full bg-white transition duration-300 peer-checked:translate-x-5"></span>
+                                </span>
                                 <span class="min-w-0 break-words text-sm leading-5">{{ $permission['name'] }}</span>
                             </label>
                         @endforeach

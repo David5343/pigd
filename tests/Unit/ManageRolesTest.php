@@ -170,3 +170,21 @@ it('rejects a duplicate name when editing a role', function () {
         DB::rollBack();
     }
 });
+
+it('keeps permission switches focused within their visible control area', function () {
+    DB::beginTransaction();
+
+    try {
+        Permission::create([
+            'name' => 'permission-switch-test-'.bin2hex(random_bytes(4)),
+            'guard_name' => 'web',
+            'category' => 'Test',
+        ]);
+
+        Livewire::test(ManageRoles::class)
+            ->assertSee('peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0')
+            ->assertDontSee('peer sr-only');
+    } finally {
+        DB::rollBack();
+    }
+});
