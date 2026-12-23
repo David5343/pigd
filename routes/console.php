@@ -4,6 +4,7 @@ use App\Console\Commands\BackupDatabase;
 use App\Console\Commands\FinalizePendingDeactivateCommand;
 use App\Console\Commands\ExpireCredentialInsuredsCommand;
 use App\Console\Commands\ExpireCredentialPensionersCommand;
+use App\Console\Commands\GenerateDailyMedicalProviderReportCommand;
 use Illuminate\Support\Facades\Schedule;
 
 // Artisan::command('inspire', function () {
@@ -14,3 +15,8 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command(ExpireCredentialInsuredsCommand::class)->dailyAt('07:30');
 Schedule::command(ExpireCredentialPensionersCommand::class)->dailyAt('07:30');
 Schedule::command(FinalizePendingDeactivateCommand::class)->dailyAt('08:00');
+// Horario de prueba para mantener una copia diaria del reporte del proveedor médico.
+Schedule::command(GenerateDailyMedicalProviderReportCommand::class)
+    ->dailyAt('15:45')
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();

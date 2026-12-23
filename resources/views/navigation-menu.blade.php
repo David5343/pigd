@@ -146,6 +146,7 @@
                 ['label' => 'Familiares de Pensionados', 'route' => 'socioeconomic-benefits.pensioner-beneficiaries.index'],
                 ['heading' => 'Consulta'],
                 ['label' => 'Reportes', 'route' => 'socioeconomic-benefits.reports.index'],
+                ['label' => 'Reporte Servicio Médico', 'route' => 'socioeconomic-benefits.medical-provider-reports.index', 'permission' => 'socioeconomic-benefits.reports.medical-provider'],
             ],
         ],
     ];

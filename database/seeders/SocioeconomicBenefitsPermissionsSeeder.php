@@ -111,6 +111,7 @@ class SocioeconomicBenefitsPermissionsSeeder extends Seeder
         'socioeconomic-benefits.reports.beneficiaries-bajas',
         'socioeconomic-benefits.reports.kpis-overview',
         'socioeconomic-benefits.reports.insureds-by-adscripcion',
+        'socioeconomic-benefits.reports.medical-provider',
     ];
 
     public function run(): void

@@ -56,6 +56,15 @@ class NasMediaStorage
         return $this->existingPath('pensioner_signature_root', $pensioner->noi_number);
     }
 
+    public function medicalProviderReportsRoot(): ?string
+    {
+        $root = config('credential_media.medical_provider_reports_root');
+
+        return is_string($root) && $root !== '' && $this->nasRootIsAvailable($root)
+            ? $root
+            : null;
+    }
+
     public function insuredPhotoPathForFileNumber(?string $fileNumber): ?string
     {
         return $this->existingPath('insured_photo_root', $fileNumber);

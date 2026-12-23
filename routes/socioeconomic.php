@@ -15,6 +15,7 @@ use App\Http\Controllers\SocioeconomicBenefits\InsuredPhotoController;
 use App\Http\Controllers\SocioeconomicBenefits\InsuredReportsController;
 use App\Http\Controllers\SocioeconomicBenefits\InsuredSignatureController;
 use App\Http\Controllers\SocioeconomicBenefits\KpisOverviewReportsController;
+use App\Http\Controllers\SocioeconomicBenefits\MedicalProviderReportController;
 use App\Http\Controllers\SocioeconomicBenefits\MembershipController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerBeneficiaryController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerBeneficiaryCredentialPdfController;
@@ -199,6 +200,15 @@ Route::get('/socioeconomic_benefits/reports/kpis_overview', [KpisOverviewReports
 Route::get('/socioeconomic_benefits/reports/insureds_by_adscripcion', [InsuredReportsController::class, 'byAdscripcion'])
     ->middleware('permission:socioeconomic-benefits.reports.insureds-by-adscripcion')
     ->name('socioeconomic-benefits.reports.insureds-by-adscripcion');
+Route::get('/socioeconomic_benefits/medical-provider-reports', [MedicalProviderReportController::class, 'index'])
+    ->middleware('permission:socioeconomic-benefits.reports.medical-provider')
+    ->name('socioeconomic-benefits.medical-provider-reports.index');
+Route::post('/socioeconomic_benefits/medical-provider-reports/generate', [MedicalProviderReportController::class, 'generate'])
+    ->middleware('permission:socioeconomic-benefits.reports.medical-provider')
+    ->name('socioeconomic-benefits.medical-provider-reports.generate');
+Route::get('/socioeconomic_benefits/medical-provider-reports/{filename}', [MedicalProviderReportController::class, 'download'])
+    ->middleware('permission:socioeconomic-benefits.reports.medical-provider')
+    ->name('socioeconomic-benefits.medical-provider-reports.download');
 
 // Rutas heredadas para imágenes por folio; el acceso sigue la consulta del expediente.
 Route::get('/photo/insureds/{filename}', function ($filename) {
