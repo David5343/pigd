@@ -5,10 +5,8 @@
         </h2>
     </x-slot>
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-xl sm:rounded-lg">
-                <livewire:roles.roles />
-            </div>
+        <div class="overflow-hidden rounded-xl bg-white shadow-xl">
+            <livewire:roles.roles />
         </div>
     </div>
 </x-app-layout>

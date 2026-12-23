@@ -16,19 +16,30 @@ class Roles extends Component
     {
         $this->resetPage();
     }
-    public function updatingnumberRows()
+    public function updatingNumberRows()
     {
         $this->resetPage();
     }
+
+    public function updatedNumberRows(): void
+    {
+        if (! in_array((int) $this->numberRows, [10, 25, 50, 100], true)) {
+            $this->numberRows = 10;
+        }
+    }
+
     public function render()
     {
-        $roles = Role::where(function($query) {
-            $query->Where('name', 'like', '%'.$this->search.'%');
-        })
-        //->latest() // Equivalente a orderBy('created_at', 'desc')
-        ->orderBy('name','asc')
-        //->take(50) // Tomar solo los últimos 50 registros
-        ->paginate($this->numberRows);
+        $numberRows = in_array((int) $this->numberRows, [10, 25, 50, 100], true)
+            ? (int) $this->numberRows
+            : 10;
+
+        $roles = Role::query()
+            ->withCount('permissions')
+            ->where('name', 'like', '%'.$this->search.'%')
+            ->orderBy('name')
+            ->paginate($numberRows);
+
         return view('livewire.roles.roles',['lista'=>$roles]);
     }
 }

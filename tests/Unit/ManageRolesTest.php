@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Roles\ManageRoles;
+use App\Livewire\Roles\Roles;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -75,4 +76,30 @@ it('denies permission synchronization to users without an administrator role', f
     } finally {
         DB::rollBack();
     }
+});
+
+it('resets role pagination when the page size changes', function () {
+    DB::beginTransaction();
+
+    try {
+        for ($index = 0; $index < 12; $index++) {
+            Role::create([
+                'name' => 'PaginatedRole'.bin2hex(random_bytes(4)),
+                'guard_name' => 'web',
+            ]);
+        }
+
+        Livewire::test(Roles::class)
+            ->call('setPage', 2)
+            ->set('numberRows', '25')
+            ->assertSet('paginators.page', 1);
+    } finally {
+        DB::rollBack();
+    }
+});
+
+it('uses the default role page size when an unsupported size is submitted', function () {
+    Livewire::test(Roles::class)
+        ->set('numberRows', '999')
+        ->assertViewHas('lista', fn ($roles) => $roles->perPage() === 10);
 });
