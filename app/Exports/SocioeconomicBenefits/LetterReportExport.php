@@ -27,6 +27,7 @@ class LetterReportExport implements FromQuery, WithMapping, WithHeadings, WithCu
         private string $orientation,
         private ?string $period = null,
         private string $sheetName = 'Reporte',
+        private bool $fitToPage = true,
     ) {
         $this->mapper = Closure::fromCallable($mapper);
     }
@@ -69,23 +70,24 @@ class LetterReportExport implements FromQuery, WithMapping, WithHeadings, WithCu
                 $sheet = $event->sheet->getDelegate();
                 $lastColumn = $sheet->getHighestColumn();
                 $lastRow = $sheet->getHighestRow();
-                $pageSetup = $sheet->getPageSetup();
+                if ($this->fitToPage) {
+                    $pageSetup = $sheet->getPageSetup();
+                    $pageSetup
+                        ->setPaperSize(PageSetup::PAPERSIZE_LETTER)
+                        ->setOrientation($this->orientation)
+                        ->setFitToWidth(1)
+                        ->setFitToHeight(0);
+                    $pageSetup->setFitToPage(true);
+                    $pageSetup->setRowsToRepeatAtTopByStartAndEnd(5, 5);
 
-                $pageSetup
-                    ->setPaperSize(PageSetup::PAPERSIZE_LETTER)
-                    ->setOrientation($this->orientation)
-                    ->setFitToWidth(1)
-                    ->setFitToHeight(0);
-                $pageSetup->setFitToPage(true);
-                $pageSetup->setRowsToRepeatAtTopByStartAndEnd(5, 5);
-
-                $sheet->getPageMargins()
-                    ->setTop(0.45)
-                    ->setRight(0.35)
-                    ->setBottom(0.45)
-                    ->setLeft(0.35)
-                    ->setHeader(0.2)
-                    ->setFooter(0.2);
+                    $sheet->getPageMargins()
+                        ->setTop(0.45)
+                        ->setRight(0.35)
+                        ->setBottom(0.45)
+                        ->setLeft(0.35)
+                        ->setHeader(0.2)
+                        ->setFooter(0.2);
+                }
 
                 $sheet->mergeCells("A1:{$lastColumn}1");
                 $sheet->mergeCells("A2:{$lastColumn}2");
@@ -119,7 +121,7 @@ class LetterReportExport implements FromQuery, WithMapping, WithHeadings, WithCu
                     $sheet->getStyle("A6:{$lastColumn}{$lastRow}")
                         ->getAlignment()
                         ->setVertical(Alignment::VERTICAL_TOP)
-                        ->setWrapText(true);
+                        ->setWrapText($this->fitToPage);
                 }
 
                 $sheet->freezePane('A6');

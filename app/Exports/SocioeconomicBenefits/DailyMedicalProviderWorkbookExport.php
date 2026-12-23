@@ -10,6 +10,8 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
 {
     public function sheets(): array
     {
+        $reportDate = now()->format('d/m/Y');
+
         $insureds = Insured::query()
             ->join('subdependencies as sub', 'insureds.subdependency_id', '=', 'sub.id')
             ->join('dependencies as d', 'sub.dependency_id', '=', 'd.id')
@@ -75,26 +77,24 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             $headings
         );
 
-        $placeholder = static fn (string $sheetName): LetterReportExport => new LetterReportExport(
+        $placeholder = static fn (string $sheetName): MedicalProviderReportSheetExport => new MedicalProviderReportSheetExport(
             Insured::query()->whereRaw('1 = 0'),
             'Base de Datos del Registro General de Derechohabientes',
             // Prototipo: las columnas de estas hojas se agregarán al recibir su mapeo aprobado.
             ['Mapeo pendiente'],
             static fn (): array => [''],
-            ExcelReportService::LANDSCAPE,
-            'Hoja pendiente de definición',
-            $sheetName
+            $sheetName,
+            $reportDate
         );
 
         return [
-            new LetterReportExport(
+            new MedicalProviderReportSheetExport(
                 $insureds,
                 'Base de Datos del Registro General de Derechohabientes',
                 $headings,
                 $mapper,
-                ExcelReportService::LANDSCAPE,
-                'Corte diario al momento de generar el archivo',
-                'Titulares'
+                'Titulares',
+                $reportDate
             ),
             $placeholder('Familiares'),
             $placeholder('Pensionados'),
