@@ -3,7 +3,6 @@
 namespace App\Livewire\Users;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,64 +14,90 @@ class Users extends Component
     public $numberRows = 10;
 
     #[On('create_token')]
-    public function crearToken($id)
+    public function crearToken($id): void
     {
         $user = User::find($id);
-        if ($user->api_token == null) {
+        if ($user?->api_token === null) {
             //tokens por default no caducan
             //Creando nuevo token
             $token = $user->createToken($user->email);
             $api_token = $token->plainTextToken;
             $user->api_token = $api_token;
-            $user->modified_by = Auth::user()->email;
+            $user->modified_by = auth()->user()->email;
             $user->save();
 
-        } else {
+        } elseif ($user !== null) {
             //Eliminando token existente
             $user->tokens()->where('name', $user->email)->delete();
             //Creando nuevo token
             $token = $user->createToken($user->email);
             $api_token = $token->plainTextToken;
             $user->api_token = $api_token;
-            $user->modified_by = Auth::user()->email;
+            $user->modified_by = auth()->user()->email;
             $user->save();
         }
     }
-    #[On('enabled_disabled')]
-    public function enabledDisabled($id)
+    public function updatingSearch(): void
     {
-        $user = User::withTrashed()->find($id); // Buscar también los eliminados
-    
-        if ($user) {
-            if ($user->trashed()) {
-                $user->restore(); // Si está eliminado, restaurarlo
-            } else {
-                $user->delete(); // Si está activo, deshabilitarlo
-            }
-    
-            // Emitir un evento para actualizar la vista en Livewire
-            $this->dispatch('userUpdated');
+        $this->resetPage();
+    }
+
+    public function updatingNumberRows(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedNumberRows(): void
+    {
+        if (! in_array((int) $this->numberRows, [10, 25, 50, 100], true)) {
+            $this->numberRows = 10;
         }
     }
-    public function updatingSearch()
+
+    #[On('user-created')]
+    public function userCreated(): void
     {
         $this->resetPage();
     }
-    public function updatingnumberRows()
+
+    public function openEditModal(int $userId): void
+    {
+        $this->dispatch('open-user-edit', userId: $userId);
+    }
+
+    #[On('user-updated')]
+    public function userUpdated(): void
     {
         $this->resetPage();
     }
-    #[On('userUpdated')]
+
+    public function openStatusModal(int $userId): void
+    {
+        $this->dispatch('open-user-status', userId: $userId);
+    }
+
+    #[On('user-status-updated')]
+    public function userStatusUpdated(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $users = User::with('roles') // Cargar los roles de cada usuario
-                        ->withTrashed()
-        ->where(function($query) {
-            $query->Where('name', 'like', '%'.$this->search.'%')
-                  ->orWhere('email', 'like', '%'.$this->search.'%');
-        })
-        ->orderBy('name', 'asc')
-        ->paginate($this->numberRows);
-        return view('livewire.users.users',['users'=>$users]);
+        $numberRows = in_array((int) $this->numberRows, [10, 25, 50, 100], true)
+            ? (int) $this->numberRows
+            : 10;
+
+        $users = User::query()
+            ->with('roles')
+            ->withTrashed()
+            ->where(function ($query) {
+                $query->where('name', 'like', '%'.$this->search.'%')
+                    ->orWhere('email', 'like', '%'.$this->search.'%');
+            })
+            ->orderBy('name')
+            ->paginate($numberRows);
+
+        return view('livewire.users.users', ['users' => $users]);
     }
 }

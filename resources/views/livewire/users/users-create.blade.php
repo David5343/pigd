@@ -1,91 +1,126 @@
-<div class="max-w-7xl mx-auto bg-white p-6 rounded-lg shadow-lg">
-    @if (session()->has('msg'))
-        <div x-data="{ show: true }" x-show="show" class="w-full bg-green-100 text-green-700 p-4 rounded-lg mb-4"
-            role="alert">
-            {{ session('msg') }}
-        </div>
-    @endif
+<div>
+    <div
+        x-cloak
+        x-show="$wire.showModal"
+        x-transition.opacity
+        x-on:click.self="$wire.closeModal()"
+        x-on:keydown.escape.window="$wire.closeModal()"
+        class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 px-3 py-4 backdrop-blur-sm sm:px-4 sm:py-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="user-create-title"
+        aria-describedby="user-create-description"
+    >
+        <div class="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            @if ($creationComplete)
+                <div class="p-6 text-center sm:p-10">
+                    <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 sm:h-20 sm:w-20">
+                        <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12 4 4L19 6" />
+                        </svg>
+                    </div>
+                    <h2 id="user-create-title" class="text-xl font-bold text-[#651F34] sm:text-2xl">
+                        Usuario creado correctamente
+                    </h2>
+                    <p id="user-create-description" class="mt-3 break-words text-sm leading-6 text-slate-600 sm:text-base">
+                        Se creó la cuenta para <strong>{{ $createdUserEmail }}</strong>.
+                    </p>
+                    <button type="button" wire:click="closeModal"
+                        class="mt-7 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#651F34] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#501829] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:w-auto">
+                        Entendido
+                    </button>
+                </div>
+            @else
+                <div class="flex items-start justify-between gap-4 border-b border-[#E7DFD9] px-5 py-4 sm:px-7 sm:py-5">
+                    <div class="min-w-0">
+                        <h2 id="user-create-title" class="text-xl font-bold text-[#651F34] sm:text-2xl">
+                            Crear nuevo usuario
+                        </h2>
+                        <p id="user-create-description" class="mt-1 text-sm leading-5 text-slate-600">
+                            Ingresa los datos de acceso y asigna un rol al usuario.
+                        </p>
+                    </div>
+                    <button type="button" wire:click="closeModal" aria-label="Cerrar creación de usuario"
+                        wire:loading.attr="disabled" wire:target="guardar"
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#651F34] transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:opacity-50">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
 
-    @if (session()->has('msg_warning'))
-        <div x-data="{ show: true }" x-show="show" class="w-full bg-red-100 text-red-700 p-4 rounded-lg mb-4"
-            role="alert">
-            {{ session('msg') }}
+                <form wire:submit="guardar" class="space-y-5 p-5 sm:p-7">
+                    <div>
+                        <label for="user-create-name" class="mb-2 block text-sm font-semibold text-slate-800">
+                            Nombre <span class="text-[#651F34]" aria-hidden="true">*</span>
+                        </label>
+                        <input wire:model="name" type="text" id="user-create-name" name="name"
+                            maxlength="50" autocomplete="name" required
+                            @error('name') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 @error('name') border-red-500 @enderror">
+                        @error('name')
+                            <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="user-create-email" class="mb-2 block text-sm font-semibold text-slate-800">
+                            Correo electrónico <span class="text-[#651F34]" aria-hidden="true">*</span>
+                        </label>
+                        <input wire:model="email" type="email" id="user-create-email" name="email"
+                            maxlength="50" autocomplete="email" required placeholder="ejemplo@ejemplo.com"
+                            @error('email') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 @error('email') border-red-500 @enderror">
+                        @error('email')
+                            <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="user-create-password" class="mb-2 block text-sm font-semibold text-slate-800">
+                            Contraseña <span class="text-[#651F34]" aria-hidden="true">*</span>
+                        </label>
+                        <input wire:model="password" type="password" id="user-create-password" name="password"
+                            minlength="8" maxlength="9" autocomplete="new-password" required
+                            @error('password') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 @error('password') border-red-500 @enderror">
+                        <p class="mt-2 text-xs text-slate-500">Debe tener entre 8 y 9 caracteres.</p>
+                        @error('password')
+                            <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="user-create-role" class="mb-2 block text-sm font-semibold text-slate-800">
+                            Rol <span class="text-[#651F34]" aria-hidden="true">*</span>
+                        </label>
+                        <select wire:model="role" id="user-create-role" name="role" required
+                            @error('role') aria-invalid="true" @enderror
+                            class="min-h-12 w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 @error('role') border-red-500 @enderror">
+                            <option value="">Selecciona un rol</option>
+                            @foreach ($roles as $roleOption)
+                                <option value="{{ $roleOption }}">{{ $roleOption }}</option>
+                            @endforeach
+                        </select>
+                        @error('role')
+                            <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col-reverse gap-3 border-t border-[#F0EAE6] pt-5 sm:flex-row sm:justify-end">
+                        <button type="button" wire:click="closeModal"
+                            wire:loading.attr="disabled" wire:target="guardar"
+                            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#D9CBC5] bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:opacity-50 sm:w-auto">
+                            Cancelar
+                        </button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="guardar"
+                            class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#501829] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                            <span wire:loading.remove wire:target="guardar">Crear usuario</span>
+                            <span wire:loading wire:target="guardar">Creando…</span>
+                        </button>
+                    </div>
+                </form>
+            @endif
         </div>
-    @endif
-    <h2 class="text-xl font-bold text-gray-700 mb-4 mt-4">Usuario de Sistema.</h2>
-    <h5 class="text-base font-bold text-gray-700 mb-4">Ingresa los datos del nuevo usuario y elige el Rol que
-        corresponda.</h5>
-    <form wire:submit ="guardar" class="flex flex-wrap gap-2">
-        @if ($errors->any())
-            <div class="w-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-400 p-4 rounded-lg" role="alert">
-                <ul class="list-disc pl-5 space-y-2">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-        <div class="flex flex-col w-full">
-            <div class="flex flex-col w-full md:w-1/3">
-                <label for="nombre" class="text-sm font-medium text-gray-700">Nombre</label>
-                <input wire:model="name" type="text" id="name" name="name"
-                    class="border rounded-lg px-3 py-2 w-full focus:ring focus:ring-blue-200" required>
-            </div>
-        </div>
-        @error('name')
-            <div class="w-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-400 p-4 rounded-lg" role="alert">
-                {{ $message }}
-            </div>
-        @enderror
-        <div class="flex flex-col w-full">
-            <div class="flex flex-col w-full md:w-1/3">
-                <label for="nombre" class="text-sm font-medium text-gray-700">Correo Electrónico</label>
-                <input wire:model="email" type="email" id="email" name="email" placeholder="ejemplo@ejemplo.com"
-                    class="border rounded-lg px-3 py-2 w-full focus:ring focus:ring-blue-200" required>
-            </div>
-        </div>
-        @error('email')
-            <div class="w-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-400 p-4 rounded-lg" role="alert">
-                {{ $message }}
-            </div>
-        @enderror
-        <div class="flex flex-col w-full">
-            <div class="flex flex-col w-full md:w-1/3">
-                <label for="nombre" class="text-sm font-medium text-gray-700">Contraseña</label>
-                <input wire:model="password" type="password" id="password" name="password"
-                    class="border rounded-lg px-3 py-2 w-full focus:ring focus:ring-blue-200" required>
-            </div>
-        </div>
-        @error('password')
-            <div class="w-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-400 p-4 rounded-lg" role="alert">
-                {{ $message }}
-            </div>
-        @enderror
-        <div class="flex flex-col w-full">
-            <div class="flex flex-col w-full md:w-1/3">
-                <label for="opcion" class="text-sm font-medium text-gray-700">Rol</label>
-                <select wire:model="role" id="role" name="role"
-                    class="border rounded-lg px-3 py-2 w-full focus:ring focus:ring-blue-200" required>
-                    <option selected value="">Elije...</option>
-                    @foreach ($roles as $roleOption)
-                        <option value="{{ $roleOption }}">{{ $roleOption }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </div>
-        @error('role')
-            <div class="w-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-400 p-4 rounded-lg" role="alert">
-                {{ $message }}
-            </div>
-        @enderror
-        <!-- Botones alineados a la derecha -->
-        <div class="w-full flex justify-end gap-3 mt-4">
-            <a href="{{ route('users.index') }}"
-                class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition">
-                Cancelar
-            </a>
-            <button type="submit"
-                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">Enviar</button>
-        </div>
-    </form>
+    </div>
 </div>
