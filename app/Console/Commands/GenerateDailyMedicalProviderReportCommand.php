@@ -16,9 +16,7 @@ class GenerateDailyMedicalProviderReportCommand extends Command
     public function handle(ExcelReportService $reports, NasMediaStorage $nasMediaStorage): int
     {
         try {
-            $path = $reports->storeDailyMedicalProviderWorkbook(
-                $nasMediaStorage->medicalProviderReportsRoot()
-            );
+            $path = $reports->storeDailyMedicalProviderWorkbook($nasMediaStorage);
         } catch (Throwable $exception) {
             report($exception);
             $this->error('No se pudo generar el reporte diario del servicio médico.');

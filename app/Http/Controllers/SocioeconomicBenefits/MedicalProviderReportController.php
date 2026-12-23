@@ -74,7 +74,7 @@ class MedicalProviderReportController extends Controller
     ): RedirectResponse {
         try {
             $reports->storeDailyMedicalProviderWorkbook(
-                $nasMediaStorage->medicalProviderReportsRoot()
+                $nasMediaStorage
             );
         } catch (Throwable $exception) {
             report($exception);

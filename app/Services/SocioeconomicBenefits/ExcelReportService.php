@@ -5,6 +5,7 @@ namespace App\Services\SocioeconomicBenefits;
 use App\Exports\SocioeconomicBenefits\LetterReportExport;
 use App\Exports\SocioeconomicBenefits\DailyMedicalProviderWorkbookExport;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Maatwebsite\Excel\Facades\Excel;
 use RuntimeException;
@@ -53,19 +54,25 @@ class ExcelReportService
         );
     }
 
-    public function storeDailyMedicalProviderWorkbook(?string $nasRoot = null): string
+    public function storeDailyMedicalProviderWorkbook(NasMediaStorage $nasMediaStorage): string
     {
-        if ($nasRoot === null || ! is_dir($nasRoot)) {
-            throw new RuntimeException('La carpeta del NAS para reportes del servicio médico no está disponible.');
-        }
-
         $filename = $this->dailyMedicalProviderFilename();
+        $stagingPath = 'tmp/medical-provider-reports/'.bin2hex(random_bytes(12)).'.xlsx';
+        $disk = Storage::disk('local');
+        $disk->makeDirectory(dirname($stagingPath));
 
-        if (! Excel::store($this->dailyMedicalProviderWorkbook(), $filename, 'medical_provider_reports')) {
-            throw new RuntimeException('No fue posible guardar el reporte diario del servicio médico.');
+        try {
+            if (! Excel::store($this->dailyMedicalProviderWorkbook(), $stagingPath, 'local')) {
+                throw new RuntimeException('No fue posible generar el archivo temporal del reporte diario.');
+            }
+
+            return $nasMediaStorage->storeMedicalProviderReport(
+                storage_path('app/private/'.$stagingPath),
+                $filename
+            );
+        } finally {
+            $disk->delete($stagingPath);
         }
-
-        return rtrim($nasRoot, '\\/').DIRECTORY_SEPARATOR.$filename;
     }
 
     private function dailyMedicalProviderWorkbook(): DailyMedicalProviderWorkbookExport

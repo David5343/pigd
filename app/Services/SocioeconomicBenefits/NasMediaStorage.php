@@ -58,11 +58,48 @@ class NasMediaStorage
 
     public function medicalProviderReportsRoot(): ?string
     {
-        $root = config('credential_media.medical_provider_reports_root');
+        $insuredPhotoRoot = config('credential_media.insured_photo_root');
 
-        return is_string($root) && $root !== '' && $this->nasRootIsAvailable($root)
+        if (! is_string($insuredPhotoRoot) || blank($insuredPhotoRoot)) {
+            return null;
+        }
+
+        $root = dirname($insuredPhotoRoot).DIRECTORY_SEPARATOR.'Reporte_Servicio_Medico';
+
+        return $this->nasRootIsAvailable($root)
             ? $root
             : null;
+    }
+
+    public function storeMedicalProviderReport(string $sourcePath, string $filename): string
+    {
+        if (preg_match('/^BD_Servicio_Medico_\d{8}\.xlsx$/', $filename) !== 1) {
+            throw new RuntimeException('El nombre del reporte del servicio médico no es válido.');
+        }
+
+        if (! is_file($sourcePath)) {
+            throw new RuntimeException('No se encontró el archivo temporal del reporte.');
+        }
+
+        $root = $this->medicalProviderReportsRoot();
+        if ($root === null) {
+            throw new RuntimeException('La carpeta compartida del NAS no está disponible para guardar el reporte.');
+        }
+
+        $targetPath = rtrim($root, '\\/').DIRECTORY_SEPARATOR.$filename;
+        $temporaryPath = rtrim($root, '\\/').DIRECTORY_SEPARATOR
+            .'.pigd-medical-report-'.bin2hex(random_bytes(8)).'.tmp';
+
+        if (! @copy($sourcePath, $temporaryPath)) {
+            throw new RuntimeException('No se pudo copiar el reporte temporal a la carpeta compartida del NAS.');
+        }
+
+        if (! $this->replaceFile($temporaryPath, $targetPath)) {
+            @unlink($temporaryPath);
+            throw new RuntimeException('No se pudo actualizar el reporte en la carpeta compartida del NAS.');
+        }
+
+        return $targetPath;
     }
 
     public function insuredPhotoPathForFileNumber(?string $fileNumber): ?string

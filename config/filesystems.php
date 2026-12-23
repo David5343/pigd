@@ -53,19 +53,6 @@ return [
             'serve' => false,
             'throw' => false,
         ],
-        'medical_provider_reports' => [
-            'driver' => 'local',
-            'root' => env(
-                'MEDICAL_PROVIDER_REPORTS_PATH',
-                PHP_OS_FAMILY === 'Windows'
-                    ? '\\\\10.10.30.14\\Afiliacion\\pigd\\prestaciones\\Reporte_Servicio_Medico'
-                    : '/mnt/nas/pigd/prestaciones/Reporte_Servicio_Medico'
-            ),
-            'visibility' => 'private',
-            'serve' => false,
-            'throw' => true,
-        ],
-
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
