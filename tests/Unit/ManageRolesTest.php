@@ -224,3 +224,10 @@ it('keeps permission switches focused within their visible control area', functi
         DB::rollBack();
     }
 });
+
+it('translates pagination summary labels into Spanish', function () {
+    expect(__('Showing'))->toBe('Mostrando')
+        ->and(__('to'))->toBe('a')
+        ->and(__('of'))->toBe('de')
+        ->and(__('results'))->toBe('resultados');
+});
