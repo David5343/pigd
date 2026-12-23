@@ -86,7 +86,7 @@ class MedicalProviderReportController extends Controller
 
         return redirect()
             ->route('socioeconomic-benefits.medical-provider-reports.index')
-            ->with('status', 'El reporte del día se generó correctamente y quedó guardado en el NAS.');
+            ->with('status', 'El reporte del día se generó correctamente.');
     }
 
     public function download(string $filename, NasMediaStorage $nasMediaStorage): BinaryFileResponse
