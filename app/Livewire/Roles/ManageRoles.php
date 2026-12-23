@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Roles;
 
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -34,33 +35,28 @@ class ManageRoles extends Component
         $role = Role::find($this->selectedRole);
         $this->selectedPermissions = $role ? $role->permissions->pluck('id')->toArray() : [];
     }
-    public function togglePermission($permissionId)
+    public function savePermissions(): void
     {
-        if (!$this->selectedRole) {
-            $this->dispatch('notify', 'Selecciona un rol primero.');
-            return;
-        }
+        abort_unless(
+            auth()->user()?->hasAnyRole(['Tecnologías', 'SuperAdmin']),
+            403
+        );
 
-        $role = Role::find($this->selectedRole);
-        $permission = Permission::find($permissionId);
+        $validated = $this->validate([
+            'selectedRole' => ['required', 'integer', 'exists:roles,id'],
+            'selectedPermissions' => ['array'],
+            'selectedPermissions.*' => ['integer', 'distinct', 'exists:permissions,id'],
+        ]);
 
-        if (!$role || !$permission) {
-            $this->dispatch('notify', 'Error: Rol o permiso no encontrado.');
-            return;
-        }
+        $role = Role::findOrFail($validated['selectedRole']);
+        $permissions = Permission::query()
+            ->whereIn('id', $validated['selectedPermissions'])
+            ->get();
 
-        // Alternar permiso
-        if ($role->hasPermissionTo($permission->name)) {
-            $role->revokePermissionTo($permission->name);
-        } else {
-            $role->givePermissionTo($permission->name);
-        }
+        DB::transaction(fn () => $role->syncPermissions($permissions));
 
-        // Recargar permisos para reflejar cambios
         $this->loadPermissions();
-
-        // Emitir notificación
-        $this->dispatch('notify', 'Permisos actualizados correctamente.');
+        $this->dispatch('notify', 'Permisos sincronizados correctamente.');
     }
 
     public function render()
