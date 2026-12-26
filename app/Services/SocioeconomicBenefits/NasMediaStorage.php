@@ -73,7 +73,7 @@ class NasMediaStorage
 
     public function storeMedicalProviderReport(string $sourcePath, string $filename): string
     {
-        if (preg_match('/^BD_Servicio_Medico_\d{8}\.xlsx$/', $filename) !== 1) {
+        if (preg_match('/^BD_Servicio_Medico_(?:Comparativas_)?\d{8}\.xlsx$/', $filename) !== 1) {
             throw new RuntimeException('El nombre del reporte del servicio médico no es válido.');
         }
 

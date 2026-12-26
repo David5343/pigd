@@ -3,6 +3,7 @@
 namespace App\Services\SocioeconomicBenefits;
 
 use App\Exports\SocioeconomicBenefits\LetterReportExport;
+use App\Exports\SocioeconomicBenefits\MedicalProviderComparisonWorkbookExport;
 use App\Exports\SocioeconomicBenefits\DailyMedicalProviderWorkbookExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
@@ -54,16 +55,39 @@ class ExcelReportService
         );
     }
 
-    public function storeDailyMedicalProviderWorkbook(NasMediaStorage $nasMediaStorage): string
+    /**
+     * @return array{report: string, comparisons: string}
+     */
+    public function storeDailyMedicalProviderWorkbooks(NasMediaStorage $nasMediaStorage): array
     {
-        $filename = $this->dailyMedicalProviderFilename();
+        $date = now()->format('Ymd');
+
+        return [
+            'report' => $this->storeWorkbook(
+                $this->dailyMedicalProviderWorkbook(),
+                "BD_Servicio_Medico_{$date}.xlsx",
+                $nasMediaStorage
+            ),
+            'comparisons' => $this->storeWorkbook(
+                new MedicalProviderComparisonWorkbookExport,
+                "BD_Servicio_Medico_Comparativas_{$date}.xlsx",
+                $nasMediaStorage
+            ),
+        ];
+    }
+
+    private function storeWorkbook(
+        \Maatwebsite\Excel\Concerns\WithMultipleSheets $workbook,
+        string $filename,
+        NasMediaStorage $nasMediaStorage
+    ): string {
         $stagingPath = 'tmp/medical-provider-reports/'.bin2hex(random_bytes(12)).'.xlsx';
         $disk = Storage::disk('local');
         $disk->makeDirectory(dirname($stagingPath));
 
         try {
-            if (! Excel::store($this->dailyMedicalProviderWorkbook(), $stagingPath, 'local')) {
-                throw new RuntimeException('No fue posible generar el archivo temporal del reporte diario.');
+            if (! Excel::store($workbook, $stagingPath, 'local')) {
+                throw new RuntimeException("No fue posible generar el archivo temporal {$filename}.");
             }
 
             return $nasMediaStorage->storeMedicalProviderReport(
@@ -84,4 +108,5 @@ class ExcelReportService
     {
         return 'BD_Servicio_Medico_'.now()->format('Ymd').'.xlsx';
     }
+
 }

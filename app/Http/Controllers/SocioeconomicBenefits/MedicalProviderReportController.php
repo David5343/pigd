@@ -22,7 +22,7 @@ class MedicalProviderReportController extends Controller
         abort_if($files === false, 503, 'No fue posible consultar los reportes en el NAS.');
 
         $allReports = collect($files)
-            ->filter(fn (string $path): bool => preg_match('/^BD_Servicio_Medico_\d{8}\.xlsx$/', basename($path)) === 1)
+            ->filter(fn (string $path): bool => preg_match('/^BD_Servicio_Medico_(?:Comparativas_)?\d{8}\.xlsx$/', basename($path)) === 1)
             ->map(fn (string $path): array => [
                 'path' => $root.DIRECTORY_SEPARATOR.$path,
                 'filename' => $path,
@@ -72,27 +72,37 @@ class MedicalProviderReportController extends Controller
         ExcelReportService $reports,
         NasMediaStorage $nasMediaStorage
     ): RedirectResponse {
+        $startedAt = microtime(true);
+
         try {
-            $reports->storeDailyMedicalProviderWorkbook(
+            $reports->storeDailyMedicalProviderWorkbooks(
                 $nasMediaStorage
             );
         } catch (Throwable $exception) {
             report($exception);
+            $elapsedSeconds = number_format(microtime(true) - $startedAt, 1, '.', '');
 
             return redirect()
                 ->route('socioeconomic-benefits.medical-provider-reports.index')
-                ->withErrors(['report' => 'No se pudo generar el reporte. Verifica que el NAS esté disponible e inténtalo nuevamente.']);
+                ->withErrors([
+                    'report' => "No se pudieron generar los archivos. Verifica el NAS y los logs. Tiempo hasta el error: {$elapsedSeconds} segundos.",
+                ]);
         }
+
+        $elapsedSeconds = number_format(microtime(true) - $startedAt, 1, '.', '');
 
         return redirect()
             ->route('socioeconomic-benefits.medical-provider-reports.index')
-            ->with('status', 'El reporte del día se generó correctamente.');
+            ->with(
+                'status',
+                "El reporte diario y el archivo de comparativas se generaron correctamente. Tiempo de procesamiento: {$elapsedSeconds} segundos."
+            );
     }
 
     public function download(string $filename, NasMediaStorage $nasMediaStorage): BinaryFileResponse
     {
         abort_unless(
-            preg_match('/^BD_Servicio_Medico_\d{8}\.xlsx$/', $filename) === 1,
+            preg_match('/^BD_Servicio_Medico_(?:Comparativas_)?\d{8}\.xlsx$/', $filename) === 1,
             404
         );
 

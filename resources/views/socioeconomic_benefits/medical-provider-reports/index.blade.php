@@ -11,7 +11,23 @@
             reportModalOpen: {{ session()->has('status') || $errors->has('report') ? 'true' : 'false' }},
             reportModalState: '{{ $errors->has('report') ? 'error' : (session()->has('status') ? 'success' : 'idle') }}',
             reportSuccessMessage: @js(session('status', '')),
-            reportErrorMessage: @js($errors->first('report'))
+            reportErrorMessage: @js($errors->first('report')),
+            reportElapsedSeconds: 0,
+            reportElapsedTimer: null,
+            startReportTimer() {
+                this.reportModalState = 'loading';
+                this.reportModalOpen = true;
+                this.reportElapsedSeconds = 0;
+                if (this.reportElapsedTimer !== null) {
+                    window.clearInterval(this.reportElapsedTimer);
+                }
+                this.reportElapsedTimer = window.setInterval(() => this.reportElapsedSeconds++, 1000);
+            },
+            formatElapsedTime() {
+                const minutes = Math.floor(this.reportElapsedSeconds / 60);
+                const seconds = this.reportElapsedSeconds % 60;
+                return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+            }
         }"
     >
         <div class="w-full">
@@ -47,7 +63,7 @@
                                 <form
                                     method="POST"
                                     action="{{ route('socioeconomic-benefits.medical-provider-reports.generate') }}"
-                                    x-on:submit="reportModalState = 'loading'; reportModalOpen = true"
+                                    x-on:submit="startReportTimer()"
                                 >
                                     @csrf
                                     <button
@@ -61,7 +77,7 @@
                                 <form
                                     method="POST"
                                     action="{{ route('socioeconomic-benefits.medical-provider-reports.generate') }}"
-                                    x-on:submit="reportModalState = 'loading'; reportModalOpen = true"
+                                    x-on:submit="startReportTimer()"
                                 >
                                     @csrf
                                     <button
@@ -218,8 +234,12 @@
                         </svg>
                     </div>
                     <div class="mt-7 h-2 w-full max-w-sm overflow-hidden rounded-full bg-[#F7F3EC]">
-                        <div class="h-full w-1/2 animate-pulse rounded-full bg-[#651F34]"></div>
+                        <div class="h-full w-full animate-pulse rounded-full bg-[#651F34]" aria-hidden="true"></div>
                     </div>
+                    <p class="mt-3 text-sm font-medium text-slate-700">
+                        Indicador de actividad (sin porcentaje de avance).
+                        Tiempo transcurrido: <span class="tabular-nums" x-text="formatElapsedTime()"></span>
+                    </p>
                 </div>
 
                 <div x-show="reportModalState === 'success'" class="flex flex-col items-center">

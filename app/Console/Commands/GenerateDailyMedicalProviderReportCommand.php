@@ -16,7 +16,7 @@ class GenerateDailyMedicalProviderReportCommand extends Command
     public function handle(ExcelReportService $reports, NasMediaStorage $nasMediaStorage): int
     {
         try {
-            $path = $reports->storeDailyMedicalProviderWorkbook($nasMediaStorage);
+            $paths = $reports->storeDailyMedicalProviderWorkbooks($nasMediaStorage);
         } catch (Throwable $exception) {
             report($exception);
             $this->error('No se pudo generar el reporte diario del servicio médico.');
@@ -24,7 +24,8 @@ class GenerateDailyMedicalProviderReportCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info("Reporte generado: {$path}");
+        $this->info("Reporte generado: {$paths['report']}");
+        $this->info("Comparativas generadas: {$paths['comparisons']}");
 
         return self::SUCCESS;
     }
