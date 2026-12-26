@@ -179,7 +179,7 @@
                                     @foreach ($reports as $report)
                                         <tr>
                                             <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
-                                                {{ \Illuminate\Support\Carbon::createFromTimestamp($report['date'])->format('d/m/Y') }}
+                                                {{ $report['display_date'] }}
                                             </td>
                                             <td class="px-4 py-3 text-sm text-gray-700">
                                                 {{ $report['filename'] }}
