@@ -234,7 +234,7 @@
                         </svg>
                     </div>
                     <div class="mt-7 h-2 w-full max-w-sm overflow-hidden rounded-full bg-[#F7F3EC]">
-                        <div class="h-full w-full animate-pulse rounded-full bg-[#651F34]" aria-hidden="true"></div>
+                        <div class="medical-report-progress-segment h-full rounded-full" aria-hidden="true"></div>
                     </div>
                     <p class="mt-3 text-sm font-medium text-slate-700">
                         Indicador de actividad (sin porcentaje de avance).

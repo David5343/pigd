@@ -14,6 +14,7 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
     public function sheets(): array
     {
         $reportDate = now()->format('d/m/Y');
+        $counts = new MedicalProviderReportCounts;
 
         $insureds = Insured::query()
             ->join('subdependencies as sub', 'insureds.subdependency_id', '=', 'sub.id')
@@ -75,10 +76,14 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             'STATUS',
         ];
 
-        $mapper = static fn ($row): array => array_map(
-            static fn (string $heading) => $row->{$heading} ?? '',
-            $headings
-        );
+        $mapper = static function ($row) use ($headings, $counts): array {
+            $counts->increment('Titulares');
+
+            return array_map(
+                static fn (string $heading) => $row->{$heading} ?? '',
+                $headings
+            );
+        };
 
         $beneficiaries = Beneficiary::query()
             ->join('insureds as i', 'beneficiaries.insured_id', '=', 'i.id')
@@ -136,10 +141,14 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             'DOMI_PERS',
             'STATUS',
         ];
-        $beneficiaryMapper = static fn ($row): array => array_map(
-            static fn (string $heading) => $row->{$heading} ?? '',
-            $beneficiaryHeadings
-        );
+        $beneficiaryMapper = static function ($row) use ($beneficiaryHeadings, $counts): array {
+            $counts->increment('Familiares');
+
+            return array_map(
+                static fn (string $heading) => $row->{$heading} ?? '',
+                $beneficiaryHeadings
+            );
+        };
 
         $pensioners = Pensioner::query()
             ->join('pension_types as ptypes', 'pensioners.pension_types_id', '=', 'ptypes.id')
@@ -186,10 +195,14 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             'TIPO_PENS',
             'STATUS',
         ];
-        $pensionerMapper = static fn ($row): array => array_map(
-            static fn (string $heading) => $row->{$heading} ?? '',
-            $pensionerHeadings
-        );
+        $pensionerMapper = static function ($row) use ($pensionerHeadings, $counts): array {
+            $counts->increment('Pensionados');
+
+            return array_map(
+                static fn (string $heading) => $row->{$heading} ?? '',
+                $pensionerHeadings
+            );
+        };
 
         $pensionerBeneficiaries = PensionerBeneficiary::query()
             ->join('pensioners as p', 'pensioner_beneficiaries.pensioner_id', '=', 'p.id')
@@ -255,10 +268,14 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             'DOMI_PERS',
             'Status',
         ];
-        $pensionerBeneficiaryMapper = static fn ($row): array => array_map(
-            static fn (string $heading) => $row->{$heading} ?? '',
-            $pensionerBeneficiaryHeadings
-        );
+        $pensionerBeneficiaryMapper = static function ($row) use ($pensionerBeneficiaryHeadings, $counts): array {
+            $counts->increment('Familiar de Pensionados');
+
+            return array_map(
+                static fn (string $heading) => $row->{$heading} ?? '',
+                $pensionerBeneficiaryHeadings
+            );
+        };
 
         $placeholder = static fn (string $sheetName): MedicalProviderReportSheetExport => new MedicalProviderReportSheetExport(
             Insured::query()->whereRaw('1 = 0'),
@@ -269,14 +286,6 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             $sheetName,
             $reportDate
         );
-
-        $counts = [
-            'Titulares' => (clone $insureds)->count(),
-            'Familiares' => (clone $beneficiaries)->count(),
-            'Pensionados' => (clone $pensioners)->count(),
-            'Familiar de Pensionados' => (clone $pensionerBeneficiaries)->count(),
-        ];
-        $counts['Total de derechohabientes'] = array_sum($counts);
 
         return [
             new MedicalProviderReportSheetExport(

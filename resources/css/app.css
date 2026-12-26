@@ -36,6 +36,23 @@
     animation: institutional-notice-dialog-in 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes medical-report-progress-slide {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(300%);
+    }
+}
+
+.medical-report-progress-segment {
+    width: 34%;
+    background: linear-gradient(90deg, #651f34 0%, #9b4d63 50%, #651f34 100%);
+    animation: medical-report-progress-slide 1.5s ease-in-out infinite;
+    will-change: transform;
+}
+
 .institutional-notice-content h2 {
     border-bottom: 1px solid #e7dfd9;
     padding-bottom: 0.4rem;
@@ -48,7 +65,12 @@
 
 @media (prefers-reduced-motion: reduce) {
     .institutional-notice-backdrop,
-    .institutional-notice-dialog {
+    .institutional-notice-dialog,
+    .medical-report-progress-segment {
         animation: none;
+    }
+
+    .medical-report-progress-segment {
+        transform: translateX(100%);
     }
 }
