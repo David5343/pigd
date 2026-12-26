@@ -270,6 +270,14 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
             $reportDate
         );
 
+        $counts = [
+            'Titulares' => (clone $insureds)->count(),
+            'Familiares' => (clone $beneficiaries)->count(),
+            'Pensionados' => (clone $pensioners)->count(),
+            'Familiar de Pensionados' => (clone $pensionerBeneficiaries)->count(),
+        ];
+        $counts['Total de derechohabientes'] = array_sum($counts);
+
         return [
             new MedicalProviderReportSheetExport(
                 $insureds,
@@ -303,6 +311,7 @@ class DailyMedicalProviderWorkbookExport implements WithMultipleSheets
                 'Familiar de Pensionados',
                 $reportDate
             ),
+            new MedicalProviderSummarySheetExport($counts),
         ];
     }
 }
