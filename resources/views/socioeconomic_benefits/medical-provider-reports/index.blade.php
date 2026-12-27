@@ -165,7 +165,7 @@
                                 <thead class="bg-gray-50">
                                     <tr>
                                         <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
-                                            Fecha
+                                            Fecha y hora
                                         </th>
                                         <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-600">
                                             Nombre del archivo
@@ -180,6 +180,7 @@
                                         <tr>
                                             <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
                                                 {{ $report['display_date'] }}
+                                                <span class="text-gray-500">{{ $report['display_time'] }}</span>
                                             </td>
                                             <td class="px-4 py-3 text-sm text-gray-700">
                                                 {{ $report['filename'] }}

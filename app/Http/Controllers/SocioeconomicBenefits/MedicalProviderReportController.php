@@ -26,12 +26,15 @@ class MedicalProviderReportController extends Controller
             ->map(function (string $path) use ($root): array {
                 preg_match('/(\d{4})(\d{2})(\d{2})\.xlsx$/', $path, $dateParts);
                 $dateKey = $dateParts[1].$dateParts[2].$dateParts[3];
+                $fullPath = $root.DIRECTORY_SEPARATOR.$path;
+                $modifiedAt = @filemtime($fullPath);
 
                 return [
-                    'path' => $root.DIRECTORY_SEPARATOR.$path,
+                    'path' => $fullPath,
                     'filename' => $path,
                     'date_key' => $dateKey,
                     'display_date' => $dateParts[3].'/'.$dateParts[2].'/'.$dateParts[1],
+                    'display_time' => $modifiedAt === false ? '--:--' : date('H:i', $modifiedAt),
                 ];
             })
             ->filter(fn (array $report): bool => is_file($report['path']))
@@ -47,7 +50,8 @@ class MedicalProviderReportController extends Controller
                 $search = mb_strtolower($search);
                 $filename = mb_strtolower($report['filename']);
                 return str_contains($filename, $search)
-                    || str_contains($report['display_date'], $search);
+                    || str_contains($report['display_date'], $search)
+                    || str_contains($report['display_time'], $search);
             })->values();
 
         $perPage = (int) $request->query('per_page', 15);
