@@ -2,9 +2,12 @@
     @if ($isOpen && $familiar)
         <div x-data="{
                 source: 'webcam',
-                stream: null,
+                cameraActive: false,
+                cameraStarting: false,
+                cameraRequestId: 0,
                 cameraError: '',
                 uploadProgress: null,
+                uploadingPhoto: false,
                 secureContext: window.isSecureContext && !!navigator.mediaDevices?.getUserMedia,
                 async startCamera() {
                     this.cameraError = '';
@@ -13,66 +16,162 @@
                         return;
                     }
 
+                    const requestId = ++this.cameraRequestId;
+                    this.cameraStarting = true;
                     try {
-                        this.stream = await navigator.mediaDevices.getUserMedia({
+                        const stream = await navigator.mediaDevices.getUserMedia({
                             audio: false,
                             video: { facingMode: 'user' },
                         });
-                        this.$refs.cameraVideo.srcObject = this.stream;
-                        await this.$refs.cameraVideo.play();
+                        if (requestId !== this.cameraRequestId || this.source !== 'webcam') {
+                            stream.getTracks().forEach((track) => track.stop());
+                            return;
+                        }
+                        const video = this.$refs.cameraVideo;
+                        video.srcObject = stream;
+                        this.cameraActive = true;
+                        await video.play();
                     } catch (error) {
-                        this.cameraError = error.name === 'NotAllowedError'
-                            ? 'No se concedió permiso para usar la cámara.'
-                            : error.name === 'NotFoundError'
-                                ? 'No se encontró una cámara conectada.'
-                                : 'No se pudo iniciar la cámara. Verifica que no esté siendo usada por otra aplicación.';
+                        if (requestId === this.cameraRequestId) {
+                            this.stopCamera();
+                            this.cameraError = error.name === 'NotAllowedError'
+                                ? 'No se concedió permiso para usar la cámara.'
+                                : error.name === 'NotFoundError'
+                                    ? 'No se encontró una cámara conectada.'
+                                    : 'No se pudo iniciar la cámara. Verifica que no esté siendo usada por otra aplicación.';
+                        }
+                    } finally {
+                        if (requestId === this.cameraRequestId) this.cameraStarting = false;
                     }
                 },
                 stopCamera() {
-                    if (this.stream) {
-                        this.stream.getTracks().forEach((track) => track.stop());
-                        this.stream = null;
+                    this.cameraRequestId++;
+                    this.cameraStarting = false;
+                    const stream = this.$refs.cameraVideo?.srcObject;
+                    if (stream) {
+                        stream.getTracks().forEach((track) => track.stop());
                     }
                     if (this.$refs.cameraVideo) this.$refs.cameraVideo.srcObject = null;
+                    this.cameraActive = false;
+                },
+                toggleCamera() {
+                    if (this.cameraStarting) return;
+                    if (this.cameraActive) {
+                        this.stopCamera();
+                        this.cameraError = '';
+                        return;
+                    }
+                    this.startCamera();
                 },
                 selectSource(source) {
+                    if (this.uploadingPhoto) return;
                     this.stopCamera();
                     this.cameraError = '';
                     this.uploadProgress = null;
                     this.source = source;
                 },
+                uploadNormalizedPhoto(wire, source, sourceWidth, sourceHeight, stopCameraAfterDraw = false) {
+                    if (this.uploadingPhoto || !sourceWidth || !sourceHeight) return;
+
+                    this.uploadingPhoto = true;
+                    this.cameraError = '';
+                    this.uploadProgress = 0;
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 400;
+                        canvas.height = 480;
+                        const targetRatio = canvas.width / canvas.height;
+                        const sourceRatio = sourceWidth / sourceHeight;
+                        let cropWidth = sourceWidth;
+                        let cropHeight = sourceHeight;
+                        let sourceX = 0;
+                        let sourceY = 0;
+                        if (sourceRatio > targetRatio) {
+                            cropWidth = Math.round(sourceHeight * targetRatio);
+                            sourceX = Math.floor((sourceWidth - cropWidth) / 2);
+                        } else {
+                            cropHeight = Math.round(sourceWidth / targetRatio);
+                            sourceY = Math.floor((sourceHeight - cropHeight) / 2);
+                        }
+
+                        const context = canvas.getContext('2d');
+                        if (!context) throw new Error('No se pudo preparar el recorte.');
+                        context.fillStyle = '#ffffff';
+                        context.fillRect(0, 0, canvas.width, canvas.height);
+                        context.drawImage(source, sourceX, sourceY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+                        if (stopCameraAfterDraw) this.stopCamera();
+
+                        canvas.toBlob((blob) => {
+                            if (!blob) {
+                                this.cameraError = 'No se pudo preparar la fotografía.';
+                                this.uploadingPhoto = false;
+                                this.uploadProgress = null;
+                                return;
+                            }
+                            const image = new File([blob], 'familiar-pensionado.jpg', { type: 'image/jpeg' });
+                            wire.upload('photo', image,
+                                () => {
+                                    this.uploadProgress = 100;
+                                    this.uploadingPhoto = false;
+                                },
+                                () => {
+                                    this.cameraError = 'No se pudo cargar la fotografía. Intenta nuevamente.';
+                                    this.uploadProgress = null;
+                                    this.uploadingPhoto = false;
+                                },
+                                (event) => { this.uploadProgress = event.detail.progress; },
+                                () => {
+                                    if (this.uploadProgress !== 100) this.uploadingPhoto = false;
+                                }
+                            );
+                        }, 'image/jpeg', 0.88);
+                    } catch (error) {
+                        this.cameraError = 'No se pudo preparar la fotografía. Selecciona otra imagen e intenta de nuevo.';
+                        this.uploadingPhoto = false;
+                        this.uploadProgress = null;
+                    }
+                },
+                async prepareSelectedPhoto(wire, event) {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file || this.uploadingPhoto) return;
+                    if (file.size > 5 * 1024 * 1024) {
+                        this.cameraError = 'La imagen original no debe superar los 5 MB.';
+                        return;
+                    }
+                    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                        this.cameraError = 'La fotografía debe estar en formato JPG, PNG o WebP.';
+                        return;
+                    }
+
+                    this.uploadingPhoto = true;
+                    this.cameraError = '';
+                    this.uploadProgress = null;
+                    const objectUrl = URL.createObjectURL(file);
+                    const image = new Image();
+                    try {
+                        await new Promise((resolve, reject) => {
+                            image.onload = resolve;
+                            image.onerror = reject;
+                            image.src = objectUrl;
+                        });
+                        this.uploadingPhoto = false;
+                        this.uploadNormalizedPhoto(wire, image, image.naturalWidth, image.naturalHeight);
+                    } catch (error) {
+                        this.cameraError = 'No se pudo leer la imagen seleccionada.';
+                        this.uploadingPhoto = false;
+                    } finally {
+                        URL.revokeObjectURL(objectUrl);
+                    }
+                },
                 captureFrame(wire) {
                     const video = this.$refs.cameraVideo;
-                    if (!this.stream || !video.videoWidth || !video.videoHeight) {
+                    if (!this.cameraActive || !video.videoWidth || !video.videoHeight) {
                         this.cameraError = 'Inicia la webcam y espera a que aparezca la imagen.';
                         return;
                     }
 
-                    const canvas = document.createElement('canvas');
-                    const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
-                    canvas.width = Math.round(video.videoWidth * scale);
-                    canvas.height = Math.round(video.videoHeight * scale);
-                    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-
-                    canvas.toBlob((blob) => {
-                        if (!blob) {
-                            this.cameraError = 'No se pudo preparar la fotografía.';
-                            return;
-                        }
-
-                        this.stopCamera();
-                        const image = new File([blob], 'familiar-pensionado.jpg', { type: 'image/jpeg' });
-                        this.uploadProgress = 0;
-
-                        wire.upload('photo', image,
-                            () => { this.uploadProgress = 100; },
-                            () => {
-                                this.cameraError = 'No se pudo cargar la fotografía. Intenta nuevamente.';
-                                this.uploadProgress = null;
-                            },
-                            (event) => { this.uploadProgress = event.detail.progress; }
-                        );
-                    }, 'image/jpeg', 0.88);
+                    this.uploadNormalizedPhoto(wire, video, video.videoWidth, video.videoHeight, true);
                 },
                 destroy() {
                     this.stopCamera();
@@ -81,7 +180,11 @@
             wire:click.self="close" wire:keydown.escape.window="close"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-photo-modal-title"
             class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4">
-            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            <section @class([
+                'my-auto flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl',
+                'max-w-lg',
+                'lg:max-w-5xl' => $photo,
+            ])>
                 <header class="flex items-start justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4 sm:px-6">
                     <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">
@@ -106,30 +209,45 @@
                     </button>
                 </header>
 
-                <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-3 sm:p-6">
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-4">
+                    <div @class([
+                        'grid gap-4',
+                        'lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]' => $photo,
+                    ])>
+                    <div @class(['relative', 'lg:mx-auto lg:max-w-2xl' => ! $photo])>
                     <div class="flex rounded-lg border border-[#E7DFD9] bg-[#F7F3EC] p-1" role="tablist"
                         aria-label="Origen de la fotografía">
                         <button type="button" role="tab" aria-controls="pensioner-beneficiary-webcam-panel"
+                            x-bind:disabled="uploadingPhoto"
                             x-bind:aria-selected="(source === 'webcam').toString()"
                             x-on:click="selectSource('webcam')"
                             x-bind:class="source === 'webcam' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="min-h-11 flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
                             Webcam
                         </button>
                         <button type="button" role="tab" aria-controls="pensioner-beneficiary-mobile-panel"
+                            x-bind:disabled="uploadingPhoto"
                             x-bind:aria-selected="(source === 'mobile').toString()"
                             x-on:click="selectSource('mobile')"
                             x-bind:class="source === 'mobile' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="min-h-11 flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
                             Cámara del móvil
+                        </button>
+                        <button type="button" role="tab" aria-controls="pensioner-beneficiary-upload-panel"
+                            x-bind:disabled="uploadingPhoto"
+                            x-bind:aria-selected="(source === 'upload').toString()"
+                            x-on:click="selectSource('upload')"
+                            x-bind:class="source === 'upload' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
+                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
+                            Subir imagen
                         </button>
                     </div>
 
                     <div x-cloak x-show="source === 'webcam'" id="pensioner-beneficiary-webcam-panel" role="tabpanel">
                         <div class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-[#E7DFD9] bg-slate-950">
-                            <video x-ref="cameraVideo" x-show="stream" autoplay playsinline
+                            <video x-ref="cameraVideo" x-show="cameraActive" autoplay playsinline
                                 class="h-full w-full object-cover"></video>
-                            <div x-show="!stream" class="px-6 text-center text-white">
+                            <div x-show="!cameraActive" class="px-6 text-center text-white">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="mx-auto h-12 w-12 text-white/80"
                                     aria-hidden="true">
@@ -139,7 +257,7 @@
                                 </svg>
                                 <p class="mt-3 text-sm">Activa la webcam para mostrar la vista previa.</p>
                             </div>
-                            <div x-cloak x-show="stream"
+                            <div x-cloak x-show="cameraActive"
                                 class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
                                 aria-hidden="true">
                                 <div class="h-[82%] w-[58%] rounded-[50%] border-2 border-dashed border-yellow-300"
@@ -149,45 +267,67 @@
                         <p class="mt-2 text-center text-xs text-slate-500">
                             Centra el rostro y los hombros dentro del óvalo. La guía no se guarda en la foto.
                         </p>
-                        <div class="mt-3 flex flex-wrap justify-center gap-2">
-                            <button type="button" x-on:click="startCamera()"
-                                x-bind:disabled="!secureContext || !!stream"
-                                class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 sm:w-auto">
-                                Activar webcam
-                            </button>
+                        <div class="mt-3 flex flex-wrap items-center justify-center gap-3 sm:justify-between">
+                            <div class="inline-flex items-center gap-2.5 rounded-full border border-[#E7DFD9] bg-[#F7F3EC] px-3 py-2">
+                                <button type="button" role="switch" x-on:click="toggleCamera()"
+                                    x-bind:disabled="!secureContext || cameraStarting || uploadingPhoto"
+                                    x-bind:aria-checked="cameraActive.toString()"
+                                    aria-label="Activar webcam"
+                                    x-bind:title="cameraActive ? 'Apagar webcam' : 'Activar webcam'"
+                                    class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                    <span aria-hidden="true"
+                                        x-bind:style="cameraActive ? 'transform: translateX(24px)' : 'transform: translateX(4px)'"
+                                        class="inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform"></span>
+                                </button>
+                                <span class="text-xs font-medium text-slate-700"
+                                    x-text="cameraStarting ? 'Iniciando webcam…' : 'Activar webcam'"></span>
+                                <span role="status"
+                                    x-bind:aria-label="cameraActive ? 'Webcam activa' : 'Webcam apagada'"
+                                    x-bind:title="cameraActive ? 'Webcam activa' : 'Webcam apagada'"
+                                    x-bind:style="cameraActive ? 'background-color: #22c55e' : 'background-color: #ef4444'"
+                                    class="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"></span>
+                            </div>
                             <button type="button" x-on:click="captureFrame($wire)"
-                                x-bind:disabled="!stream"
+                                x-bind:disabled="!cameraActive || uploadingPhoto"
                                 class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto">
                                 Capturar foto
                             </button>
                         </div>
                         <p x-show="!secureContext"
                             class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
-                            La webcam en vivo requiere HTTPS o localhost. También puedes usar la cámara del móvil.
+                            La webcam en vivo requiere HTTPS o localhost. Esta página está abierta por HTTP.
                         </p>
                     </div>
 
                     <div x-cloak x-show="source === 'mobile'" id="pensioner-beneficiary-mobile-panel" role="tabpanel">
                         <label for="pensioner-beneficiary-mobile-photo" class="mb-2 block text-sm font-medium text-slate-700">
-                            Toma una foto con la cámara o selecciona una imagen
+                            Toma una fotografía con la cámara del móvil
                         </label>
-                        <input wire:model="photo" type="file" id="pensioner-beneficiary-mobile-photo"
+                        <input type="file" id="pensioner-beneficiary-mobile-photo"
                             accept="image/jpeg,image/png,image/webp" capture="environment"
+                            x-bind:disabled="uploadingPhoto" x-on:change="prepareSelectedPhoto($wire, $event)"
                             class="block w-full rounded-lg border border-[#D9CBC5] bg-white text-sm text-slate-700 file:mr-4 file:rounded-l-lg file:border-0 file:bg-[#F7F3EC] file:px-4 file:py-3 file:font-medium file:text-[#651F34] hover:file:bg-[#E7DFD9] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
                         <p class="mt-2 text-xs leading-5 text-slate-500">
-                            En móviles compatibles se abrirá la cámara trasera. También puedes elegir una imagen existente.
+                            En móviles compatibles se abrirá la cámara trasera. Se aceptan fotos de hasta 5 MB y se ajustan al mismo recorte vertical que las imágenes subidas.
                         </p>
                     </div>
-
-                    <div wire:loading wire:target="photo" class="text-sm text-slate-500" role="status">
-                        Cargando fotografía…
+                    <div x-cloak x-show="source === 'upload'" id="pensioner-beneficiary-upload-panel" role="tabpanel"
+                        class="rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-4 pt-14">
+                        <label for="pensioner-beneficiary-photo-file" class="mb-2 block text-sm font-medium text-slate-700">
+                            Selecciona una imagen (JPG, PNG o WebP; máximo 5 MB). Se recortará y ajustará a formato vertical.
+                        </label>
+                        <input type="file" id="pensioner-beneficiary-photo-file"
+                            accept="image/jpeg,image/png,image/webp" x-bind:disabled="uploadingPhoto"
+                            x-on:change="prepareSelectedPhoto($wire, $event)"
+                            class="block w-full rounded-lg border border-[#D9CBC5] bg-white text-sm text-slate-700 file:mr-4 file:rounded-l-lg file:border-0 file:bg-[#F7F3EC] file:px-4 file:py-3 file:font-medium file:text-[#651F34] hover:file:bg-[#E7DFD9] focus:outline-none focus:ring-2 focus:ring-[#651F34]/20">
+                    </div>
                     </div>
                     @if ($photo)
                         <div class="rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-3">
                             <p class="mb-2 text-sm font-medium text-[#651F34]">Vista previa</p>
                             <div class="relative mx-auto w-fit max-w-full">
                                 <img src="{{ $photo->temporaryUrl() }}" alt="Vista previa de la fotografía del familiar de pensionado"
-                                    class="block max-h-64 max-w-full rounded-lg object-contain shadow-sm">
+                                    class="block max-h-64 max-w-full rounded-lg object-contain shadow-sm lg:max-h-[32rem]">
                                 <div class="pointer-events-none absolute inset-0 flex items-center justify-center"
                                     aria-hidden="true">
                                     <div class="h-[78%] w-[58%] rounded-[50%] border-2 border-dashed border-yellow-400"
@@ -199,6 +339,14 @@
                             </p>
                         </div>
                     @endif
+                    </div>
+
+                    <div x-cloak x-show="uploadingPhoto" class="text-sm text-slate-500" role="status">
+                        Preparando o cargando fotografía…
+                        <span x-show="uploadProgress !== null && uploadProgress < 100">
+                            <span x-text="uploadProgress"></span>%
+                        </span>
+                    </div>
 
                     <p x-show="cameraError" x-cloak x-text="cameraError"
                         class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
@@ -227,6 +375,7 @@
                         </button>
                         <button type="button" wire:click="savePhoto" wire:loading.attr="disabled"
                             wire:target="savePhoto,photo" @disabled(! $photo)
+                            x-bind:disabled="uploadingPhoto || @js(! $photo)"
                             class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto">
                             Guardar fotografía
                         </button>
