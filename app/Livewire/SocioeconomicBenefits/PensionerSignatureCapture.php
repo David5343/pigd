@@ -68,11 +68,11 @@ class PensionerSignatureCapture extends Component
         $this->uploadError = null;
 
         $this->validate([
-            'signatureImage' => ['required', 'image', 'mimes:png', 'max:4096'],
+            'signatureImage' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
         ], [
-            'signatureImage.required' => 'Captura la firma antes de guardarla.',
+            'signatureImage.required' => 'Captura o selecciona una imagen de firma antes de guardarla.',
             'signatureImage.image' => 'El archivo de firma no es una imagen válida.',
-            'signatureImage.mimes' => 'La firma debe recibirse en formato PNG.',
+            'signatureImage.mimes' => 'La firma debe estar en formato PNG, JPG o WebP.',
             'signatureImage.max' => 'La firma no debe superar los 4 MB.',
         ], [
             'signatureImage' => 'firma',

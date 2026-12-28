@@ -103,7 +103,8 @@ use Illuminate\Support\Facades\Route;
     Route::get('/socioeconomic_benefits/pensioners/searchinsuredbyfilenumber/{file}', [PensionerApiController::class, 'searchinsuredbyfilenumber']);
     Route::put('/socioeconomic_benefits/pensioners/update/{id}', [PensionerApiController::class, 'update']);
     Route::patch('/socioeconomic_benefits/pensioners/photo/{id}', [PensionerApiController::class, 'photo']);
-    Route::patch('/socioeconomic_benefits/pensioners/signature/{id}', [PensionerApiController::class, 'signature']);
+    // Captura de firmas migrada a la interfaz web; endpoint API deshabilitado.
+    // Route::patch('/socioeconomic_benefits/pensioners/signature/{id}', [PensionerApiController::class, 'signature']);
     //Beneficiarios de Pensionados
     Route::get('/socioeconomic_benefits/pensionerbeneficiaries/idgenerator', [PensionerBeneficiaryApiController::class, 'idgenerator']);
     Route::get('/socioeconomic_benefits/pensionerbeneficiaries/searchbyfolio/{folio}', [PensionerBeneficiaryApiController::class, 'searchbyfolio']);

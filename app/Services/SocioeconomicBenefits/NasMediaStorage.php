@@ -26,6 +26,10 @@ class NasMediaStorage
 
     private const MAX_PORTRAIT_BYTES = 153_600;
 
+    private const SIGNATURE_WIDTH = 640;
+
+    private const SIGNATURE_HEIGHT = 220;
+
     public function insuredPhotoPath(Insured $insured): ?string
     {
         return $this->existingPath('insured_photo_root', $insured->file_number);
@@ -179,7 +183,12 @@ class NasMediaStorage
 
     public function storePensionerSignature(UploadedFile $signature, Pensioner $pensioner): string
     {
-        return $this->storeJpeg('pensioner_signature_root', $pensioner->noi_number, $signature);
+        return $this->storeJpeg(
+            'pensioner_signature_root',
+            $pensioner->noi_number,
+            $signature,
+            normalizeSignature: true
+        );
     }
 
     public function storePensionerSignatureAndPersist(
@@ -187,7 +196,14 @@ class NasMediaStorage
         Pensioner $pensioner,
         callable $persist
     ): string {
-        return $this->storeJpeg('pensioner_signature_root', $pensioner->noi_number, $signature, false, $persist);
+        return $this->storeJpeg(
+            'pensioner_signature_root',
+            $pensioner->noi_number,
+            $signature,
+            false,
+            $persist,
+            true
+        );
     }
 
     private function existingPath(string $rootKey, ?string $fileNumber): ?string
@@ -214,7 +230,8 @@ class NasMediaStorage
         ?string $fileNumber,
         UploadedFile $upload,
         bool $normalizePortrait = false,
-        ?callable $persist = null
+        ?callable $persist = null,
+        bool $normalizeSignature = false
     ): string
     {
         $fileNumber = $this->safeFileNumber($fileNumber);
@@ -261,8 +278,12 @@ class NasMediaStorage
 
         $sourceWidth = imagesx($source);
         $sourceHeight = imagesy($source);
-        $width = $normalizePortrait ? self::PORTRAIT_WIDTH : $sourceWidth;
-        $height = $normalizePortrait ? self::PORTRAIT_HEIGHT : $sourceHeight;
+        $width = $normalizePortrait
+            ? self::PORTRAIT_WIDTH
+            : ($normalizeSignature ? self::SIGNATURE_WIDTH : $sourceWidth);
+        $height = $normalizePortrait
+            ? self::PORTRAIT_HEIGHT
+            : ($normalizeSignature ? self::SIGNATURE_HEIGHT : $sourceHeight);
         $jpegImage = imagecreatetruecolor($width, $height);
 
         if ($jpegImage === false) {
@@ -297,6 +318,25 @@ class NasMediaStorage
                 self::PORTRAIT_HEIGHT,
                 $cropWidth,
                 $cropHeight
+            );
+        } elseif ($normalizeSignature) {
+            $scale = min(self::SIGNATURE_WIDTH / $sourceWidth, self::SIGNATURE_HEIGHT / $sourceHeight);
+            $scaledWidth = max(1, (int) round($sourceWidth * $scale));
+            $scaledHeight = max(1, (int) round($sourceHeight * $scale));
+            $destinationX = (int) floor((self::SIGNATURE_WIDTH - $scaledWidth) / 2);
+            $destinationY = (int) floor((self::SIGNATURE_HEIGHT - $scaledHeight) / 2);
+
+            imagecopyresampled(
+                $jpegImage,
+                $source,
+                $destinationX,
+                $destinationY,
+                0,
+                0,
+                $scaledWidth,
+                $scaledHeight,
+                $sourceWidth,
+                $sourceHeight
             );
         } else {
             imagecopy($jpegImage, $source, 0, 0, 0, 0, $width, $height);

@@ -32,6 +32,7 @@
                         captureMode: 'tablet',
                         tabletTimer: null,
                         tabletConnected: false,
+                        tabletCommunicationEnabled: false,
                         captureError: '',
                         uploadError: '',
                         uploadProgress: null,
@@ -165,18 +166,40 @@
                                 () => { this.uploadProgress = null; }
                             );
                         },
-                        startCapture() {
+                        selectSignatureFile(wire, event) {
+                            const image = event.target.files?.[0];
+                            event.target.value = '';
+                            if (!image || this.uploadedFilename || this.removingUpload) return;
+                            this.captureError = '';
+                            this.uploadSignature(wire, image);
+                        },
+                        toggleTabletCommunication() {
                             if (this.captureMode !== 'tablet' || this.uploadedFilename || this.removingUpload) return;
+
+                            if (this.tabletCommunicationEnabled) {
+                                this.stopCapture();
+                                if (typeof ClearTablet === 'function') {
+                                    try {
+                                        ClearTablet();
+                                    } catch (error) {
+                                        // SigWeb may have disconnected; local state still needs to close.
+                                    }
+                                }
+                                return;
+                            }
+
                             this.captureError = '';
 
                             if (!this.tabletReady()) {
                                 this.tabletConnected = false;
+                                this.tabletCommunicationEnabled = false;
                                 this.captureError = 'No se detectó SigWeb. Verifica que esté instalado y ejecutándose en este equipo.';
                                 return;
                             }
 
                             try {
                                 if (!this.refreshTabletStatus()) {
+                                    this.tabletCommunicationEnabled = false;
                                     this.captureError = 'No se detectó el digitalizador Topaz. Conéctalo y vuelve a intentar.';
                                     return;
                                 }
@@ -197,6 +220,7 @@
                                 }
 
                                 this.tabletConnected = true;
+                                this.tabletCommunicationEnabled = true;
                                 this.capturing = true;
                             } catch (error) {
                                 try {
@@ -206,6 +230,7 @@
                                 }
                                 this.stopCapture();
                                 this.tabletConnected = false;
+                                this.tabletCommunicationEnabled = false;
                                 this.captureError = 'No se pudo comunicar con SigWeb. Revisa HTTPS, el permiso de red local y que el servicio esté activo.';
                             }
                         },
@@ -219,6 +244,8 @@
                             }
                             this.tabletTimer = null;
                             this.capturing = false;
+                            this.tabletCommunicationEnabled = false;
+                            this.tabletConnected = false;
                         },
                         clearSignature(wire) {
                             this.stopCapture();
@@ -297,7 +324,6 @@
                             if (typeof Reset === 'function') Reset();
                         }
                     }"
-                    x-init="refreshTabletStatus()"
                     class="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-6">
                     @if ($hasLegacySignature)
                         <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
@@ -323,19 +349,17 @@
                             class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-50">
                             Pantalla táctil
                         </button>
+                        <button type="button" role="tab" aria-controls="pensioner-signature-upload-panel"
+                            x-bind:aria-selected="(captureMode === 'upload').toString()"
+                            x-bind:disabled="!!uploadedFilename || removingUpload || (uploadProgress !== null && uploadProgress < 100)"
+                            x-on:click="selectMode('upload')"
+                            x-bind:class="captureMode === 'upload' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
+                            class="flex-1 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-50">
+                            Subir imagen
+                        </button>
                     </div>
 
                     <div class="overflow-hidden rounded-xl border border-[#D9CBC5] bg-white">
-                        <div class="flex justify-end border-b border-[#E7DFD9] bg-[#F7F3EC] px-3 py-1.5">
-                            <div class="flex items-center gap-1.5 text-xs font-medium text-slate-700"
-                                role="status" aria-live="polite">
-                                <span class="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
-                                    x-bind:class="tabletConnected ? 'bg-green-500' : 'bg-red-500'"
-                                    x-bind:title="tabletConnected ? 'Digitalizador Topaz conectado' : 'Digitalizador Topaz apagado o desconectado'"
-                                    aria-hidden="true"></span>
-                                <span x-text="tabletConnected ? 'Topaz listo' : 'Topaz apagado'"></span>
-                            </div>
-                        </div>
                         <canvas x-ref="signatureCanvas" width="640" height="220"
                             x-on:pointerdown.prevent="startTouchDrawing($event)"
                             x-on:pointermove.prevent="drawTouch($event)"
@@ -345,14 +369,46 @@
                             class="block h-auto max-h-56 w-full touch-none"></canvas>
                     </div>
 
+                    <div x-show="captureMode === 'tablet'" class="flex items-center justify-end">
+                        <div class="inline-flex items-center gap-2.5 rounded-full border border-[#E7DFD9] bg-[#F7F3EC] px-3 py-2">
+                            <button type="button" role="switch" x-on:click="toggleTabletCommunication()"
+                                x-bind:disabled="!!uploadedFilename || removingUpload"
+                                x-bind:aria-checked="(tabletCommunicationEnabled && tabletConnected).toString()"
+                                aria-label="Conectar Topaz"
+                                x-bind:title="tabletCommunicationEnabled && tabletConnected ? 'Desconectar Topaz' : 'Conectar Topaz'"
+                                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                <span aria-hidden="true"
+                                    x-bind:class="tabletCommunicationEnabled && tabletConnected ? 'translate-x-6' : 'translate-x-1'"
+                                    class="inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform"></span>
+                            </button>
+                            <span class="text-xs font-medium text-slate-700">Conectar Topaz</span>
+                            <span role="status"
+                                x-bind:aria-label="tabletCommunicationEnabled && tabletConnected ? 'Comunicación activa' : 'Sin comunicación'"
+                                x-bind:title="tabletCommunicationEnabled && tabletConnected ? 'Comunicación activa' : 'Sin comunicación'"
+                                x-bind:class="tabletCommunicationEnabled && tabletConnected ? 'bg-green-500' : 'bg-red-500'"
+                                class="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"></span>
+                        </div>
+                    </div>
+
                     <p x-show="captureMode === 'tablet'" id="pensioner-signature-tablet-panel"
                         class="text-xs leading-5 text-slate-500" role="tabpanel">
-                        Firma en el digitalizador Topaz conectado a este equipo. SigWeb debe estar instalado y el navegador debe permitir la comunicación local.
+                        Conecta la Topaz con el control inferior y firma en el digitalizador. SigWeb debe estar instalado y el navegador debe permitir la comunicación local.
                     </p>
                     <p x-cloak x-show="captureMode === 'touch'" id="pensioner-signature-touch-panel"
                         class="text-xs leading-5 text-slate-500" role="tabpanel">
                         Firma dentro del recuadro con el dedo o un lápiz táctil. Puedes borrar y repetir antes de guardar.
                     </p>
+                    <div x-cloak x-show="captureMode === 'upload'" id="pensioner-signature-upload-panel"
+                        class="space-y-2 text-xs leading-5 text-slate-500" role="tabpanel">
+                        <label for="pensioner-signature-file" class="block font-medium text-slate-700">
+                            Selecciona una imagen de firma (PNG, JPG o WebP; máximo 4 MB).
+                        </label>
+                        <input id="pensioner-signature-file" x-ref="signatureFile" type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            x-bind:disabled="!!uploadedFilename || removingUpload || (uploadProgress !== null && uploadProgress < 100)"
+                            x-on:change="selectSignatureFile($wire, $event)"
+                            class="block w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#F7F3EC] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#651F34] disabled:opacity-50">
+                    </div>
 
                     <div x-show="captureError" x-cloak x-text="captureError"
                         class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
@@ -388,11 +444,6 @@
                         <button type="button" x-on:click="clearSignature($wire)" x-bind:disabled="capturing || removingUpload"
                             class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
                             Limpiar
-                        </button>
-                        <button type="button" x-show="captureMode === 'tablet'" x-on:click="startCapture()"
-                            x-bind:disabled="capturing || !!uploadedFilename || removingUpload"
-                            class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-                            Iniciar firma
                         </button>
                         <button type="button" x-show="captureMode === 'tablet'"
                             x-on:click="captureTabletSignature($wire)"

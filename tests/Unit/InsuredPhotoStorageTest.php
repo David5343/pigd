@@ -140,3 +140,39 @@ it('restores previous signatures when the insured or pensioner database update f
         rmdir($root);
     }
 });
+
+it('normalizes uploaded pensioner signatures to the Topaz canvas dimensions without cropping', function () {
+    $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pigd-firma-pensionado-'.bin2hex(random_bytes(8));
+    mkdir($root);
+    config()->set('credential_media.pensioner_signature_root', $root);
+
+    $pensioner = new Pensioner();
+    $pensioner->noi_number = 'P640';
+    $persistedFileName = null;
+
+    try {
+        $fileName = app(NasMediaStorage::class)->storePensionerSignatureAndPersist(
+            UploadedFile::fake()->image('firma.png', 800, 800),
+            $pensioner,
+            function (string $storedFileName) use (&$persistedFileName): void {
+                $persistedFileName = $storedFileName;
+            }
+        );
+        $path = $root.DIRECTORY_SEPARATOR.'P640.jpg';
+        $imageInfo = getimagesize($path);
+
+        expect($fileName)->toBe('P640.jpg')
+            ->and($persistedFileName)->toBe('P640.jpg')
+            ->and($imageInfo[0])->toBe(640)
+            ->and($imageInfo[1])->toBe(220);
+    } finally {
+        $path = $root.DIRECTORY_SEPARATOR.'P640.jpg';
+        if (is_file($path)) {
+            unlink($path);
+        }
+        foreach (glob($root.DIRECTORY_SEPARATOR.'.pigd-*') ?: [] as $temporaryFile) {
+            unlink($temporaryFile);
+        }
+        rmdir($root);
+    }
+});
