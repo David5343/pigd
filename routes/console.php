@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\Schedule;
 // })->purpose('Display an inspiring quote')->hourly();
 
 //Schedule::command(BackupDatabase::class)->dailyAt('19:00');
-Schedule::command(ExpireCredentialInsuredsCommand::class)->dailyAt('07:30');
-Schedule::command(ExpireCredentialPensionersCommand::class)->dailyAt('07:30');
-Schedule::command(FinalizePendingDeactivateCommand::class)->dailyAt('08:00');
+Schedule::command(ExpireCredentialInsuredsCommand::class)->weekdays()->dailyAt('07:30');
+Schedule::command(ExpireCredentialPensionersCommand::class)->weekdays()->dailyAt('07:30');
+Schedule::command(FinalizePendingDeactivateCommand::class)->weekdays()->dailyAt('08:00');
 // Horario temporal diario para probar la generación durante el fin de semana.
 // El lunes debe restablecerse a días hábiles con ->weekdays().
 Schedule::command(GenerateDailyMedicalProviderReportCommand::class)
