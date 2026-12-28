@@ -1,7 +1,7 @@
 <div>
     @if ($isOpen && $familiar)
         <div x-data="{
-                source: 'webcam',
+                source: window.matchMedia('(min-width: 1024px)').matches ? 'webcam' : 'mobile',
                 cameraActive: false,
                 cameraStarting: false,
                 cameraRequestId: 0,
@@ -222,7 +222,7 @@
                             x-bind:aria-selected="(source === 'webcam').toString()"
                             x-on:click="selectSource('webcam')"
                             x-bind:class="source === 'webcam' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
+                            class="hidden flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm lg:inline-flex">
                             Webcam
                         </button>
                         <button type="button" role="tab" aria-controls="pensioner-beneficiary-mobile-panel"
@@ -230,7 +230,7 @@
                             x-bind:aria-selected="(source === 'mobile').toString()"
                             x-on:click="selectSource('mobile')"
                             x-bind:class="source === 'mobile' ? 'bg-white text-[#651F34] shadow-sm' : 'text-slate-600 hover:text-[#651F34]'"
-                            class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm">
+                            class="flex flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#651F34] sm:text-sm lg:hidden">
                             Cámara del móvil
                         </button>
                         <button type="button" role="tab" aria-controls="pensioner-beneficiary-upload-panel"
