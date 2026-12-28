@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command(ExpireCredentialInsuredsCommand::class)->weekdays()->dailyAt('07:30');
 Schedule::command(ExpireCredentialPensionersCommand::class)->weekdays()->dailyAt('07:30');
 Schedule::command(FinalizePendingDeactivateCommand::class)->weekdays()->dailyAt('08:00');
-// Horario temporal diario para probar la generación durante el fin de semana.
-// El lunes debe restablecerse a días hábiles con ->weekdays().
+// Reporte de servicio médico: días hábiles a las 15:45.
 Schedule::command(GenerateDailyMedicalProviderReportCommand::class)
-    ->dailyAt('17:05')
+    ->weekdays()
+    ->dailyAt('15:45')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
