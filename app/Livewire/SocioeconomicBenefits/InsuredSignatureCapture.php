@@ -59,6 +59,8 @@ class InsuredSignatureCapture extends Component
     public function saveSignature(): void
     {
         $this->authorizeSignatureAccess();
+        abort_unless($this->isOpen && $this->titular, 404);
+
         $this->resetErrorBag('signatureImage');
         $this->uploadError = null;
 

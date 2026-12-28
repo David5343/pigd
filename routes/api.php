@@ -50,7 +50,8 @@ use Illuminate\Support\Facades\Route;
     Route::put('/socioeconomic_benefits/insureds/update/{id}', [InsuredApiController::class, 'update']);
     Route::patch('/socioeconomic_benefits/insureds/deactivate/{id}', [InsuredApiController::class, 'deactivate']);
     Route::patch('/socioeconomic_benefits/insureds/photo/{id}', [InsuredApiController::class, 'photo']);
-    Route::patch('/socioeconomic_benefits/insureds/signature/{id}', [InsuredApiController::class, 'signature']);
+    // Captura de firmas migrada a la interfaz web; endpoint API deshabilitado.
+    // Route::patch('/socioeconomic_benefits/insureds/signature/{id}', [InsuredApiController::class, 'signature']);
      
     //Rutas de familiares
     Route::get('/prestaciones/familiares/idgenerator', [BeneficiaryApiController::class, 'idgenerator']);
