@@ -2,7 +2,7 @@
     @if ($isOpen && $titular)
         <div x-data="{
                 source: 'webcam',
-                stream: null,
+                cameraActive: false,
                 cameraStarting: false,
                 cameraRequestId: 0,
                 cameraError: '',
@@ -27,9 +27,10 @@
                             stream.getTracks().forEach((track) => track.stop());
                             return;
                         }
-                        this.stream = stream;
-                        this.$refs.cameraVideo.srcObject = this.stream;
-                        await this.$refs.cameraVideo.play();
+                        const video = this.$refs.cameraVideo;
+                        video.srcObject = stream;
+                        this.cameraActive = true;
+                        await video.play();
                     } catch (error) {
                         if (requestId === this.cameraRequestId) {
                             this.stopCamera();
@@ -46,15 +47,16 @@
                 stopCamera() {
                     this.cameraRequestId++;
                     this.cameraStarting = false;
-                    if (this.stream) {
-                        this.stream.getTracks().forEach((track) => track.stop());
-                        this.stream = null;
+                    const stream = this.$refs.cameraVideo?.srcObject;
+                    if (stream) {
+                        stream.getTracks().forEach((track) => track.stop());
                     }
                     if (this.$refs.cameraVideo) this.$refs.cameraVideo.srcObject = null;
+                    this.cameraActive = false;
                 },
                 toggleCamera() {
                     if (this.cameraStarting) return;
-                    if (this.stream) {
+                    if (this.cameraActive) {
                         this.stopCamera();
                         this.cameraError = '';
                         return;
@@ -179,7 +181,7 @@
                 },
                 captureFrame(wire) {
                     const video = this.$refs.cameraVideo;
-                    if (!this.stream || !video.videoWidth || !video.videoHeight) {
+                    if (!this.cameraActive || !video.videoWidth || !video.videoHeight) {
                         this.cameraError = 'Inicia la webcam y espera a que aparezca la imagen.';
                         return;
                     }
@@ -261,9 +263,9 @@
 
                     <div x-cloak x-show="source === 'webcam'" id="webcam-panel" role="tabpanel">
                         <div class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-[#E7DFD9] bg-slate-950">
-                            <video x-ref="cameraVideo" x-show="stream" autoplay playsinline
+                            <video x-ref="cameraVideo" x-show="cameraActive" autoplay playsinline
                                 class="h-full w-full object-cover"></video>
-                            <div x-show="!stream" class="px-6 text-center text-white">
+                            <div x-show="!cameraActive" class="px-6 text-center text-white">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="1.5" stroke="currentColor" class="mx-auto h-12 w-12 text-white/80"
                                     aria-hidden="true">
@@ -273,7 +275,7 @@
                                 </svg>
                                 <p class="mt-3 text-sm">Activa la webcam para mostrar la vista previa.</p>
                             </div>
-                            <div x-cloak x-show="stream"
+                            <div x-cloak x-show="cameraActive"
                                 class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
                                 aria-hidden="true">
                                 <svg class="h-[82%] w-[58%] overflow-visible"
@@ -292,24 +294,24 @@
                             <div class="inline-flex items-center gap-2.5 rounded-full border border-[#E7DFD9] bg-[#F7F3EC] px-3 py-2">
                                 <button type="button" role="switch" x-on:click="toggleCamera()"
                                     x-bind:disabled="!secureContext || cameraStarting || uploadingPhoto"
-                                    x-bind:aria-checked="(!!stream).toString()"
+                                    x-bind:aria-checked="cameraActive.toString()"
                                     aria-label="Activar webcam"
-                                    x-bind:title="stream ? 'Apagar webcam' : 'Activar webcam'"
+                                    x-bind:title="cameraActive ? 'Apagar webcam' : 'Activar webcam'"
                                     class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
                                     <span aria-hidden="true"
-                                        x-bind:class="stream ? 'translate-x-6' : 'translate-x-1'"
+                                        x-bind:style="cameraActive ? 'transform: translateX(24px)' : 'transform: translateX(4px)'"
                                         class="inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform"></span>
                                 </button>
                                 <span class="text-xs font-medium text-slate-700"
                                     x-text="cameraStarting ? 'Iniciando webcam…' : 'Activar webcam'"></span>
                                 <span role="status"
-                                    x-bind:aria-label="stream ? 'Webcam activa' : 'Webcam apagada'"
-                                    x-bind:title="stream ? 'Webcam activa' : 'Webcam apagada'"
-                                    x-bind:class="stream ? 'bg-green-500' : 'bg-red-500'"
+                                    x-bind:aria-label="cameraActive ? 'Webcam activa' : 'Webcam apagada'"
+                                    x-bind:title="cameraActive ? 'Webcam activa' : 'Webcam apagada'"
+                                    x-bind:style="cameraActive ? 'background-color: #22c55e' : 'background-color: #ef4444'"
                                     class="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"></span>
                             </div>
                             <button type="button" x-on:click="captureFrame($wire)"
-                                x-bind:disabled="!stream || uploadingPhoto"
+                                x-bind:disabled="!cameraActive || uploadingPhoto"
                                 class="rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:bg-slate-300">
                                 Capturar foto
                             </button>
