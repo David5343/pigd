@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -19,6 +20,7 @@ class InsuredPhotoCapture extends Component
 
     public bool $isOpen = false;
 
+    #[Locked]
     public ?array $titular = null;
 
     public $photo;
@@ -50,6 +52,8 @@ class InsuredPhotoCapture extends Component
     public function savePhoto(): void
     {
         $this->authorizePhotoAccess();
+        abort_unless($this->isOpen && $this->titular, 404);
+
         $this->resetErrorBag('photo');
         $this->uploadError = null;
 
