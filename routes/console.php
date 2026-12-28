@@ -18,6 +18,6 @@ Schedule::command(FinalizePendingDeactivateCommand::class)->dailyAt('08:00');
 // Horario temporal diario para probar la generación durante el fin de semana.
 // El lunes debe restablecerse a días hábiles con ->weekdays().
 Schedule::command(GenerateDailyMedicalProviderReportCommand::class)
-    ->dailyAt('15:45')
+    ->dailyAt('16:29')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
