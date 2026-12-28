@@ -131,7 +131,12 @@ class NasMediaStorage
 
     public function storeInsuredSignature(UploadedFile $signature, Insured $insured): string
     {
-        return $this->storeJpeg('insured_signature_root', $insured->file_number, $signature);
+        return $this->storeJpeg(
+            'insured_signature_root',
+            $insured->file_number,
+            $signature,
+            normalizeSignature: true
+        );
     }
 
     public function storeInsuredSignatureAndPersist(
@@ -139,7 +144,14 @@ class NasMediaStorage
         Insured $insured,
         callable $persist
     ): string {
-        return $this->storeJpeg('insured_signature_root', $insured->file_number, $signature, false, $persist);
+        return $this->storeJpeg(
+            'insured_signature_root',
+            $insured->file_number,
+            $signature,
+            false,
+            $persist,
+            true
+        );
     }
 
     public function storeBeneficiaryPhoto(UploadedFile $photo, Beneficiary $beneficiary): string
