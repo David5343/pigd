@@ -4,7 +4,6 @@ namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Models\SocioeconomicBenefits\Beneficiary;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,9 +15,6 @@ class Beneficiaries extends Component
 
     public $numberRows = 10;
 
-    #[Locked]
-    public ?int $managedBeneficiaryId = null;
-
     public ?string $successMessage = null;
 
     public string $successTitle = 'Familiar registrado';
@@ -27,7 +23,6 @@ class Beneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.create'), 403);
 
-        $this->managedBeneficiaryId = null;
         $this->successMessage = null;
         $this->dispatch('open-beneficiary-create-form')
             ->to(BeneficiaryCreateForm::class);
@@ -37,40 +32,26 @@ class Beneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.edit'), 403);
 
-        $this->managedBeneficiaryId = null;
         $this->successMessage = null;
         $this->dispatch('open-beneficiary-edit-form', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryEditForm::class);
     }
 
-    public function openManagePanel(int $beneficiaryId): void
+    #[On('beneficiary-updated-cross-tab')]
+    #[On('beneficiary-deactivated-cross-tab')]
+    #[On('beneficiary-photo-updated-cross-tab')]
+    #[On('beneficiary-credential-created-cross-tab')]
+    public function refreshAfterCrossTabUpdate(string $message): void
     {
-        $user = auth()->user();
-        $abilities = [
-            'socioeconomic-benefits.beneficiaries.edit',
-            'socioeconomic-benefits.beneficiaries.photo.capture',
-            'socioeconomic-benefits.beneficiaries.credentials.view',
-            'socioeconomic-benefits.beneficiaries.show',
-            'socioeconomic-benefits.beneficiaries.expedient.pdf',
-            'socioeconomic-benefits.beneficiaries.deactivate',
-        ];
-
-        abort_unless($user && collect($abilities)->contains(fn (string $ability) => $user->can($ability)), 403);
-
-        Beneficiary::query()->findOrFail($beneficiaryId);
-        $this->managedBeneficiaryId = $beneficiaryId;
-    }
-
-    public function closeManagePanel(): void
-    {
-        $this->managedBeneficiaryId = null;
+        $this->successTitle = 'Familiar actualizado';
+        $this->successMessage = $message;
+        $this->resetPage();
     }
 
     public function openDeactivation(int $beneficiaryId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.deactivate'), 403);
 
-        $this->managedBeneficiaryId = null;
         $this->successMessage = null;
         $this->dispatch('open-beneficiary-deactivation', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryDeactivationForm::class);
@@ -80,7 +61,6 @@ class Beneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.photo.capture'), 403);
 
-        $this->managedBeneficiaryId = null;
         $this->dispatch('open-beneficiary-photo-capture', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryPhotoCapture::class);
     }
@@ -89,7 +69,6 @@ class Beneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.credentials.view'), 403);
 
-        $this->managedBeneficiaryId = null;
         $this->dispatch('open-beneficiary-credentials', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryCredentialsModal::class);
     }
@@ -98,7 +77,6 @@ class Beneficiaries extends Component
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.show'), 403);
 
-        $this->managedBeneficiaryId = null;
         $this->dispatch('open-socioeconomic-beneficiary-expedient', beneficiaryId: $beneficiaryId)
             ->to(BeneficiaryExpedientModal::class);
     }
@@ -136,7 +114,6 @@ class Beneficiaries extends Component
     public function updatingSearch(): void
     {
         $this->resetPage();
-        $this->managedBeneficiaryId = null;
     }
 
     public function updatingNumberRows(): void
@@ -176,13 +153,8 @@ class Beneficiaries extends Component
             ->orderByDesc('id')
             ->paginate($numberRows);
 
-        $managedBeneficiary = $this->managedBeneficiaryId
-            ? Beneficiary::find($this->managedBeneficiaryId)
-            : null;
-
         return view('livewire.socioeconomic-benefits.beneficiaries', [
             'lista' => $lista,
-            'managedBeneficiary' => $managedBeneficiary,
         ]);
     }
 }

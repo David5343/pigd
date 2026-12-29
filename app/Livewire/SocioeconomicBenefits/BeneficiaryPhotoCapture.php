@@ -21,6 +21,9 @@ class BeneficiaryPhotoCapture extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $familiar = null;
 
     public $photo;
@@ -28,6 +31,14 @@ class BeneficiaryPhotoCapture extends Component
     public ?string $successMessage = null;
 
     public ?string $uploadError = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
 
     #[On('open-beneficiary-photo-capture')]
     public function open(int $beneficiaryId): void
@@ -90,6 +101,9 @@ class BeneficiaryPhotoCapture extends Component
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del familiar se guardó correctamente.';
+            if ($this->isPage) {
+                $this->dispatch('beneficiary-photo-updated-cross-tab', message: $this->successMessage);
+            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
@@ -121,6 +135,10 @@ class BeneficiaryPhotoCapture extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.beneficiary-photo-capture');
+        $view = view('livewire.socioeconomic-benefits.beneficiary-photo-capture');
+
+        return $this->isPage
+            ? $view->title('Tomar fotografía | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

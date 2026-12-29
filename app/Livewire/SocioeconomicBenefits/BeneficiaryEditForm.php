@@ -20,6 +20,9 @@ class BeneficiaryEditForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $beneficiaryId = null;
 
     #[Locked]
@@ -62,10 +65,21 @@ class BeneficiaryEditForm extends Component
 
     public ?string $saveError = null;
 
+    public ?string $successMessage = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
+
     #[On('open-beneficiary-edit-form')]
     public function open(int $beneficiaryId): void
     {
         $this->authorizeFamilyEdit();
+        $this->successMessage = null;
 
         $beneficiary = Beneficiary::query()
             ->where('affiliate_status', 'Activo')
@@ -237,10 +251,13 @@ class BeneficiaryEditForm extends Component
                 return $beneficiary;
             }, 3);
 
-            $this->dispatch(
-                'beneficiary-updated',
-                message: 'Los datos del familiar '.$beneficiary->file_number.' se actualizaron correctamente.'
-            )->to(Beneficiaries::class);
+            $message = 'Los datos del familiar '.$beneficiary->file_number.' se actualizaron correctamente.';
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('beneficiary-updated-cross-tab', message: $message);
+            } else {
+                $this->dispatch('beneficiary-updated', message: $message)->to(Beneficiaries::class);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -316,6 +333,10 @@ class BeneficiaryEditForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.beneficiary-edit-form');
+        $view = view('livewire.socioeconomic-benefits.beneficiary-edit-form');
+
+        return $this->isPage
+            ? $view->title('Editar familiar | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

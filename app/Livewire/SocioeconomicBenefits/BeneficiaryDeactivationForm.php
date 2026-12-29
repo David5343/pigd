@@ -32,6 +32,9 @@ class BeneficiaryDeactivationForm extends Component
 
     public bool $isOpen = false;
 
+    #[Locked]
+    public bool $isPage = false;
+
     public bool $showAgeConfirmation = false;
 
     #[Locked]
@@ -66,6 +69,16 @@ class BeneficiaryDeactivationForm extends Component
 
     public ?string $saveError = null;
 
+    public ?string $successMessage = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
+
     #[Locked]
     public bool $ageConditionAcknowledged = false;
 
@@ -73,6 +86,7 @@ class BeneficiaryDeactivationForm extends Component
     public function open(int $beneficiaryId): void
     {
         $this->authorizeDeactivation();
+        $this->successMessage = null;
 
         $beneficiary = $this->eligibleBeneficiaryQuery()->findOrFail($beneficiaryId);
 
@@ -144,8 +158,13 @@ class BeneficiaryDeactivationForm extends Component
             }
 
             $message = $this->deactivateBeneficiary($validated);
-            $this->dispatch('beneficiary-deactivated', message: $message)
-                ->to(Beneficiaries::class);
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('beneficiary-deactivated-cross-tab', message: $message);
+            } else {
+                $this->dispatch('beneficiary-deactivated', message: $message)
+                    ->to(Beneficiaries::class);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -291,8 +310,12 @@ class BeneficiaryDeactivationForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.beneficiary-deactivation-form', [
+        $view = view('livewire.socioeconomic-benefits.beneficiary-deactivation-form', [
             'motives' => self::MOTIVES,
         ]);
+
+        return $this->isPage
+            ? $view->title('Dar de baja al familiar | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

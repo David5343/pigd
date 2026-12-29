@@ -19,6 +19,9 @@ class BeneficiaryCredentialCreateForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $beneficiaryId = null;
 
     #[Locked]
@@ -34,10 +37,21 @@ class BeneficiaryCredentialCreateForm extends Component
 
     public ?string $saveError = null;
 
+    public ?string $successMessage = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
+
     #[On('open-beneficiary-credential-create-form')]
     public function open(int $beneficiaryId): void
     {
         $this->authorizeCredentialCreation();
+        $this->successMessage = null;
 
         $beneficiary = Beneficiary::findOrFail($beneficiaryId);
         $this->beneficiaryId = $beneficiary->id;
@@ -61,7 +75,9 @@ class BeneficiaryCredentialCreateForm extends Component
     {
         $wasOpen = $this->isOpen;
         $this->isOpen = false;
-        $this->beneficiaryId = null;
+        if (! $this->isPage) {
+            $this->beneficiaryId = null;
+        }
         $this->familiar = null;
         $this->eligibilityIssues = [];
         $this->issuedDate = '';
@@ -120,12 +136,17 @@ class BeneficiaryCredentialCreateForm extends Component
                 return $credential;
             }, 3);
 
+            $message = 'La credencial del familiar se registró correctamente con vigencia hasta '
+                .Carbon::parse($credential->expires_at)->format('d/m/Y').'.';
             $this->dispatch(
                 'beneficiary-credential-created',
                 beneficiaryId: $beneficiaryId,
-                message: 'La credencial del familiar se registró correctamente con vigencia hasta '
-                    .Carbon::parse($credential->expires_at)->format('d/m/Y').'.'
+                message: $message
             )->to(BeneficiaryCredentialsModal::class);
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('beneficiary-credential-created-cross-tab', message: $message);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -168,6 +189,10 @@ class BeneficiaryCredentialCreateForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.beneficiary-credential-create-form');
+        $view = view('livewire.socioeconomic-benefits.beneficiary-credential-create-form');
+
+        return $this->isPage
+            ? $view->title('Nueva credencial | PIGD')->layout('layouts.app')
+            : $view;
     }
 }
