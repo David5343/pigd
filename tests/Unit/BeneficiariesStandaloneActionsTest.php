@@ -37,6 +37,7 @@ function authorizeBeneficiaryStandaloneActions(User $user): void
 {
     foreach ([
         'socioeconomic-benefits.beneficiaries.index',
+        'socioeconomic-benefits.beneficiaries.create',
         'socioeconomic-benefits.beneficiaries.edit',
         'socioeconomic-benefits.beneficiaries.photo.capture',
         'socioeconomic-benefits.beneficiaries.credentials.view',
@@ -64,6 +65,7 @@ it('renders permission-gated icon links on the original family listing', functio
 
         $this->get(route('socioeconomic-benefits.beneficiaries.index'))
             ->assertOk()
+            ->assertSee('title="Abrir alta de familiar en una pestaña nueva"', false)
             ->assertSee('title="Editar familiar"', false)
             ->assertSee('title="Tomar fotografía"', false)
             ->assertSee('title="Ver historial de credenciales"', false)
@@ -96,6 +98,10 @@ it('serves each standalone family action page including nested credential creati
             ['socioeconomic-benefits.beneficiaries.expedient-page', 'Abrir expediente electrónico | PIGD'],
             ['socioeconomic-benefits.beneficiaries.deactivate-page', 'Dar de baja al familiar | PIGD'],
         ];
+
+        $this->get(route('socioeconomic-benefits.beneficiaries.create-page'))
+            ->assertOk()
+            ->assertSee('<title>Nuevo familiar | PIGD</title>', false);
 
         foreach ($pages as [$routeName, $title]) {
             $this->get(route($routeName, $beneficiary->id))

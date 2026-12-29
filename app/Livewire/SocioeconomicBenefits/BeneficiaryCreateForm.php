@@ -22,6 +22,11 @@ class BeneficiaryCreateForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    public ?string $successMessage = null;
+
+    #[Locked]
     public ?int $insuredId = null;
 
     #[Locked]
@@ -66,6 +71,11 @@ class BeneficiaryCreateForm extends Component
     public function mount(): void
     {
         $this->resetFamilyForm();
+
+        if (request()->routeIs('socioeconomic-benefits.beneficiaries.create-page')) {
+            $this->isPage = true;
+            $this->open();
+        }
     }
 
     #[On('open-beneficiary-create-form')]
@@ -76,12 +86,18 @@ class BeneficiaryCreateForm extends Component
         $this->selectedInsured = null;
         $this->insuredSearch = '';
         $this->createError = null;
+        $this->successMessage = null;
         $this->resetFamilyForm();
         $this->isOpen = true;
     }
 
     public function close(): void
     {
+        if ($this->isPage) {
+            $this->isOpen = false;
+            return;
+        }
+
         $this->isOpen = false;
         $this->insuredId = null;
         $this->selectedInsured = null;
@@ -302,6 +318,10 @@ class BeneficiaryCreateForm extends Component
             $message = 'Familiar registrado con folio '.$beneficiary->file_number.'.';
             $this->dispatch('beneficiary-created', message: $message)
                 ->to(Beneficiaries::class);
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('beneficiary-created-cross-tab', message: $message);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -451,8 +471,12 @@ class BeneficiaryCreateForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.beneficiary-create-form', [
+        $view = view('livewire.socioeconomic-benefits.beneficiary-create-form', [
             'insuredOptions' => $this->activeInsuredOptions(),
         ]);
+
+        return $this->isPage
+            ? $view->title('Nuevo familiar | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

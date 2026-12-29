@@ -27,6 +27,7 @@ use App\Http\Controllers\SocioeconomicBenefits\PensionerSignatureController;
 use App\Http\Controllers\SocioeconomicBenefits\ReportsController;
 use App\Http\Controllers\SocioeconomicBenefits\SocioeconomicBenefitsDashboardController;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryCredentialCreateForm;
+use App\Livewire\SocioeconomicBenefits\BeneficiaryCreateForm;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryCredentialsModal;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryDeactivationForm;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryEditForm;
@@ -149,6 +150,9 @@ Route::get('/socioeconomic_benefits/beneficiaries', [BeneficiaryController::clas
 Route::get('/socioeconomic_benefits/beneficiaries/create', [BeneficiaryController::class, 'create'])
     ->middleware('permission:socioeconomic-benefits.beneficiaries.create')
     ->name('socioeconomic-benefits.beneficiaries.create');
+Route::get('/socioeconomic_benefits/beneficiaries/create-page', BeneficiaryCreateForm::class)
+    ->middleware('permission:socioeconomic-benefits.beneficiaries.create')
+    ->name('socioeconomic-benefits.beneficiaries.create-page');
 Route::get('/socioeconomic_benefits/beneficiaries/{id}', [BeneficiaryController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.beneficiaries.show')
     ->name('socioeconomic-benefits.beneficiaries.show');

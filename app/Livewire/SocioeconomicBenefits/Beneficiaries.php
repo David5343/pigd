@@ -82,6 +82,7 @@ class Beneficiaries extends Component
     }
 
     #[On('beneficiary-created')]
+    #[On('beneficiary-created-cross-tab')]
     public function beneficiaryCreated(string $message): void
     {
         $this->successTitle = 'Familiar registrado';

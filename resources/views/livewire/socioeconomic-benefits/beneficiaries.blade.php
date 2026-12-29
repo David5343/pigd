@@ -2,11 +2,21 @@
     <section aria-label="Listado de familiares">
         <div class="mb-4 flex justify-end">
             @can('socioeconomic-benefits.beneficiaries.create')
-                <button type="button" wire:click="openCreateModal"
-                    class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-5 py-2 text-xs font-semibold uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
-                    <span aria-hidden="true" class="text-lg">＋</span>
-                    Nuevo familiar
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" wire:click="openCreateModal"
+                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-5 py-2 text-xs font-semibold uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                        <span aria-hidden="true" class="text-lg">＋</span>
+                        Nuevo familiar
+                    </button>
+                    <a href="{{ route('socioeconomic-benefits.beneficiaries.create-page') }}" target="_blank" rel="noopener"
+                        title="Abrir alta de familiar en una pestaña nueva"
+                        aria-label="Abrir alta de familiar en una pestaña nueva"
+                        class="beneficiary-action border border-[#E7DFD9] bg-white">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6m-.5-5.5L11 13m7 1v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4" />
+                        </svg>
+                    </a>
+                </div>
             @endcan
         </div>
 
