@@ -21,6 +21,9 @@ class PensionerSignatureCapture extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $pensioner = null;
 
     public $signatureImage;
@@ -32,6 +35,14 @@ class PensionerSignatureCapture extends Component
     public ?string $captureError = null;
 
     public ?string $uploadError = null;
+
+    public function mount(?int $pensionerId = null): void
+    {
+        if ($pensionerId !== null) {
+            $this->isPage = true;
+            $this->open($pensionerId);
+        }
+    }
 
     #[On('open-pensioner-signature-capture')]
     public function open(int $pensionerId): void
@@ -106,6 +117,9 @@ class PensionerSignatureCapture extends Component
             $this->signatureImage = null;
             $this->hasLegacySignature = false;
             $this->successMessage = 'La firma del pensionado se guardó correctamente.';
+            if ($this->isPage) {
+                $this->dispatch('pensioner-signature-updated-cross-tab', message: $this->successMessage);
+            }
             $this->captureError = null;
         } catch (ValidationException $exception) {
             throw $exception;
@@ -143,6 +157,10 @@ class PensionerSignatureCapture extends Component
             $this->authorizeSignatureAccess();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-signature-capture');
+        $view = view('livewire.socioeconomic-benefits.pensioner-signature-capture');
+
+        return $this->isPage
+            ? $view->title('Capturar firma | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

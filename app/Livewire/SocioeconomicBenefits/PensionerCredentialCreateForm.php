@@ -20,6 +20,9 @@ class PensionerCredentialCreateForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $pensionerId = null;
 
     #[Locked]
@@ -34,6 +37,16 @@ class PensionerCredentialCreateForm extends Component
     public string $expiresAt = '';
 
     public ?string $saveError = null;
+
+    public ?string $successMessage = null;
+
+    public function mount(?int $pensionerId = null): void
+    {
+        if ($pensionerId !== null) {
+            $this->isPage = true;
+            $this->open($pensionerId);
+        }
+    }
 
     #[On('open-pensioner-credential-create-form')]
     public function open(int $pensionerId): void
@@ -53,7 +66,9 @@ class PensionerCredentialCreateForm extends Component
     {
         $wasOpen = $this->isOpen;
         $this->isOpen = false;
-        $this->pensionerId = null;
+        if (! $this->isPage) {
+            $this->pensionerId = null;
+        }
         $this->pensioner = null;
         $this->eligibilityIssues = [];
         $this->issuedDate = '';
@@ -128,6 +143,10 @@ class PensionerCredentialCreateForm extends Component
                 message: 'La credencial se registró correctamente con vigencia hasta '
                     .Carbon::parse($credential->expires_at)->format('d/m/Y').'.'
             )->to(PensionerCredentialsModal::class);
+            if ($this->isPage) {
+                $this->successMessage = 'La credencial se registró correctamente.';
+                $this->dispatch('pensioner-credential-created-cross-tab', message: $this->successMessage);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -222,6 +241,10 @@ class PensionerCredentialCreateForm extends Component
             $this->authorizeCredentialIssue();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-credential-create-form');
+        $view = view('livewire.socioeconomic-benefits.pensioner-credential-create-form');
+
+        return $this->isPage
+            ? $view->title('Nueva credencial | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

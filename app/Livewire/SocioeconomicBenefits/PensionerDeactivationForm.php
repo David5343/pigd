@@ -28,6 +28,9 @@ class PensionerDeactivationForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $pensionerId = null;
 
     #[Locked]
@@ -41,6 +44,16 @@ class PensionerDeactivationForm extends Component
     public string $inactiveMotive = '';
 
     public ?string $saveError = null;
+
+    public ?string $successMessage = null;
+
+    public function mount(?int $pensionerId = null): void
+    {
+        if ($pensionerId !== null) {
+            $this->isPage = true;
+            $this->open($pensionerId);
+        }
+    }
 
     #[On('open-pensioner-deactivation')]
     public function open(int $pensionerId): void
@@ -131,10 +144,14 @@ class PensionerDeactivationForm extends Component
                 ];
             }, 3);
 
-            $this->dispatch(
-                'pensioner-deactivated',
-                message: $this->successMessage($result)
-            )->to(Pensioners::class);
+            $message = $this->successMessage($result);
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('pensioner-deactivated-cross-tab', message: $message);
+            } else {
+                $this->dispatch('pensioner-deactivated', message: $message)
+                    ->to(Pensioners::class);
+            }
 
             $this->close();
         } catch (ValidationException $exception) {
@@ -185,8 +202,12 @@ class PensionerDeactivationForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.pensioner-deactivation-form', [
+        $view = view('livewire.socioeconomic-benefits.pensioner-deactivation-form', [
             'motives' => self::MOTIVES,
         ]);
+
+        return $this->isPage
+            ? $view->title('Dar de baja al pensionado | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

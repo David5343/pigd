@@ -12,7 +12,18 @@ class PensionerFamiliesModal extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $pensionerData = null;
+
+    public function mount(?int $pensionerId = null): void
+    {
+        if ($pensionerId !== null) {
+            $this->isPage = true;
+            $this->open($pensionerId);
+        }
+    }
 
     #[On('open-pensioner-families')]
     public function open(int $pensionerId): void
@@ -64,6 +75,10 @@ class PensionerFamiliesModal extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.pensioner-families-modal');
+        $view = view('livewire.socioeconomic-benefits.pensioner-families-modal');
+
+        return $this->isPage
+            ? $view->title('Ver familiares vinculados | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

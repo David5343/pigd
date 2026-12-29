@@ -31,6 +31,14 @@ use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialsModal;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryEditForm;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryExpedientModal;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryPhotoCapture;
+use App\Livewire\SocioeconomicBenefits\PensionerCredentialCreateForm;
+use App\Livewire\SocioeconomicBenefits\PensionerCredentialsModal;
+use App\Livewire\SocioeconomicBenefits\PensionerDeactivationForm;
+use App\Livewire\SocioeconomicBenefits\PensionerEditForm;
+use App\Livewire\SocioeconomicBenefits\PensionerExpedientModal;
+use App\Livewire\SocioeconomicBenefits\PensionerFamiliesModal;
+use App\Livewire\SocioeconomicBenefits\PensionerPhotoCapture;
+use App\Livewire\SocioeconomicBenefits\PensionerSignatureCapture;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\Route;
 
@@ -113,6 +121,30 @@ Route::put('/socioeconomic_benefits/beneficiaries/{id}', [BeneficiaryController:
 Route::get('/socioeconomic_benefits/pensioners', [PensionerController::class, 'index'])
     ->middleware('permission:socioeconomic-benefits.pensioners.index')
     ->name('socioeconomic-benefits.pensioners.index');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/edit', PensionerEditForm::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.edit')
+    ->name('socioeconomic-benefits.pensioners.edit-page');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/photo/capture', PensionerPhotoCapture::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.photo.capture')
+    ->name('socioeconomic-benefits.pensioners.photo.capture-page');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/signature/capture', PensionerSignatureCapture::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.signature.capture')
+    ->name('socioeconomic-benefits.pensioners.signature.capture-page');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/families', PensionerFamiliesModal::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.families.view')
+    ->name('socioeconomic-benefits.pensioners.families');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/credentials', PensionerCredentialsModal::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.credentials.view')
+    ->name('socioeconomic-benefits.pensioners.credentials.history');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/credentials/create', PensionerCredentialCreateForm::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.credentials.issue')
+    ->name('socioeconomic-benefits.pensioners.credentials.create-page');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/expedient', PensionerExpedientModal::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.show')
+    ->name('socioeconomic-benefits.pensioners.expedient');
+Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/deactivate', PensionerDeactivationForm::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.deactivate')
+    ->name('socioeconomic-benefits.pensioners.deactivate-page');
 Route::get('/socioeconomic_benefits/pensioner-beneficiaries', [PensionerBeneficiaryController::class, 'index'])
     ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.index')
     ->name('socioeconomic-benefits.pensioner-beneficiaries.index');

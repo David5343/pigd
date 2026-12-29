@@ -23,6 +23,9 @@ class PensionerEditForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $pensionerId = null;
 
     #[Locked]
@@ -40,8 +43,15 @@ class PensionerEditForm extends Component
 
     public string $successTitle = 'Pensionado actualizado';
 
-    public function mount(): void
+    public function mount(?int $pensionerId = null): void
     {
+        if ($pensionerId !== null) {
+            $this->isPage = true;
+            $this->open($pensionerId);
+
+            return;
+        }
+
         $this->resetForm();
     }
 
@@ -140,7 +150,11 @@ class PensionerEditForm extends Component
         $this->successTitle = 'Pensionado actualizado';
         $this->isOpen = false;
         $this->resetForm();
-        $this->dispatch('pensioner-updated')->to(Pensioners::class);
+        if ($this->isPage) {
+            $this->dispatch('pensioner-updated-cross-tab', message: $this->successMessage);
+        } else {
+            $this->dispatch('pensioner-updated')->to(Pensioners::class);
+        }
     }
 
     public function dismissSuccessModal(): void
@@ -522,7 +536,7 @@ class PensionerEditForm extends Component
         $subdependencyId = $this->pensionerForm['subdependency_id'] ?? '';
         $countyId = $this->pensionerForm['county_id'] ?? '';
 
-        return view('livewire.socioeconomic-benefits.pensioner-edit-form', [
+        $view = view('livewire.socioeconomic-benefits.pensioner-edit-form', [
             'pensionTypes' => $pensionTypes,
             'subdependencies' => $this->isOpen
                 ? Subdependency::query()
@@ -560,5 +574,9 @@ class PensionerEditForm extends Component
                     ->get()
                 : collect(),
         ]);
+
+        return $this->isPage
+            ? $view->title('Editar pensionado | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

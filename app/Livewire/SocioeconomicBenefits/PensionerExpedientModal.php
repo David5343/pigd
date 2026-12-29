@@ -2,8 +2,8 @@
 
 namespace App\Livewire\SocioeconomicBenefits;
 
-use App\Services\SocioeconomicBenefits\PensionerExpedientData;
 use App\Services\SocioeconomicBenefits\PensionerCredentialPdfReadiness;
+use App\Services\SocioeconomicBenefits\PensionerExpedientData;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -13,7 +13,18 @@ class PensionerExpedientModal extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $expediente = null;
+
+    public function mount(?int $pensionerId = null): void
+    {
+        if ($pensionerId !== null) {
+            $this->isPage = true;
+            $this->open($pensionerId);
+        }
+    }
 
     #[Locked]
     public ?string $credentialPdfErrorMessage = null;
@@ -73,6 +84,10 @@ class PensionerExpedientModal extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.pensioner-expedient-modal');
+        $view = view('livewire.socioeconomic-benefits.pensioner-expedient-modal');
+
+        return $this->isPage
+            ? $view->title('Abrir expediente electrónico | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

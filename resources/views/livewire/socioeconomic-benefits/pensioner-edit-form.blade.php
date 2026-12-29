@@ -1,10 +1,15 @@
 <div>
     @if ($isOpen)
-        <div wire:click.self="close" wire:keydown.escape.window="close"
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.pensioners.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a pensionados</a>
+            </div>
+        @endif
+        <div @unless ($isPage) wire:click.self="close" wire:keydown.escape.window="close" @endunless
             role="dialog" aria-modal="true" aria-labelledby="edit-pensioner-modal-title"
-            class="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-5">
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-5' }}">
             <section
-                class="mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]">
+                class="mx-auto flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl {{ $isPage ? '' : 'my-2 max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2.5rem)]' }}">
                 <header
                     class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-7 sm:py-4">
                     <div class="min-w-0">
@@ -17,6 +22,7 @@
                             Estatus actual: {{ $pensionerData['status'] ?: 'No disponible' }} (se conserva).
                         </p>
                     </div>
+                    @unless ($isPage)
                     <button type="button" wire:click="close" aria-label="Cerrar formulario"
                         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -24,6 +30,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
                         </svg>
                     </button>
+                    @endunless
                 </header>
 
                 <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -401,3 +408,15 @@
         </div>
     @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('pensioner-updated-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-pensioners-list');
+                channel.postMessage({ type: 'pensioner-updated-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript
