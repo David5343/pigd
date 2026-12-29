@@ -93,9 +93,11 @@ it('exposes a standalone family creation page while keeping the listing modal', 
 
         $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.index'))
             ->assertOk()
-            ->assertSee('wire:click="openCreateModal"', false)
+            ->assertDontSee('wire:click="openCreateModal"', false)
+            ->assertSee('href="'.route('socioeconomic-benefits.pensioner-beneficiaries.create-page').'"', false)
             ->assertSee('title="Abrir alta de familiar de pensionado en una pestaña nueva"', false)
-            ->assertSee('target="_blank"', false);
+            ->assertSee('target="_blank"', false)
+            ->assertSee('pensioner-beneficiary-create-form', false);
 
         $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.create-page'))
             ->assertOk()

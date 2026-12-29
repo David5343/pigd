@@ -3,18 +3,16 @@
         <div class="mb-4 flex justify-end">
             @can('socioeconomic-benefits.pensioners.create')
                 <div class="flex items-center gap-2">
-                    <button type="button" wire:click="openCreateModal"
-                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-5 py-2 text-xs font-semibold uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
-                        <span aria-hidden="true" class="text-lg">＋</span>
-                        Nuevo pensionado
-                    </button>
                     <a href="{{ route('socioeconomic-benefits.pensioners.create-page') }}" target="_blank" rel="noopener"
                         title="Abrir alta de pensionado en una pestaña nueva"
                         aria-label="Abrir alta de pensionado en una pestaña nueva"
-                        class="action-icon border border-[#E7DFD9] bg-white">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6m-.5-5.5L11 13m7 1v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4" />
+                        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-5 py-2 text-xs font-semibold uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
                         </svg>
+                        Nuevo pensionado
                     </a>
                 </div>
             @endcan
