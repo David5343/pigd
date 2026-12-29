@@ -26,6 +26,11 @@ use App\Http\Controllers\SocioeconomicBenefits\PensionerPhotoController;
 use App\Http\Controllers\SocioeconomicBenefits\PensionerSignatureController;
 use App\Http\Controllers\SocioeconomicBenefits\ReportsController;
 use App\Http\Controllers\SocioeconomicBenefits\SocioeconomicBenefitsDashboardController;
+use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialCreateForm;
+use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialsModal;
+use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryEditForm;
+use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryExpedientModal;
+use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryPhotoCapture;
 use App\Services\SocioeconomicBenefits\NasMediaStorage;
 use Illuminate\Support\Facades\Route;
 
@@ -111,6 +116,21 @@ Route::get('/socioeconomic_benefits/pensioners', [PensionerController::class, 'i
 Route::get('/socioeconomic_benefits/pensioner-beneficiaries', [PensionerBeneficiaryController::class, 'index'])
     ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.index')
     ->name('socioeconomic-benefits.pensioner-beneficiaries.index');
+Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/edit', PensionerBeneficiaryEditForm::class)
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.edit')
+    ->name('socioeconomic-benefits.pensioner-beneficiaries.edit-page');
+Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/credentials', PensionerBeneficiaryCredentialsModal::class)
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.credentials.view')
+    ->name('socioeconomic-benefits.pensioner-beneficiaries.credentials.history');
+Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/credentials/create', PensionerBeneficiaryCredentialCreateForm::class)
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.credentials.issue')
+    ->name('socioeconomic-benefits.pensioner-beneficiaries.credentials.create-page');
+Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/photo/capture', PensionerBeneficiaryPhotoCapture::class)
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.photo.capture')
+    ->name('socioeconomic-benefits.pensioner-beneficiaries.photo.capture-page');
+Route::get('/socioeconomic_benefits/pensioner-beneficiaries/{beneficiaryId}/expedient', PensionerBeneficiaryExpedientModal::class)
+    ->middleware('permission:socioeconomic-benefits.pensioner-beneficiaries.show')
+    ->name('socioeconomic-benefits.pensioner-beneficiaries.expedient');
 
 // Catálogos.
 Route::get('/socioeconomic_benefits/catalogs/dependencies', [DependencyController::class, 'index'])

@@ -54,6 +54,11 @@ it('issues one active family credential, refreshes history, and reconstructs its
         $modal->open($beneficiary->id);
         expect($modal->canCreateCredential)->toBeTrue();
 
+        $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.credentials.create-page', $beneficiary->id))
+            ->assertOk()
+            ->assertSee('<title>Nueva credencial | PIGD</title>', false)
+            ->assertSee('BroadcastChannel');
+
         $form = Livewire::test(PensionerBeneficiaryCredentialCreateForm::class)
             ->call('open', $beneficiary->id)
             ->assertSet('eligibilityIssues', [])
@@ -69,6 +74,20 @@ it('issues one active family credential, refreshes history, and reconstructs its
             ->and($credential->status)->toBe('active')
             ->and($credential->modified_by)->toBe($user->email)
             ->and($credential->expires_at)->toStartWith(now()->addYear()->toDateString());
+
+        $page = new PensionerBeneficiaryCredentialsModal;
+        $page->mount($beneficiary->id);
+        expect($page->isPage)->toBeTrue()
+            ->and($page->isOpen)->toBeTrue()
+            ->and($page->beneficiaryId)->toBe($beneficiary->id)
+            ->and($page->expediente['credenciales'][0]['numero'])->toBe($credential->id);
+
+        $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.credentials.history', $beneficiary->id))
+            ->assertOk()
+            ->assertSee('<title>Ver historial de credenciales | PIGD</title>', false)
+            ->assertSee('BroadcastChannel')
+            ->assertSee('Historial de credenciales del familiar de pensionado')
+            ->assertSee('Regresar a familiares de pensionados');
 
         $modal->credentialCreated($beneficiary->id, 'Registrada');
         expect($modal->expediente['credenciales'][0]['numero'])->toBe($credential->id)

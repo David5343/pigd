@@ -20,6 +20,9 @@ class PensionerBeneficiaryEditForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $beneficiaryId = null;
 
     #[Locked]
@@ -68,6 +71,16 @@ class PensionerBeneficiaryEditForm extends Component
 
     public ?string $saveError = null;
 
+    public ?string $successMessage = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
+
     #[On('open-pensioner-beneficiary-edit-form')]
     public function open(int $beneficiaryId): void
     {
@@ -110,6 +123,7 @@ class PensionerBeneficiaryEditForm extends Component
         $this->address = $beneficiary->address ?? '';
         $this->observations = $beneficiary->observations ?? '';
         $this->saveError = null;
+        $this->successMessage = null;
         $this->resetValidation();
         $this->isOpen = true;
     }
@@ -259,11 +273,16 @@ class PensionerBeneficiaryEditForm extends Component
                 return $beneficiary;
             }, 3);
 
-            $this->dispatch(
-                'pensioner-beneficiary-updated',
-                message: 'Los datos del familiar '.$beneficiary->file_number.' se actualizaron correctamente.'
-            )->to(PensionerBeneficiaries::class);
-            $this->close();
+            $message = 'Los datos del familiar '.$beneficiary->file_number.' se actualizaron correctamente.';
+
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('pensioner-beneficiary-updated-cross-tab', message: $message);
+            } else {
+                $this->dispatch('pensioner-beneficiary-updated', message: $message)
+                    ->to(PensionerBeneficiaries::class);
+                $this->close();
+            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (QueryException $exception) {
@@ -305,6 +324,7 @@ class PensionerBeneficiaryEditForm extends Component
         $this->address = '';
         $this->observations = '';
         $this->saveError = null;
+        $this->successMessage = null;
         $this->resetValidation();
     }
 
@@ -390,6 +410,10 @@ class PensionerBeneficiaryEditForm extends Component
             $this->authorizeFamilyEdit();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-beneficiary-edit-form');
+        $view = view('livewire.socioeconomic-benefits.pensioner-beneficiary-edit-form');
+
+        return $this->isPage
+            ? $view->title('Editar familiar | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

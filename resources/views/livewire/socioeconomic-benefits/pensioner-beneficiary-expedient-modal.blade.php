@@ -1,5 +1,18 @@
 <div>
-    @if ($isOpen && $expediente)
+    @if ($isPage && $isOpen && $expediente)
+        <div class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.index') }}"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-semibold text-[#651F34] shadow-sm transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                    <span aria-hidden="true">←</span>
+                    Regresar a familiares de pensionados
+                </a>
+                <h1 class="text-lg font-semibold text-[#651F34]">Expediente electrónico</h1>
+            </div>
+
+            @include('socioeconomic_benefits.partials.pensioner-beneficiary-expedient-content', $expediente)
+        </div>
+    @elseif ($isOpen && $expediente)
         <div wire:click.self="close" wire:keydown.escape.window="handleEscape"
             role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-expedient-title"
             class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/70 p-2 sm:items-center sm:p-6">

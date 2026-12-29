@@ -21,6 +21,9 @@ class PensionerBeneficiaryPhotoCapture extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $familiar = null;
 
     public $photo;
@@ -28,6 +31,14 @@ class PensionerBeneficiaryPhotoCapture extends Component
     public ?string $successMessage = null;
 
     public ?string $uploadError = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
 
     #[On('open-pensioner-beneficiary-photo-capture')]
     public function open(int $beneficiaryId): void
@@ -160,6 +171,10 @@ class PensionerBeneficiaryPhotoCapture extends Component
             $this->authorizePhotoAccess();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-beneficiary-photo-capture');
+        $view = view('livewire.socioeconomic-benefits.pensioner-beneficiary-photo-capture');
+
+        return $this->isPage
+            ? $view->title('Tomar fotografía | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

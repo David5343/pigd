@@ -17,6 +17,9 @@ class PensionerBeneficiaryCredentialsModal extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $expediente = null;
 
     #[Locked]
@@ -35,6 +38,14 @@ class PensionerBeneficiaryCredentialsModal extends Component
 
     #[Locked]
     public ?string $credentialPdfErrorMessage = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
 
     #[On('open-pensioner-beneficiary-credentials')]
     public function open(int $beneficiaryId): void
@@ -236,6 +247,10 @@ class PensionerBeneficiaryCredentialsModal extends Component
             $this->authorizeHistoryAccess();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-beneficiary-credentials-modal');
+        $view = view('livewire.socioeconomic-benefits.pensioner-beneficiary-credentials-modal');
+
+        return $this->isPage
+            ? $view->title('Ver historial de credenciales | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

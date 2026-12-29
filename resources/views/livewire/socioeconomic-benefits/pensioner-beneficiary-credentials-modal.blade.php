@@ -1,10 +1,22 @@
 <div>
     @if ($isOpen && $expediente)
-        <div wire:click.self="close" wire:keydown.escape.window="handleEscape"
-            role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-credentials-title"
-            class="fixed inset-0 z-[90] overflow-y-auto bg-black/60 p-2 sm:p-6">
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.index') }}"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-semibold text-[#651F34] shadow-sm transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                    <span aria-hidden="true">←</span>
+                    Regresar a familiares de pensionados
+                </a>
+            </div>
+        @endif
+        <div
+            @if (! $isPage)
+                wire:click.self="close" wire:keydown.escape.window="handleEscape"
+                role="dialog" aria-modal="true"
+            @endif
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8' : 'fixed inset-0 z-[90] overflow-y-auto bg-black/60 p-2 sm:p-6' }}">
             <section
-                class="relative mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)]">
+                class="{{ $isPage ? 'relative flex w-full flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-sm' : 'relative mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl sm:my-6 sm:max-h-[calc(100dvh-3rem)]' }}">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-4 sm:px-6">
                     <div class="min-w-0">
                         <h2 id="pensioner-beneficiary-credentials-title" class="text-lg font-semibold text-[#651F34]">
@@ -18,13 +30,15 @@
                             {{ count($expediente['credenciales']) }} registros
                         </p>
                     </div>
-                    <button type="button" wire:click="close" aria-label="Cerrar historial de credenciales"
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" class="h-5 w-5" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                    </button>
+                    @unless ($isPage)
+                        <button type="button" wire:click="close" aria-label="Cerrar historial de credenciales"
+                            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.5" class="h-5 w-5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
+                            </svg>
+                        </button>
+                    @endunless
                 </header>
 
                 <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -35,14 +49,26 @@
                     @endif
                     @if ($canCreateCredential)
                         <div class="mb-4 flex justify-end">
-                            <button type="button" wire:click="openCreateCredential"
-                                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2.5 text-xs font-medium uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
-                                </svg>
-                                Nueva credencial
-                            </button>
+                            @if ($isPage)
+                                <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.credentials.create-page', $beneficiaryId) }}"
+                                    target="_blank" rel="noopener"
+                                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2.5 text-xs font-medium uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                                    </svg>
+                                    Nueva credencial
+                                </a>
+                            @else
+                                <button type="button" wire:click="openCreateCredential"
+                                    class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2.5 text-xs font-medium uppercase text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="h-5 w-5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                                    </svg>
+                                    Nueva credencial
+                                </button>
+                            @endif
                         </div>
                     @endif
                     @if (!empty($expediente['credenciales']))
@@ -181,3 +207,25 @@
     <livewire:socioeconomic-benefits.pensioner-beneficiary-credential-create-form />
     @include('socioeconomic_benefits.partials.pensioner-beneficiary-credential-pdf-error-modal')
 </div>
+
+@if ($isPage && $beneficiaryId)
+    @script
+        <script>
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-pensioner-beneficiary-credentials');
+
+                channel.onmessage = (event) => {
+                    const data = event.data || {};
+                    if (data.type !== 'credential-created' || Number(data.beneficiaryId) !== Number(@js($beneficiaryId))) {
+                        return;
+                    }
+
+                    $wire.dispatch('pensioner-beneficiary-credential-created', {
+                        beneficiaryId: data.beneficiaryId,
+                        message: data.message,
+                    });
+                };
+            }
+        </script>
+    @endscript
+@endif

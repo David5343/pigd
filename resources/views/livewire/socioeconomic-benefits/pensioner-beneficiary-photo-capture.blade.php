@@ -1,5 +1,14 @@
 <div>
     @if ($isOpen && $familiar)
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.index') }}"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-semibold text-[#651F34] shadow-sm transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                    <span aria-hidden="true">←</span>
+                    Regresar a familiares de pensionados
+                </a>
+            </div>
+        @endif
         <div x-data="{
                 source: window.matchMedia('(min-width: 1024px)').matches ? 'webcam' : 'mobile',
                 cameraActive: false,
@@ -177,13 +186,18 @@
                     this.stopCamera();
                 }
             }"
-            wire:click.self="close" wire:keydown.escape.window="close"
-            role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-photo-modal-title"
-            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4">
+            @if (! $isPage)
+                wire:click.self="close" wire:keydown.escape.window="close"
+                role="dialog" aria-modal="true"
+            @endif
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4' }}">
             <section @class([
-                'my-auto flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl',
-                'max-w-lg',
-                'lg:max-w-5xl' => $photo,
+                'flex w-full flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl',
+                'max-h-[calc(100dvh-1rem)]' => ! $isPage,
+                'my-auto' => ! $isPage,
+                'max-w-5xl' => $isPage || $photo,
+                'max-w-lg' => ! $isPage && ! $photo,
+                'lg:max-w-5xl' => ! $isPage && $photo,
             ])>
                 <header class="flex items-start justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4 sm:px-6">
                     <div class="min-w-0">
@@ -199,14 +213,16 @@
                             Folio {{ $familiar['file_number'] ?: 'no disponible' }}
                         </p>
                     </div>
-                    <button type="button" wire:click="close"
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]"
-                        aria-label="Cerrar captura de fotografía">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" class="h-5 w-5" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                    </button>
+                    @unless ($isPage)
+                        <button type="button" wire:click="close"
+                            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]"
+                            aria-label="Cerrar captura de fotografía">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.5" class="h-5 w-5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
+                            </svg>
+                        </button>
+                    @endunless
                 </header>
 
                 <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-4">
@@ -369,10 +385,17 @@
                     @endif
 
                     <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-                        <button type="button" wire:click="close"
-                            class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
-                            Cerrar
-                        </button>
+                        @if ($isPage)
+                            <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.index') }}"
+                                class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                                Regresar al listado
+                            </a>
+                        @else
+                            <button type="button" wire:click="close"
+                                class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                                Cerrar
+                            </button>
+                        @endif
                         <button type="button" wire:click="savePhoto" wire:loading.attr="disabled"
                             wire:target="savePhoto,photo" @disabled(! $photo)
                             x-bind:disabled="uploadingPhoto || @js(! $photo)"

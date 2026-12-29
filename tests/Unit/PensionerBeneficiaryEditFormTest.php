@@ -74,9 +74,21 @@ it('edits an active family member while keeping its folio, pensioner, status, cr
 
     try {
         $user = authorizePensionerBeneficiaryEdit($this);
+        config(['institutional_notice.enabled' => false]);
         $pensioner = pensionerForBeneficiaryEditFlow('1234567');
         $beneficiary = pensionerBeneficiaryForEditFlow($pensioner, ['photo' => 'photo.jpg']);
         $originalFolio = $beneficiary->file_number;
+
+        $page = new PensionerBeneficiaryEditForm;
+        $page->mount($beneficiary->id);
+        expect($page->isPage)->toBeTrue()
+            ->and($page->isOpen)->toBeTrue()
+            ->and($page->beneficiaryId)->toBe($beneficiary->id);
+
+        $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.edit-page', $beneficiary->id))
+            ->assertOk()
+            ->assertSee('<title>Editar familiar | PIGD</title>', false)
+            ->assertSee('BroadcastChannel');
 
         $credential = new CredentialPensionerBeneficiary;
         $credential->beneficiary_id = $beneficiary->id;
@@ -122,9 +134,11 @@ it('edits an active family member while keeping its folio, pensioner, status, cr
             ->and($beneficiary->modified_by)->toBe($user->email);
 
         Livewire::test(PensionerBeneficiaries::class)
+            ->call('openManagePanel', $beneficiary->id)
             ->call('beneficiaryUpdated', 'Actualizado')
             ->assertSet('successTitle', 'Familiar de pensionado actualizado')
-            ->assertSet('successMessage', 'Actualizado');
+            ->assertSet('successMessage', 'Actualizado')
+            ->assertSet('managedBeneficiaryId', null);
     } finally {
         DB::rollBack();
     }

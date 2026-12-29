@@ -84,6 +84,7 @@ class PensionerBeneficiaries extends Component
     {
         $this->successTitle = 'Familiar de pensionado actualizado';
         $this->successMessage = $message;
+        $this->managedBeneficiaryId = null;
         $this->resetPage();
     }
 

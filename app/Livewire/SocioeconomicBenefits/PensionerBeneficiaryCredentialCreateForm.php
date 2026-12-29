@@ -19,6 +19,9 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $beneficiaryId = null;
 
     #[Locked]
@@ -34,6 +37,16 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
 
     public ?string $saveError = null;
 
+    public ?string $successMessage = null;
+
+    public function mount(?int $beneficiaryId = null): void
+    {
+        if ($beneficiaryId !== null) {
+            $this->isPage = true;
+            $this->open($beneficiaryId);
+        }
+    }
+
     #[On('open-pensioner-beneficiary-credential-create-form')]
     public function open(int $beneficiaryId): void
     {
@@ -42,6 +55,7 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
         $this->loadBeneficiaryState();
         $this->expiresAt = '';
         $this->saveError = null;
+        $this->successMessage = null;
         $this->resetValidation();
         $this->isOpen = true;
     }
@@ -57,9 +71,10 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
         $this->issuedDate = '';
         $this->expiresAt = '';
         $this->saveError = null;
+        $this->successMessage = null;
         $this->resetValidation();
 
-        if ($wasOpen) {
+        if ($wasOpen && ! $this->isPage) {
             $this->dispatch('pensioner-beneficiary-credential-create-closed')
                 ->to(PensionerBeneficiaryCredentialsModal::class);
         }
@@ -115,13 +130,26 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
                 return $credential;
             }, 3);
 
-            $this->dispatch(
-                'pensioner-beneficiary-credential-created',
-                beneficiaryId: $beneficiaryId,
-                message: 'La credencial del familiar de pensionado se registró correctamente con vigencia hasta '
-                    .Carbon::parse($credential->expires_at)->format('d/m/Y').'.'
-            )->to(PensionerBeneficiaryCredentialsModal::class);
-            $this->close();
+            $message = 'La credencial del familiar de pensionado se registró correctamente con vigencia hasta '
+                .Carbon::parse($credential->expires_at)->format('d/m/Y').'.';
+
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->expiresAt = '';
+                $this->loadBeneficiaryState();
+                $this->dispatch(
+                    'pensioner-beneficiary-credential-created-cross-tab',
+                    beneficiaryId: $beneficiaryId,
+                    message: $message
+                );
+            } else {
+                $this->dispatch(
+                    'pensioner-beneficiary-credential-created',
+                    beneficiaryId: $beneficiaryId,
+                    message: $message
+                )->to(PensionerBeneficiaryCredentialsModal::class);
+                $this->close();
+            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (QueryException $exception) {
@@ -194,6 +222,10 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
             $this->authorizeCredentialIssue();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-beneficiary-credential-create-form');
+        $view = view('livewire.socioeconomic-benefits.pensioner-beneficiary-credential-create-form');
+
+        return $this->isPage
+            ? $view->title('Nueva credencial | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

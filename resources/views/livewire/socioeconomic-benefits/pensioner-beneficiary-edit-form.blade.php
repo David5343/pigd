@@ -1,9 +1,21 @@
 <div>
     @if ($isOpen)
-        <div wire:click.self="close" wire:keydown.escape.window="close" x-cloak
-            role="dialog" aria-modal="true" aria-labelledby="pensioner-beneficiary-edit-title"
-            class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-6">
-            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.index') }}"
+                    class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-semibold text-[#651F34] shadow-sm transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                    <span aria-hidden="true">←</span>
+                    Regresar a familiares de pensionados
+                </a>
+            </div>
+        @endif
+        <div
+            @if (! $isPage)
+                wire:click.self="close" wire:keydown.escape.window="close" x-cloak
+                role="dialog" aria-modal="true"
+            @endif
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-6' }}">
+            <section class="{{ $isPage ? 'mx-auto flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-sm' : 'my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl' }}">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-3 sm:px-6">
                     <div class="min-w-0">
                         <h2 id="pensioner-beneficiary-edit-title" class="font-semibold text-[#651F34]">
@@ -19,16 +31,29 @@
                             @endif
                         </p>
                     </div>
-                    <button type="button" wire:click="close" aria-label="Cerrar edición de familiar de pensionado"
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" class="h-5 w-5" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                    </button>
+                    @unless ($isPage)
+                        <button type="button" wire:click="close" aria-label="Cerrar edición de familiar de pensionado"
+                            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.5" class="h-5 w-5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
+                            </svg>
+                        </button>
+                    @endunless
                 </header>
 
-                <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+                @if ($isPage && $successMessage)
+                    <div class="p-5 sm:p-8">
+                        <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+                            {{ $successMessage }}
+                        </p>
+                        <a href="{{ route('socioeconomic-benefits.pensioner-beneficiaries.index') }}"
+                            class="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2">
+                            Regresar al listado
+                        </a>
+                    </div>
+                @else
+                    <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
                     @if ($saveError)
                         <p class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
                             {{ $saveError }}
@@ -219,8 +244,26 @@
                             </footer>
                         </form>
                     </section>
-                </div>
+                    </div>
+                @endif
             </section>
         </div>
     @endif
 </div>
+
+@if ($isPage)
+    @script
+        <script>
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-pensioner-beneficiary-list');
+
+                $wire.on('pensioner-beneficiary-updated-cross-tab', (event) => {
+                    channel.postMessage({
+                        type: 'beneficiary-updated',
+                        message: event.detail.message,
+                    });
+                });
+            }
+        </script>
+    @endscript
+@endif

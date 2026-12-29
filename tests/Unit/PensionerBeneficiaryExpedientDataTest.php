@@ -15,6 +15,7 @@ uses(Tests\TestCase::class);
 
 it('shows the linked pensioner and authorized photo and history without exposing them to other roles', function () {
     DB::beginTransaction();
+    config(['institutional_notice.enabled' => false]);
     $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pigd-expedient-fam-pensionados-'.bin2hex(random_bytes(8));
     mkdir($root);
     config()->set('credential_media.pensioner_beneficiary_photo_root', $root);
@@ -23,14 +24,14 @@ it('shows the linked pensioner and authorized photo and history without exposing
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        $pensioner = new Pensioner();
+        $pensioner = new Pensioner;
         $pensioner->noi_number = 'N'.random_int(1000000, 9999999);
         $pensioner->name = 'Pensionado';
         $pensioner->last_name_1 = 'Prueba';
         $pensioner->status = 'Activo';
         $pensioner->save();
 
-        $beneficiary = new PensionerBeneficiary();
+        $beneficiary = new PensionerBeneficiary;
         $beneficiary->pensioner_id = $pensioner->id;
         $beneficiary->file_number = 'B'.random_int(1000000, 9999999);
         $beneficiary->name = 'Familiar';
@@ -42,7 +43,7 @@ it('shows the linked pensioner and authorized photo and history without exposing
         $beneficiary->status = 'active';
         $beneficiary->save();
 
-        $credential = new CredentialPensionerBeneficiary();
+        $credential = new CredentialPensionerBeneficiary;
         $credential->beneficiary_id = $beneficiary->id;
         $credential->issued_at = '2025-06-01 10:00:00';
         $credential->expires_at = '2026-06-01 23:59:00';
@@ -52,7 +53,7 @@ it('shows the linked pensioner and authorized photo and history without exposing
 
         file_put_contents($root.DIRECTORY_SEPARATOR.$beneficiary->file_number.'.jpg', 'foto de prueba');
 
-        $modal = new PensionerBeneficiaryExpedientModal();
+        $modal = new PensionerBeneficiaryExpedientModal;
         expect(fn () => $modal->open($beneficiary->id))->toThrow(HttpException::class);
 
         $data = app(PensionerBeneficiaryExpedientData::class)->forId($beneficiary->id);
@@ -72,6 +73,16 @@ it('shows the linked pensioner and authorized photo and history without exposing
         expect($modal->isOpen)->toBeTrue()
             ->and($modal->expediente['fotoDisponible'])->toBeTrue()
             ->and($modal->expediente['credenciales'])->toBe([]);
+
+        $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.expedient', $beneficiary->id))
+            ->assertOk()
+            ->assertSee('<title>Abrir expediente electrónico | PIGD</title>', false);
+
+        $page = new PensionerBeneficiaryExpedientModal;
+        $page->mount($beneficiary->id);
+        expect($page->isPage)->toBeTrue()
+            ->and($page->isOpen)->toBeTrue()
+            ->and($page->expediente['id'])->toBe($beneficiary->id);
 
         foreach ([
             'socioeconomic-benefits.pensioner-beneficiaries.photo',
