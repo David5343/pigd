@@ -6,7 +6,6 @@ use Livewire\Component;
 
 class Slider extends Component
 {
-    public $currentIndex = 0;
     public $images = [];
 
     public function mount(): void
@@ -24,24 +23,6 @@ class Slider extends Component
             fn ($file) => asset('images/sliders/' . basename($file)),
             $files
         ));
-    }
-
-    public function next()
-    {
-        if ($this->images === []) {
-            return;
-        }
-
-        $this->currentIndex = ($this->currentIndex + 1) % count($this->images);
-    }
-
-    public function prev()
-    {
-        if ($this->images === []) {
-            return;
-        }
-
-        $this->currentIndex = ($this->currentIndex - 1 + count($this->images)) % count($this->images);
     }
 
     public function render()
