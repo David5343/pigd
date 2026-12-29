@@ -47,6 +47,7 @@
                         drawing: false,
                         hasTouchSignature: false,
                         uploadedFilename: null,
+                        uploadedPreviewUrl: null,
                         removingUpload: false,
                         tabletReady() {
                             return typeof IsSigWebInstalled === 'function'
@@ -173,11 +174,20 @@
                                 () => { this.uploadProgress = null; }
                             );
                         },
+                        setUploadedPreview(image) {
+                            if (this.uploadedPreviewUrl) URL.revokeObjectURL(this.uploadedPreviewUrl);
+                            this.uploadedPreviewUrl = URL.createObjectURL(image);
+                        },
+                        clearUploadedPreview() {
+                            if (this.uploadedPreviewUrl) URL.revokeObjectURL(this.uploadedPreviewUrl);
+                            this.uploadedPreviewUrl = null;
+                        },
                         selectSignatureFile(wire, event) {
                             const image = event.target.files?.[0];
                             event.target.value = '';
                             if (!image || this.uploadedFilename || this.removingUpload) return;
                             this.captureError = '';
+                            this.setUploadedPreview(image);
                             this.uploadSignature(wire, image);
                         },
                         toggleTabletCommunication() {
@@ -274,10 +284,14 @@
                                     this.uploadedFilename = null;
                                     this.uploadProgress = null;
                                     this.removingUpload = false;
+                                    this.clearUploadedPreview();
                                 });
                             } else if (this.uploadProgress !== null && this.uploadProgress < 100) {
                                 wire.cancelUpload('signatureImage');
                                 this.uploadProgress = null;
+                                this.clearUploadedPreview();
+                            } else {
+                                this.clearUploadedPreview();
                             }
                         },
                         captureTabletSignature(wire) {
@@ -328,6 +342,7 @@
                         },
                         destroy() {
                             this.stopCapture();
+                            this.clearUploadedPreview();
                             if (typeof Reset === 'function') Reset();
                         }
                     }"
@@ -366,7 +381,7 @@
                         </button>
                     </div>
 
-                    <div class="overflow-hidden rounded-xl border border-[#D9CBC5] bg-white">
+                    <div x-show="captureMode !== 'upload'" class="overflow-hidden rounded-xl border border-[#D9CBC5] bg-white">
                         <canvas x-ref="signatureCanvas" width="640" height="220"
                             x-on:pointerdown.prevent="startTouchDrawing($event)"
                             x-on:pointermove.prevent="drawTouch($event)"
@@ -406,15 +421,27 @@
                         Firma dentro del recuadro con el dedo o un lápiz táctil. Puedes borrar y repetir antes de guardar.
                     </p>
                     <div x-cloak x-show="captureMode === 'upload'" id="signature-upload-panel"
-                        class="space-y-2 text-xs leading-5 text-slate-500" role="tabpanel">
-                        <label for="insured-signature-file" class="block font-medium text-slate-700">
-                            Selecciona una imagen de firma (PNG, JPG o WebP; máximo 4 MB).
-                        </label>
-                        <input id="insured-signature-file" x-ref="signatureFile" type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            x-bind:disabled="!!uploadedFilename || removingUpload || (uploadProgress !== null && uploadProgress < 100)"
-                            x-on:change="selectSignatureFile($wire, $event)"
-                            class="block w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#F7F3EC] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#651F34] disabled:opacity-50">
+                        class="grid gap-4 text-xs leading-5 text-slate-500 lg:grid-cols-2" role="tabpanel">
+                        <div class="space-y-2">
+                            <label for="insured-signature-file" class="block font-medium text-slate-700">
+                                Selecciona una imagen de firma (PNG, JPG o WebP; máximo 4 MB).
+                            </label>
+                            <input id="insured-signature-file" x-ref="signatureFile" type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                x-bind:disabled="!!uploadedFilename || removingUpload || (uploadProgress !== null && uploadProgress < 100)"
+                                x-on:change="selectSignatureFile($wire, $event)"
+                                class="block w-full rounded-lg border border-[#D9CBC5] bg-white px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#F7F3EC] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#651F34] disabled:opacity-50">
+                        </div>
+                        <div class="rounded-xl border border-[#E7DFD9] bg-[#F7F3EC] p-3">
+                            <p class="mb-2 font-medium text-[#651F34]">Vista previa de la firma</p>
+                            <template x-if="uploadedPreviewUrl">
+                                <img x-bind:src="uploadedPreviewUrl" alt="Previsualización de la firma seleccionada"
+                                    class="mx-auto block max-h-48 w-full rounded-lg border border-[#E7DFD9] bg-white object-contain p-2">
+                            </template>
+                            <p x-show="!uploadedPreviewUrl" class="flex min-h-32 items-center justify-center text-center text-slate-500">
+                                La previsualización aparecerá aquí al seleccionar una imagen.
+                            </p>
+                        </div>
                     </div>
 
                     <div x-show="captureError" x-cloak x-text="captureError"
