@@ -33,12 +33,9 @@ class MembershipEdit extends MembershipCreate
     public function mount(bool $inModal = false): void
     {
         parent::mount($inModal);
-    }
 
-    public function booted(): void
-    {
         $insuredId = request()->route('insuredId');
-        if ($insuredId !== null && ! $this->isOpen) {
+        if ($insuredId !== null) {
             $this->isPage = true;
             $this->open((int) $insuredId);
         }

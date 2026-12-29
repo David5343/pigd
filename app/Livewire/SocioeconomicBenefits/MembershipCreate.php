@@ -26,6 +26,8 @@ class MembershipCreate extends Component
 {
     public bool $inModal = false;
 
+    public ?string $successMessage = null;
+
     #[Validate('required|exists:dependencies,id')]
     public $dependency_id;
 
@@ -254,11 +256,17 @@ class MembershipCreate extends Component
             $titular->modified_by = Auth::user()->email;
             $titular->save();
             DB::commit();
+            $isStandalonePage = ! $this->inModal;
+            $createdMessage = 'Registro con No. de Expediente: '.$titular->file_number.' creado con éxito!';
             $this->limpiar();
             $this->dispatch(
                 'insured-created',
-                message: 'Registro con No. de Expediente: '.$titular->file_number.' creado con éxito!'
+                message: $createdMessage
             );
+            if ($isStandalonePage) {
+                $this->successMessage = $createdMessage;
+                $this->dispatch('insured-created-cross-tab', message: $this->successMessage);
+            }
         } catch (ValidationException $e) {
             DB::rollBack();
             throw $e;
@@ -499,7 +507,7 @@ class MembershipCreate extends Component
             ? County::where('status', 'active')->where('state_id', $this->state_id)->orderBy('name')->get()
             : collect();
 
-        return view('livewire.socioeconomic-benefits.membership-create', [
+        $view = view('livewire.socioeconomic-benefits.membership-create', [
             'selectDependencies' => $selectDependencies,
             'selectSubdependencies' => $selectSubdependencies,
             'selectStates' => $selectStates,
@@ -509,5 +517,9 @@ class MembershipCreate extends Component
             'birthplaceCounties' => $birthplaceCounties,
             'addressCounties' => $addressCounties,
         ]);
+
+        return $this->inModal || $this instanceof MembershipEdit
+            ? $view
+            : $view->title('Nuevo titular | PIGD')->layout('layouts.app');
     }
 }

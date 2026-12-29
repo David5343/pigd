@@ -23,6 +23,7 @@ function authorizeInsuredStandaloneActions(User $user): void
 {
     foreach ([
         'socioeconomic-benefits.insureds.index',
+        'socioeconomic-benefits.insureds.create',
         'socioeconomic-benefits.insureds.edit',
         'socioeconomic-benefits.insureds.photo.capture',
         'socioeconomic-benefits.insureds.signature.capture',
@@ -60,6 +61,7 @@ it('renders permission-gated icon links on the original insured listing', functi
             ->assertSee('title="Abrir expediente electrónico"', false)
             ->assertSee('title="Imprimir expediente"', false)
             ->assertSee('title="Dar de baja al titular"', false)
+            ->assertSee('title="Abrir alta de titular en una pestaña nueva"', false)
             ->assertSee(route('socioeconomic-benefits.insureds.edit-page', $insured->id), false)
             ->assertSee('target="_blank"', false)
             ->assertDontSee('Gestionar titular', false);
@@ -94,6 +96,10 @@ it('serves each standalone insured action page including nested credential creat
                 ->assertOk()
                 ->assertSee("<title>{$title}</title>", false);
         }
+
+        $this->get(route('socioeconomic-benefits.insureds.create-page'))
+            ->assertOk()
+            ->assertSee('<title>Nuevo titular | PIGD</title>', false);
     } finally {
         DB::rollBack();
     }

@@ -40,6 +40,7 @@ use App\Livewire\SocioeconomicBenefits\InsuredFamiliesModal;
 use App\Livewire\SocioeconomicBenefits\InsuredPhotoCapture;
 use App\Livewire\SocioeconomicBenefits\InsuredSignatureCapture;
 use App\Livewire\SocioeconomicBenefits\MembershipEdit;
+use App\Livewire\SocioeconomicBenefits\MembershipCreate;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialCreateForm;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialsModal;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryEditForm;
@@ -104,6 +105,9 @@ Route::get('/socioeconomic_benefits/membership', [MembershipController::class, '
 Route::get('/socioeconomic_benefits/membership/create', [MembershipController::class, 'create'])
     ->middleware('permission:socioeconomic-benefits.insureds.create')
     ->name('socioeconomic-benefits.insureds.create');
+Route::get('/socioeconomic_benefits/membership/create-page', MembershipCreate::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.create')
+    ->name('socioeconomic-benefits.insureds.create-page');
 Route::get('/socioeconomic_benefits/membership/{id}', [MembershipController::class, 'show'])
     ->middleware('permission:socioeconomic-benefits.insureds.show')
     ->name('socioeconomic-benefits.insureds.show');

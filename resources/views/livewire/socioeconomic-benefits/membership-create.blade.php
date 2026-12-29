@@ -77,6 +77,13 @@
             </div>
         </div>
     @endsession
+    @unless ($inModal)
+        <div class="mb-5">
+            <a href="{{ route('socioeconomic-benefits.insureds.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a titulares</a>
+            <h1 class="mt-3 text-2xl font-bold text-[#651F34]">Nuevo titular</h1>
+            <p class="mt-1 text-sm text-slate-600">Registra los datos generales y de afiliación del titular.</p>
+        </div>
+    @endunless
     <h2 class="mb-4 border-b border-[#E7DFD9] pb-2 text-xl font-semibold text-[#651F34]">Datos Generales</h2>
     <h5 class="mb-4 text-sm font-medium text-slate-600">(*) Campos Obligatorios.</h5>
     <form wire:submit="guardar" class="flex flex-wrap items-start gap-3">
@@ -435,4 +442,22 @@
         </div>
 
     </form>
+    @if (! $inModal && $successMessage)
+        <div class="mt-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+            {{ $successMessage }}
+            <a href="{{ route('socioeconomic-benefits.insureds.index') }}" class="ml-2 font-semibold underline">Volver al listado</a>
+        </div>
+    @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('insured-created-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-insureds-list');
+                channel.postMessage({ type: 'insured-created-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript

@@ -129,6 +129,7 @@ class Membership extends Component
     #[\Livewire\Attributes\On('insured-photo-updated-cross-tab')]
     #[\Livewire\Attributes\On('insured-signature-updated-cross-tab')]
     #[\Livewire\Attributes\On('insured-credential-created-cross-tab')]
+    #[\Livewire\Attributes\On('insured-created-cross-tab')]
     public function refreshAfterCrossTabUpdate(string $message): void
     {
         $this->successMessage = $message;
