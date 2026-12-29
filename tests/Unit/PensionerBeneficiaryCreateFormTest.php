@@ -80,6 +80,32 @@ it('creates a family member linked to an active pensioner with a reserved B foli
     }
 });
 
+it('exposes a standalone family creation page while keeping the listing modal', function () {
+    DB::beginTransaction();
+    config(['institutional_notice.enabled' => false]);
+
+    try {
+        $user = authorizePensionerFamilyCreation($this);
+        $user->givePermissionTo(Permission::firstOrCreate(
+            ['name' => 'socioeconomic-benefits.pensioner-beneficiaries.index', 'guard_name' => 'web'],
+            ['category' => 'PrestacionesSocioEconomicas']
+        ));
+
+        $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.index'))
+            ->assertOk()
+            ->assertSee('wire:click="openCreateModal"', false)
+            ->assertSee('title="Abrir alta de familiar de pensionado en una pestaña nueva"', false)
+            ->assertSee('target="_blank"', false);
+
+        $this->get(route('socioeconomic-benefits.pensioner-beneficiaries.create-page'))
+            ->assertOk()
+            ->assertSee('<title>Nuevo familiar de pensionado | PIGD</title>', false)
+            ->assertSee('Selecciona un pensionado activo para asociar el registro.');
+    } finally {
+        DB::rollBack();
+    }
+});
+
 it('supports newborns but blocks duplicate relationships, inactive pensioners and unauthorized access', function () {
     DB::beginTransaction();
 

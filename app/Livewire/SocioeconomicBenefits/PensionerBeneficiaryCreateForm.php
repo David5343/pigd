@@ -22,6 +22,11 @@ class PensionerBeneficiaryCreateForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    public ?string $successMessage = null;
+
+    #[Locked]
     public ?int $pensionerId = null;
 
     #[Locked]
@@ -66,6 +71,11 @@ class PensionerBeneficiaryCreateForm extends Component
     public function mount(): void
     {
         $this->resetFamilyForm();
+
+        if (request()->routeIs('socioeconomic-benefits.pensioner-beneficiaries.create-page')) {
+            $this->isPage = true;
+            $this->open();
+        }
     }
 
     #[On('open-pensioner-beneficiary-create-form')]
@@ -76,6 +86,7 @@ class PensionerBeneficiaryCreateForm extends Component
         $this->selectedPensioner = null;
         $this->pensionerSearch = '';
         $this->createError = null;
+        $this->successMessage = null;
         $this->resetFamilyForm();
         $this->isOpen = true;
     }
@@ -83,6 +94,11 @@ class PensionerBeneficiaryCreateForm extends Component
     public function close(): void
     {
         $this->isOpen = false;
+        if ($this->isPage) {
+            $this->resetFamilyForm();
+            return;
+        }
+
         $this->pensionerId = null;
         $this->selectedPensioner = null;
         $this->pensionerSearch = '';
@@ -273,8 +289,13 @@ class PensionerBeneficiaryCreateForm extends Component
                 return $beneficiary;
             }, 3);
 
-            $this->dispatch('pensioner-beneficiary-created', message: 'Familiar de pensionado registrado con folio '.$beneficiary->file_number.'.')
+            $message = 'Familiar de pensionado registrado con folio '.$beneficiary->file_number.'.';
+            $this->dispatch('pensioner-beneficiary-created', message: $message)
                 ->to(PensionerBeneficiaries::class);
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('pensioner-beneficiary-created-cross-tab', message: $message);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -420,8 +441,12 @@ class PensionerBeneficiaryCreateForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.pensioner-beneficiary-create-form', [
+        $view = view('livewire.socioeconomic-benefits.pensioner-beneficiary-create-form', [
             'pensionerOptions' => $this->activePensionerOptions(),
         ]);
+
+        return $this->isPage
+            ? $view->title('Nuevo familiar de pensionado | PIGD')->layout('layouts.app')
+            : $view;
     }
 }
