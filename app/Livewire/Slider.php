@@ -14,7 +14,7 @@ class Slider extends Component
 
         $files = array_filter($files, function ($file) {
             return is_file($file)
-                && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+                && strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'webp';
         });
 
         natsort($files);
