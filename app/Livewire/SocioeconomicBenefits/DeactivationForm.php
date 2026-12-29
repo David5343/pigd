@@ -29,6 +29,9 @@ class DeactivationForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $insuredId = null;
 
     #[Locked]
@@ -47,10 +50,24 @@ class DeactivationForm extends Component
 
     public ?string $saveError = null;
 
+    public ?string $successMessage = null;
+
+    public array $successRows = [];
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->openForInsured($insuredId);
+        }
+    }
+
     #[On('open-insured-deactivation')]
     public function openForInsured(int $insuredId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.deactivate'), 403);
+        $this->successMessage = null;
+        $this->successRows = [];
 
         $insured = Insured::with('affiliationStatus')->findOrFail($insuredId);
         $this->assertCanDeactivateStatus($insured->affiliationStatus?->name);
@@ -66,6 +83,10 @@ class DeactivationForm extends Component
 
     public function close(): void
     {
+        if ($this->isPage) {
+            return;
+        }
+
         $this->resetForm();
     }
 
@@ -94,11 +115,17 @@ class DeactivationForm extends Component
 
         try {
             $result = $this->deactivateInsured($validated);
-            $this->dispatch(
-                'insured-deactivated',
-                message: $result['message'],
-                records: $result['records']
-            )->to(Membership::class);
+            if ($this->isPage) {
+                $this->successMessage = $result['message'];
+                $this->successRows = $result['records'];
+                $this->dispatch('insured-deactivated-cross-tab', message: $result['message']);
+            } else {
+                $this->dispatch(
+                    'insured-deactivated',
+                    message: $result['message'],
+                    records: $result['records']
+                )->to(Membership::class);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -221,8 +248,12 @@ class DeactivationForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.deactivation-form', [
+        $view = view('livewire.socioeconomic-benefits.deactivation-form', [
             'insuredMotives' => self::INSURED_MOTIVES,
         ]);
+
+        return $this->isPage
+            ? $view->title('Dar de baja al titular | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

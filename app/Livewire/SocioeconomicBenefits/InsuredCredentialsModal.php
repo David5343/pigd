@@ -17,6 +17,9 @@ class InsuredCredentialsModal extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $expediente = null;
 
     #[Locked]
@@ -35,6 +38,14 @@ class InsuredCredentialsModal extends Component
 
     #[Locked]
     public ?string $credentialPdfErrorMessage = null;
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->open($insuredId);
+        }
+    }
 
     #[On('open-socioeconomic-insured-credentials')]
     public function open(int $insuredId): void
@@ -220,6 +231,10 @@ class InsuredCredentialsModal extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.insured-credentials-modal');
+        $view = view('livewire.socioeconomic-benefits.insured-credentials-modal');
+
+        return $this->isPage
+            ? $view->title('Ver historial de credenciales | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

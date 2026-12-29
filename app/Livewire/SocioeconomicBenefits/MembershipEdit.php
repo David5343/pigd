@@ -14,15 +14,35 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
+use Livewire\Attributes\Locked;
 use Throwable;
 
 class MembershipEdit extends MembershipCreate
 {
     public bool $isOpen = false;
 
+    #[Locked]
+    public bool $isPage = false;
+
+    public ?string $successMessage = null;
+
     public ?array $titularData = null;
 
     public ?int $insuredId = null;
+
+    public function mount(bool $inModal = false): void
+    {
+        parent::mount($inModal);
+    }
+
+    public function booted(): void
+    {
+        $insuredId = request()->route('insuredId');
+        if ($insuredId !== null && ! $this->isOpen) {
+            $this->isPage = true;
+            $this->open((int) $insuredId);
+        }
+    }
 
     #[Validate('nullable')]
     public $blood_type;
@@ -31,6 +51,7 @@ class MembershipEdit extends MembershipCreate
     public function open(int $insuredId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.insureds.edit'), 403);
+        $this->successMessage = null;
 
         $titular = Insured::with([
             'subdependency.dependency',
@@ -179,10 +200,13 @@ class MembershipEdit extends MembershipCreate
 
             DB::commit();
 
-            $this->dispatch(
-                'insured-updated',
-                message: 'El titular con folio '.$titular->file_number.' se actualizó correctamente.'
-            );
+            $message = 'El titular con folio '.$titular->file_number.' se actualizó correctamente.';
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('insured-updated-cross-tab', message: $message);
+            } else {
+                $this->dispatch('insured-updated', message: $message);
+            }
             $this->close();
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -210,7 +234,11 @@ class MembershipEdit extends MembershipCreate
             : collect();
         $data['titularData'] = $this->titularData;
 
-        return view('livewire.socioeconomic-benefits.membership-edit', $data);
+        $view = view('livewire.socioeconomic-benefits.membership-edit', $data);
+
+        return $this->isPage
+            ? $view->title('Editar titular | PIGD')->layout('layouts.app')
+            : $view;
     }
 
     private function dateForInput(?string $date): ?string

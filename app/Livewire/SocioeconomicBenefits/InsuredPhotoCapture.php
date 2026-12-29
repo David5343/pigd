@@ -21,6 +21,9 @@ class InsuredPhotoCapture extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $titular = null;
 
     public $photo;
@@ -28,6 +31,14 @@ class InsuredPhotoCapture extends Component
     public ?string $successMessage = null;
 
     public ?string $uploadError = null;
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->open($insuredId);
+        }
+    }
 
     #[On('open-insured-photo-capture')]
     public function open(int $insuredId): void
@@ -92,6 +103,9 @@ class InsuredPhotoCapture extends Component
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del titular se guardó correctamente.';
+            if ($this->isPage) {
+                $this->dispatch('insured-photo-updated-cross-tab', message: $this->successMessage);
+            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
@@ -108,6 +122,10 @@ class InsuredPhotoCapture extends Component
 
     public function close(): void
     {
+        if ($this->isPage) {
+            return;
+        }
+
         $this->isOpen = false;
         $this->titular = null;
         $this->photo = null;
@@ -122,6 +140,10 @@ class InsuredPhotoCapture extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.insured-photo-capture');
+        $view = view('livewire.socioeconomic-benefits.insured-photo-capture');
+
+        return $this->isPage
+            ? $view->title('Tomar fotografía | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

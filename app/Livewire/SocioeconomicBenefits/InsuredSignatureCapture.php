@@ -21,6 +21,9 @@ class InsuredSignatureCapture extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $titular = null;
 
     public $signatureImage;
@@ -32,6 +35,14 @@ class InsuredSignatureCapture extends Component
     public ?string $captureError = null;
 
     public ?string $uploadError = null;
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->open($insuredId);
+        }
+    }
 
     #[On('open-insured-signature-capture')]
     public function open(int $insuredId): void
@@ -100,6 +111,9 @@ class InsuredSignatureCapture extends Component
             $this->signatureImage = null;
             $this->hasLegacySignature = false;
             $this->successMessage = 'La firma del titular se guardó correctamente.';
+            if ($this->isPage) {
+                $this->dispatch('insured-signature-updated-cross-tab', message: $this->successMessage);
+            }
             $this->captureError = null;
         } catch (ValidationException $exception) {
             throw $exception;
@@ -117,6 +131,10 @@ class InsuredSignatureCapture extends Component
 
     public function close(): void
     {
+        if ($this->isPage) {
+            return;
+        }
+
         $this->isOpen = false;
         $this->titular = null;
         $this->signatureImage = null;
@@ -133,6 +151,10 @@ class InsuredSignatureCapture extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.insured-signature-capture');
+        $view = view('livewire.socioeconomic-benefits.insured-signature-capture');
+
+        return $this->isPage
+            ? $view->title('Capturar firma | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

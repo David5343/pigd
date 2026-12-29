@@ -1,5 +1,10 @@
 <div>
     @if ($isOpen && $titular)
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.insureds.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a titulares</a>
+            </div>
+        @endif
         <div x-data="{
                 source: window.matchMedia('(min-width: 1024px)').matches ? 'webcam' : 'mobile',
                 cameraActive: false,
@@ -198,11 +203,13 @@
                     this.stopCamera();
                 }
             }"
-            wire:click.self="close" wire:keydown.escape.window="close"
+            @unless ($isPage) wire:click.self="close" wire:keydown.escape.window="close" @endunless
             role="dialog" aria-modal="true" aria-labelledby="insured-photo-modal-title"
-            class="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4">
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4' }}">
             <section @class([
-                'my-auto flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl',
+                'flex w-full flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl',
+                'my-auto max-h-[calc(100dvh-1rem)]' => ! $isPage,
+                'mx-auto' => $isPage,
                 'max-w-lg',
                 'lg:max-w-5xl' => $photo,
             ])>
@@ -220,6 +227,7 @@
                             Folio {{ $titular['file_number'] ?: 'no disponible' }}
                         </p>
                     </div>
+                    @unless ($isPage)
                     <button type="button" wire:click="close"
                         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]"
                         aria-label="Cerrar captura de fotografía">
@@ -228,6 +236,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
                         </svg>
                     </button>
+                    @endunless
                 </header>
 
                 <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 sm:p-4">
@@ -403,10 +412,15 @@
                 </div>
 
                 <footer class="flex shrink-0 flex-col-reverse justify-end gap-2 border-t border-[#E7DFD9] bg-white p-3 sm:flex-row sm:p-4">
+                    @if ($isPage)
+                    <a href="{{ route('socioeconomic-benefits.insureds.index') }}"
+                        class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-center text-sm font-medium text-[#651F34] sm:w-auto">
+                    @else
                     <button type="button" wire:click="close"
                         class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                    @endif
                         Cerrar
-                    </button>
+                    @if ($isPage)</a>@else</button>@endif
                     <button type="button" wire:click="savePhoto" wire:loading.attr="disabled"
                         wire:target="savePhoto,photo"
                         @disabled(! $photo)
@@ -419,3 +433,15 @@
         </div>
     @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('insured-photo-updated-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-insureds-list');
+                channel.postMessage({ type: 'insured-photo-updated-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript

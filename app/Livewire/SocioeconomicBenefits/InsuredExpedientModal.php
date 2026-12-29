@@ -13,10 +13,21 @@ class InsuredExpedientModal extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?array $expediente = null;
 
     #[Locked]
     public ?string $credentialPdfErrorMessage = null;
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->open($insuredId);
+        }
+    }
 
     #[On('open-socioeconomic-insured-expedient')]
     public function open(int $insuredId): void
@@ -74,6 +85,10 @@ class InsuredExpedientModal extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.insured-expedient-modal');
+        $view = view('livewire.socioeconomic-benefits.insured-expedient-modal');
+
+        return $this->isPage
+            ? $view->title('Abrir expediente electrónico | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

@@ -32,6 +32,14 @@ use App\Livewire\SocioeconomicBenefits\BeneficiaryDeactivationForm;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryEditForm;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryExpedientModal;
 use App\Livewire\SocioeconomicBenefits\BeneficiaryPhotoCapture;
+use App\Livewire\SocioeconomicBenefits\DeactivationForm;
+use App\Livewire\SocioeconomicBenefits\InsuredCredentialCreateForm;
+use App\Livewire\SocioeconomicBenefits\InsuredCredentialsModal;
+use App\Livewire\SocioeconomicBenefits\InsuredExpedientModal;
+use App\Livewire\SocioeconomicBenefits\InsuredFamiliesModal;
+use App\Livewire\SocioeconomicBenefits\InsuredPhotoCapture;
+use App\Livewire\SocioeconomicBenefits\InsuredSignatureCapture;
+use App\Livewire\SocioeconomicBenefits\MembershipEdit;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialCreateForm;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryCredentialsModal;
 use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryEditForm;
@@ -105,6 +113,30 @@ Route::get('/socioeconomic_benefits/membership/{id}/edit', [MembershipController
 Route::put('/socioeconomic_benefits/membership/{id}', [MembershipController::class, 'update'])
     ->middleware('permission:socioeconomic-benefits.insureds.update')
     ->name('socioeconomic-benefits.insureds.update');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/edit-page', MembershipEdit::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.edit')
+    ->name('socioeconomic-benefits.insureds.edit-page');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/photo/capture', InsuredPhotoCapture::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.photo.capture')
+    ->name('socioeconomic-benefits.insureds.photo.capture-page');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/signature/capture', InsuredSignatureCapture::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.signature.capture')
+    ->name('socioeconomic-benefits.insureds.signature.capture-page');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/families-page', InsuredFamiliesModal::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.families.view')
+    ->name('socioeconomic-benefits.insureds.families-page');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/credentials/history', InsuredCredentialsModal::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.credentials.view')
+    ->name('socioeconomic-benefits.insureds.credentials.history');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/credentials/create-page', InsuredCredentialCreateForm::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.credentials.issue')
+    ->name('socioeconomic-benefits.insureds.credentials.create-page');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/expedient-page', InsuredExpedientModal::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.show')
+    ->name('socioeconomic-benefits.insureds.expedient-page');
+Route::get('/socioeconomic_benefits/insureds/{insuredId}/deactivate-page', DeactivationForm::class)
+    ->middleware('permission:socioeconomic-benefits.insureds.deactivate')
+    ->name('socioeconomic-benefits.insureds.deactivate-page');
 
 // Familiares.
 Route::get('/socioeconomic_benefits/beneficiaries', [BeneficiaryController::class, 'index'])

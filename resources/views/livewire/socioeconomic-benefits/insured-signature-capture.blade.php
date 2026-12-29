@@ -1,9 +1,14 @@
 <div>
     @if ($isOpen && $titular)
-        <div wire:click.self="close" wire:keydown.escape.window="close"
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.insureds.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a titulares</a>
+            </div>
+        @endif
+        <div @unless ($isPage) wire:click.self="close" wire:keydown.escape.window="close" @endunless
             role="dialog" aria-modal="true" aria-labelledby="insured-signature-modal-title"
-            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4">
-            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-4' }}">
+            <section class="mx-auto flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl {{ $isPage ? '' : 'my-auto max-h-[calc(100dvh-1rem)]' }}">
                 <header class="flex items-start justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-5 py-4 sm:px-6">
                     <div class="min-w-0">
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A6670]">
@@ -18,6 +23,7 @@
                             Folio {{ $titular['file_number'] ?: 'no disponible' }}
                         </p>
                     </div>
+                    @unless ($isPage)
                     <button type="button" wire:click="close"
                         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]"
                         aria-label="Cerrar captura de firma">
@@ -26,6 +32,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
                         </svg>
                     </button>
+                    @endunless
                 </header>
 
                 <div x-data="{
@@ -437,10 +444,17 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+                        @if ($isPage)
+                        <a href="{{ route('socioeconomic-benefits.insureds.index') }}" x-on:click="stopCapture()"
+                            class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-3 py-2 text-center text-sm font-medium text-[#651F34] sm:w-auto">
+                            Regresar al listado
+                        </a>
+                        @else
                         <button type="button" wire:click="close" x-on:click="stopCapture()"
                             class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-3 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
                             Cerrar
                         </button>
+                        @endif
                         <button type="button" x-on:click="clearSignature($wire)" x-bind:disabled="capturing || removingUpload"
                             class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-3 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
                             Limpiar
@@ -468,3 +482,15 @@
         </div>
     @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('insured-signature-updated-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-insureds-list');
+                channel.postMessage({ type: 'insured-signature-updated-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript

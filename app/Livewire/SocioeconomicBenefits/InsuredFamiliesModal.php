@@ -3,6 +3,7 @@
 namespace App\Livewire\SocioeconomicBenefits;
 
 use App\Services\SocioeconomicBenefits\InsuredExpedientData;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -10,7 +11,18 @@ class InsuredFamiliesModal extends Component
 {
     public bool $isOpen = false;
 
+    #[Locked]
+    public bool $isPage = false;
+
     public ?array $expediente = null;
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->open($insuredId);
+        }
+    }
 
     #[On('open-socioeconomic-insured-families')]
     public function open(int $insuredId): void
@@ -29,6 +41,10 @@ class InsuredFamiliesModal extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.insured-families-modal');
+        $view = view('livewire.socioeconomic-benefits.insured-families-modal');
+
+        return $this->isPage
+            ? $view->title('Ver familiares vinculados | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

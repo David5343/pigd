@@ -1,10 +1,14 @@
 <div>
     @if ($isOpen && $titularData)
-        <div class="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 sm:items-center sm:p-5"
-            wire:click.self="close"
-            x-on:keydown.escape.window="$wire.close()"
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.insureds.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a titulares</a>
+            </div>
+        @endif
+        <div class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 sm:items-center sm:p-5' }}"
+            @unless ($isPage) wire:click.self="close" x-on:keydown.escape.window="$wire.close()" @endunless
             role="dialog" aria-modal="true" aria-labelledby="edit-insured-modal-title">
-            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl"
+            <section class="mx-auto flex w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl {{ $isPage ? '' : 'my-auto max-h-[calc(100dvh-1rem)]' }}"
                 x-on:click.stop="$event.stopPropagation()">
                 <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-7 sm:py-4">
                     <div class="min-w-0">
@@ -15,6 +19,7 @@
                             Folio {{ $titularData['file_number'] ?: 'no disponible' }}
                         </p>
                     </div>
+                    @unless ($isPage)
                     <button type="button" wire:click="close"
                         class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]"
                         aria-label="Cerrar edición">
@@ -23,6 +28,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
                         </svg>
                     </button>
+                    @endunless
                 </header>
                 <div class="min-h-0 flex-1 overflow-y-auto">
                     <div class="w-full bg-white p-4 sm:p-6">
@@ -441,10 +447,15 @@
         </fieldset> --}}
         <!-- Botones alineados a la derecha -->
         <div class="flex w-full basis-full flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            @if ($isPage)
+            <a href="{{ route('socioeconomic-benefits.insureds.index') }}"
+                class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-center text-sm font-medium text-[#651F34] sm:w-auto">
+            @else
             <button type="button" wire:click="close"
                 class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-4 py-2 text-sm font-medium text-[#651F34] transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+            @endif
                 Cerrar
-            </button>
+            @if ($isPage)</a>@else</button>@endif
             <button type="submit"
                 class="min-h-11 w-full rounded-lg bg-[#651F34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:w-auto">
                 Guardar cambios
@@ -456,4 +467,21 @@
             </section>
         </div>
     @endif
+    @if ($isPage && $successMessage)
+        <div class="mx-auto mt-6 max-w-3xl rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+            <strong>Titular actualizado.</strong> {{ $successMessage }}
+        </div>
+    @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('insured-updated-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-insureds-list');
+                channel.postMessage({ type: 'insured-updated-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript

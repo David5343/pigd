@@ -20,6 +20,9 @@ class InsuredCredentialCreateForm extends Component
     public bool $isOpen = false;
 
     #[Locked]
+    public bool $isPage = false;
+
+    #[Locked]
     public ?int $insuredId = null;
 
     #[Locked]
@@ -34,6 +37,16 @@ class InsuredCredentialCreateForm extends Component
     public string $expiresAt = '';
 
     public ?string $saveError = null;
+
+    public ?string $successMessage = null;
+
+    public function mount(?int $insuredId = null): void
+    {
+        if ($insuredId !== null) {
+            $this->isPage = true;
+            $this->open($insuredId);
+        }
+    }
 
     #[On('open-insured-credential-create-form')]
     public function open(int $insuredId): void
@@ -52,8 +65,14 @@ class InsuredCredentialCreateForm extends Component
     public function close(): void
     {
         $wasOpen = $this->isOpen;
+        if ($this->isPage) {
+            return;
+        }
+
         $this->isOpen = false;
-        $this->insuredId = null;
+        if (! $this->isPage) {
+            $this->insuredId = null;
+        }
         $this->titular = null;
         $this->eligibilityIssues = [];
         $this->issuedDate = '';
@@ -115,11 +134,17 @@ class InsuredCredentialCreateForm extends Component
                 return $credential;
             }, 3);
 
+            $message = 'La credencial se registró correctamente con vigencia hasta '
+                .Carbon::parse($credential->expires_at)->format('d/m/Y').'.';
             $this->dispatch(
                 'credential-created',
                 insuredId: $insuredId,
-                message: 'La credencial se registró correctamente con vigencia hasta '.Carbon::parse($credential->expires_at)->format('d/m/Y').'.'
+                message: $message
             );
+            if ($this->isPage) {
+                $this->successMessage = $message;
+                $this->dispatch('insured-credential-created-cross-tab', message: $message);
+            }
             $this->close();
         } catch (ValidationException $exception) {
             throw $exception;
@@ -209,6 +234,10 @@ class InsuredCredentialCreateForm extends Component
 
     public function render()
     {
-        return view('livewire.socioeconomic-benefits.insured-credential-create-form');
+        $view = view('livewire.socioeconomic-benefits.insured-credential-create-form');
+
+        return $this->isPage
+            ? $view->title('Nueva credencial | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

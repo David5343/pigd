@@ -1,9 +1,14 @@
 <div>
     @if ($isOpen && $titular)
-        <div wire:click.self="close"
+        @if ($isPage)
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.insureds.credentials.history', $insuredId) }}" class="font-semibold text-[#651F34] hover:underline">← Regresar al historial de credenciales</a>
+            </div>
+        @endif
+        <div @unless ($isPage) wire:click.self="close" @endunless
             role="dialog" aria-modal="true" aria-labelledby="insured-credential-create-title"
-            class="fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/35 p-2 sm:items-center sm:p-6">
-            <section class="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl">
+            class="{{ $isPage ? 'mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[110] flex items-start justify-center overflow-y-auto bg-black/35 p-2 sm:items-center sm:p-6' }}">
+            <section class="mx-auto flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-white shadow-2xl {{ $isPage ? '' : 'my-auto max-h-[calc(100dvh-1rem)]' }}">
                 <header class="flex shrink-0 items-center justify-between gap-4 border-b border-[#E7DFD9] bg-[#F7F3EC] px-4 py-4 sm:px-6">
                     <div class="min-w-0">
                         <h2 id="insured-credential-create-title" class="font-semibold text-[#651F34]">
@@ -15,6 +20,7 @@
                             Folio {{ $titular['file_number'] ?: 'no disponible' }}
                         </p>
                     </div>
+                    @unless ($isPage)
                     <button type="button" wire:click="close" aria-label="Cerrar nueva credencial"
                         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -22,6 +28,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
                         </svg>
                     </button>
+                    @endunless
                 </header>
 
                 <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
@@ -85,10 +92,15 @@
                         </div>
 
                         <footer class="flex flex-col-reverse justify-end gap-2 border-t border-[#E7DFD9] pt-4 sm:flex-row">
+                            @if ($isPage)
+                            <a href="{{ route('socioeconomic-benefits.insureds.credentials.history', $insuredId) }}"
+                                class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-center text-sm font-medium text-[#651F34] transition hover:bg-[#F7F3EC] sm:w-auto">
+                            @else
                             <button type="button" wire:click="close"
                                 class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-center text-sm font-medium text-[#651F34] transition hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 sm:w-auto">
+                            @endif
                                 Cancelar
-                            </button>
+                            @if ($isPage)</a>@else</button>@endif
                             <button type="submit" wire:loading.attr="disabled" wire:target="createCredential"
                                 @disabled($eligibilityIssues || blank($expiresAt))
                                 class="min-h-11 w-full rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
@@ -101,4 +113,22 @@
             </section>
         </div>
     @endif
+    @if ($isPage && $successMessage)
+        <div class="mx-auto mt-6 max-w-3xl rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+            <strong>Nueva credencial.</strong> {{ $successMessage }}
+            <a href="{{ route('socioeconomic-benefits.insureds.credentials.history', $insuredId) }}" class="ml-2 font-semibold underline">Volver al historial</a>
+        </div>
+    @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('insured-credential-created-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-insureds-list');
+                channel.postMessage({ type: 'insured-credential-created-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript
