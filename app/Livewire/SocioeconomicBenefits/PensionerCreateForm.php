@@ -24,6 +24,9 @@ class PensionerCreateForm extends Component
 {
     public bool $isOpen = false;
 
+    #[Locked]
+    public bool $isPage = false;
+
     public ?string $successMessage = null;
 
     public string $successTitle = 'Pensionado registrado';
@@ -48,6 +51,11 @@ class PensionerCreateForm extends Component
     public function mount(): void
     {
         $this->resetCreateForm();
+
+        if (request()->routeIs('socioeconomic-benefits.pensioners.create-page')) {
+            $this->isPage = true;
+            $this->open();
+        }
     }
 
     #[On('open-pensioner-create-modal')]
@@ -213,6 +221,9 @@ class PensionerCreateForm extends Component
         $this->successMessage = $nombre
             ? "El pensionado {$nombre} se registró correctamente."
             : 'El pensionado se registró correctamente.';
+        if ($this->isPage) {
+            $this->dispatch('pensioner-created-cross-tab', message: $this->successMessage);
+        }
         $this->isOpen = false;
         $this->resetCreateForm();
         $this->dispatch('pensioner-created')->to(Pensioners::class);
@@ -748,7 +759,7 @@ class PensionerCreateForm extends Component
                 ->get();
         }
 
-        return view('livewire.socioeconomic-benefits.pensioner-create-form', [
+        $view = view('livewire.socioeconomic-benefits.pensioner-create-form', [
             'sourceResults' => $sourceResults,
             'hasSourceTypeSelected' => $hasSourceTypeSelected,
             'pensionTypes' => $pensionTypes,
@@ -773,5 +784,9 @@ class PensionerCreateForm extends Component
                     ->get()
                 : collect(),
         ]);
+
+        return $this->isPage
+            ? $view->title('Nuevo pensionado | PIGD')->layout('layouts.app')
+            : $view;
     }
 }

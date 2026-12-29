@@ -1,10 +1,25 @@
 <div>
+    @if ($isPage && $successMessage)
+        <div class="mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:px-8">
+            <a href="{{ route('socioeconomic-benefits.pensioners.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a pensionados</a>
+            <div class="mt-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+                <strong>{{ $successTitle }}.</strong> {{ $successMessage }}
+            </div>
+        </div>
+    @endif
     @if ($isOpen)
-        <div wire:click.self="close" wire:keydown.escape.window="close"
+        @if ($isPage)
+            <div class="mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:px-8">
+                <a href="{{ route('socioeconomic-benefits.pensioners.index') }}" class="font-semibold text-[#651F34] hover:underline">← Regresar a pensionados</a>
+                <h1 class="mt-3 text-2xl font-bold text-[#651F34]">Nuevo pensionado</h1>
+                <p class="mt-1 text-sm text-slate-600">Selecciona el origen para buscar un registro elegible y precargar sus datos.</p>
+            </div>
+        @endif
+        <div @unless ($isPage) wire:click.self="close" wire:keydown.escape.window="close" @endunless
             role="dialog" aria-modal="true" aria-labelledby="create-pensioner-modal-title"
-            class="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-5">
+            class="{{ $isPage ? 'mx-auto max-w-5xl px-4 py-4 sm:px-6 lg:px-8' : 'fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-5' }}">
             <section
-                class="mx-auto my-2 flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]">
+                class="mx-auto flex w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#E7DFD9] bg-[#F7F3EC] shadow-2xl {{ $isPage ? '' : 'my-2 max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2.5rem)]' }}">
                 <header
                     class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DFD9] bg-white px-4 py-3 sm:px-7 sm:py-4">
                     <div class="min-w-0">
@@ -15,6 +30,7 @@
                             Selecciona el origen para buscar un registro elegible y precargar sus datos.
                         </p>
                     </div>
+                    @unless ($isPage)
                     <button type="button" wire:click="close" aria-label="Cerrar formulario"
                         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#651F34]">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -22,6 +38,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
                         </svg>
                     </button>
+                    @endunless
                 </header>
 
                 <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -509,10 +526,15 @@
                 </div>
 
                 <footer class="flex shrink-0 flex-col-reverse gap-2 border-t border-[#E7DFD9] bg-white px-4 py-3 sm:flex-row sm:justify-end sm:px-7 sm:py-4">
+                    @if ($isPage)
+                    <a href="{{ route('socioeconomic-benefits.pensioners.index') }}"
+                        class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-center text-sm font-semibold text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                    @else
                     <button type="button" wire:click="close"
                         class="min-h-11 w-full rounded-lg border border-[#E7DFD9] bg-white px-5 py-2.5 text-sm font-semibold text-[#651F34] shadow-sm transition hover:border-[#651F34] hover:bg-[#F7F3EC] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-1 sm:w-auto">
+                    @endif
                         Cerrar
-                    </button>
+                    @if ($isPage)</a>@else</button>@endif
                     <button type="submit" form="pensioner-create-form"
                         wire:loading.attr="disabled" wire:target="savePensioner"
                         class="min-h-11 w-full rounded-lg bg-[#651F34] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4F1728] focus:outline-none focus:ring-2 focus:ring-[#651F34] focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
@@ -524,7 +546,7 @@
         </div>
     @endif
 
-    @if ($successMessage)
+    @if ($successMessage && ! $isPage)
         <div class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
             wire:click.self="dismissSuccessModal"
             x-on:keydown.escape.window="$wire.dismissSuccessModal()"
@@ -558,3 +580,15 @@
         </div>
     @endif
 </div>
+
+@script
+    <script>
+        Livewire.on('pensioner-created-cross-tab', (event) => {
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('pigd-pensioners-list');
+                channel.postMessage({ type: 'pensioner-created-cross-tab', message: event.message });
+                channel.close();
+            }
+        });
+    </script>
+@endscript

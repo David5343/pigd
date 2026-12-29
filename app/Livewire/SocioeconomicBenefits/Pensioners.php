@@ -55,6 +55,7 @@ class Pensioners extends Component
     #[On('pensioner-photo-updated-cross-tab')]
     #[On('pensioner-signature-updated-cross-tab')]
     #[On('pensioner-credential-created-cross-tab')]
+    #[On('pensioner-created-cross-tab')]
     public function refreshAfterCrossTabUpdate(string $message): void
     {
         $this->successMessage = $message;

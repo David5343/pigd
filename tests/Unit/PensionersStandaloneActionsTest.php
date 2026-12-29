@@ -17,6 +17,7 @@ it('renders permission-gated pensioner action links on the original listing rout
 
         $abilities = [
             'socioeconomic-benefits.pensioners.index',
+            'socioeconomic-benefits.pensioners.create',
             'socioeconomic-benefits.pensioners.edit',
             'socioeconomic-benefits.pensioners.photo.capture',
             'socioeconomic-benefits.pensioners.signature.capture',
@@ -42,6 +43,7 @@ it('renders permission-gated pensioner action links on the original listing rout
 
         $this->get(route('socioeconomic-benefits.pensioners.index'))
             ->assertOk()
+            ->assertSee('title="Abrir alta de pensionado en una pestaña nueva"', false)
             ->assertSee('title="Editar pensionado"', false)
             ->assertSee('title="Tomar fotografía"', false)
             ->assertSee('title="Capturar firma"', false)
@@ -65,6 +67,7 @@ it('serves each standalone pensioner action page and the nested credential page'
         $user = User::factory()->create();
         $this->actingAs($user);
         foreach ([
+            'socioeconomic-benefits.pensioners.create',
             'socioeconomic-benefits.pensioners.edit',
             'socioeconomic-benefits.pensioners.photo.capture',
             'socioeconomic-benefits.pensioners.signature.capture',
@@ -97,6 +100,10 @@ it('serves each standalone pensioner action page and the nested credential page'
             ['socioeconomic-benefits.pensioners.expedient', 'Abrir expediente electrónico | PIGD'],
             ['socioeconomic-benefits.pensioners.deactivate-page', 'Dar de baja al pensionado | PIGD'],
         ];
+
+        $this->get(route('socioeconomic-benefits.pensioners.create-page'))
+            ->assertOk()
+            ->assertSee('<title>Nuevo pensionado | PIGD</title>', false);
 
         foreach ($pages as [$routeName, $title]) {
             $this->get(route($routeName, $pensioner->id))

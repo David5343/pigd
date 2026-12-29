@@ -50,6 +50,7 @@ use App\Livewire\SocioeconomicBenefits\PensionerBeneficiaryPhotoCapture;
 use App\Livewire\SocioeconomicBenefits\PensionerCredentialCreateForm;
 use App\Livewire\SocioeconomicBenefits\PensionerCredentialsModal;
 use App\Livewire\SocioeconomicBenefits\PensionerDeactivationForm;
+use App\Livewire\SocioeconomicBenefits\PensionerCreateForm;
 use App\Livewire\SocioeconomicBenefits\PensionerEditForm;
 use App\Livewire\SocioeconomicBenefits\PensionerExpedientModal;
 use App\Livewire\SocioeconomicBenefits\PensionerFamiliesModal;
@@ -185,6 +186,9 @@ Route::get('/socioeconomic_benefits/beneficiaries/{beneficiaryId}/deactivate-pag
 Route::get('/socioeconomic_benefits/pensioners', [PensionerController::class, 'index'])
     ->middleware('permission:socioeconomic-benefits.pensioners.index')
     ->name('socioeconomic-benefits.pensioners.index');
+Route::get('/socioeconomic_benefits/pensioners/create-page', PensionerCreateForm::class)
+    ->middleware('permission:socioeconomic-benefits.pensioners.create')
+    ->name('socioeconomic-benefits.pensioners.create-page');
 Route::get('/socioeconomic_benefits/pensioners/{pensionerId}/edit', PensionerEditForm::class)
     ->middleware('permission:socioeconomic-benefits.pensioners.edit')
     ->name('socioeconomic-benefits.pensioners.edit-page');
