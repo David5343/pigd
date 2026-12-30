@@ -97,7 +97,10 @@ it('serves each standalone insured action page including nested credential creat
                 ->assertSee("<title>{$title}</title>", false);
 
             if ($routeName === 'socioeconomic-benefits.insureds.signature.capture-page') {
-                $response->assertSee('vendor/sigweb/SigWebTablet.js', false);
+                $response->assertSee('vendor/sigweb/SigWebTablet.js', false)
+                    ->assertSee('x-data="signatureCapture"', false)
+                    ->assertSee('wire:ignore', false)
+                    ->assertSee('x-ref="signatureCanvas" width="640" height="220"', false);
             }
         }
 

@@ -115,7 +115,10 @@ it('serves each standalone pensioner action page and the nested credential page'
                 ->assertSee("<title>{$title}</title>", false);
 
             if ($routeName === 'socioeconomic-benefits.pensioners.signature.capture-page') {
-                $response->assertSee('vendor/sigweb/SigWebTablet.js', false);
+                $response->assertSee('vendor/sigweb/SigWebTablet.js', false)
+                    ->assertSee('x-data="signatureCapture"', false)
+                    ->assertSee('wire:ignore', false)
+                    ->assertSee('x-ref="signatureCanvas" width="640" height="220"', false);
             }
         }
     } finally {
