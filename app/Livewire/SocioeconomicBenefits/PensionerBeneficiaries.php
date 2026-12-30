@@ -129,7 +129,33 @@ class PensionerBeneficiaries extends Component
 
     public function render()
     {
-        $terms = preg_split('/\s+/', trim($this->search), -1, PREG_SPLIT_NO_EMPTY);
+        $search = trim($this->search);
+        $searchLength = mb_strlen($search);
+        $normalizedSearch = mb_strtoupper($search);
+        $searchMode = 'name';
+        $searchLabel = 'nombre, parentesco o datos del pensionado';
+
+        if (preg_match('/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/', $normalizedSearch)) {
+            $searchMode = 'curp';
+            $searchLabel = 'CURP';
+        } elseif (preg_match('/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/', $normalizedSearch)) {
+            $searchMode = 'rfc';
+            $searchLabel = 'RFC';
+        } elseif (preg_match('/^(?=.*\d)[A-Z0-9-]+$/', $normalizedSearch)) {
+            $searchMode = 'identifier';
+            $searchLabel = 'folio o identificador';
+        }
+
+        $terms = $searchLength >= 3 && $searchMode === 'name'
+            ? preg_split('/\s+/', $normalizedSearch, -1, PREG_SPLIT_NO_EMPTY)
+            : [];
+        $shouldFilter = $searchLength >= 3;
+        $searchHint = match (true) {
+            $searchLength === 0 => 'Busca por nombre, folio, RFC, CURP, parentesco o datos del pensionado.',
+            $searchLength < 3 => 'Escribe al menos 3 caracteres para iniciar la búsqueda.',
+            default => 'Búsqueda detectada: '.$searchLabel.'.',
+        };
+
         $numberRows = in_array($this->numberRows, [10, 25, 50, 100], true)
             ? $this->numberRows
             : 10;
@@ -138,31 +164,50 @@ class PensionerBeneficiaries extends Component
             ->with(['pensioner' => fn ($query) => $query->whereNull('deleted_at')])
             ->whereNull('deleted_at');
 
-        if ($terms !== []) {
-            $query->where(function ($query) use ($terms) {
+        if ($shouldFilter) {
+            if ($searchMode === 'curp' || $searchMode === 'rfc') {
+                $query->where(function ($q) use ($searchMode, $normalizedSearch) {
+                    $q->where($searchMode, 'like', $normalizedSearch.'%')
+                        ->orWhereHas('pensioner', function ($pensionerQuery) use ($searchMode, $normalizedSearch) {
+                            $pensionerQuery->whereNull('deleted_at')
+                                ->where($searchMode, 'like', $normalizedSearch.'%');
+                        });
+                });
+            } elseif ($searchMode === 'identifier') {
+                $query->where(function ($q) use ($normalizedSearch) {
+                    $q->where('file_number', 'like', $normalizedSearch.'%')
+                        ->orWhere('rfc', 'like', $normalizedSearch.'%')
+                        ->orWhere('curp', 'like', $normalizedSearch.'%')
+                        ->orWhereHas('pensioner', function ($pensionerQuery) use ($normalizedSearch) {
+                            $pensionerQuery->whereNull('deleted_at')
+                                ->where(function ($relatedQuery) use ($normalizedSearch) {
+                                    $relatedQuery->where('noi_number', 'like', $normalizedSearch.'%')
+                                        ->orWhere('file_number', 'like', $normalizedSearch.'%')
+                                        ->orWhere('rfc', 'like', $normalizedSearch.'%')
+                                        ->orWhere('curp', 'like', $normalizedSearch.'%');
+                                });
+                        });
+                });
+            } else {
                 foreach ($terms as $term) {
-                    $term = "%{$term}%";
-
                     $query->where(function ($q) use ($term) {
-                        $q->where('file_number', 'like', $term)
-                            ->orWhere('name', 'like', $term)
-                            ->orWhere('last_name_1', 'like', $term)
-                            ->orWhere('last_name_2', 'like', $term)
-                            ->orWhere('rfc', 'like', $term)
-                            ->orWhere('curp', 'like', $term)
-                            ->orWhere('relationship', 'like', $term)
-                            ->orWhereHas('pensioner', function ($pensionerQuery) use ($term) {
+                        $containsTerm = '%'.$term.'%';
+
+                        $q->where('name', 'like', $containsTerm)
+                            ->orWhere('last_name_1', 'like', $containsTerm)
+                            ->orWhere('last_name_2', 'like', $containsTerm)
+                            ->orWhere('relationship', 'like', $containsTerm)
+                            ->orWhereHas('pensioner', function ($pensionerQuery) use ($containsTerm) {
                                 $pensionerQuery->whereNull('deleted_at')
-                                    ->where(function ($relatedQuery) use ($term) {
-                                        $relatedQuery->where('noi_number', 'like', $term)
-                                            ->orWhere('name', 'like', $term)
-                                            ->orWhere('last_name_1', 'like', $term)
-                                            ->orWhere('last_name_2', 'like', $term);
+                                    ->where(function ($relatedQuery) use ($containsTerm) {
+                                        $relatedQuery->where('name', 'like', $containsTerm)
+                                            ->orWhere('last_name_1', 'like', $containsTerm)
+                                            ->orWhere('last_name_2', 'like', $containsTerm);
                                     });
                             });
                     });
                 }
-            });
+            }
         }
 
         $lista = $query
@@ -179,6 +224,7 @@ class PensionerBeneficiaries extends Component
         return view('livewire.socioeconomic-benefits.pensioner-beneficiaries', [
             'lista' => $lista,
             'managedBeneficiary' => $managedBeneficiary,
+            'searchHint' => $searchHint,
         ]);
     }
 }
