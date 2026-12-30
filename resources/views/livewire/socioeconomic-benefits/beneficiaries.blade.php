@@ -175,17 +175,3 @@
         @endonce
     </section>
 </div>
-
-@script
-    <script>
-        if ('BroadcastChannel' in window) {
-            const channel = new BroadcastChannel('pigd-beneficiaries-list');
-            channel.onmessage = (event) => {
-                const data = event.data || {};
-                if (typeof data.type === 'string' && typeof data.message === 'string') {
-                    $wire.dispatch(data.type, { message: data.message });
-                }
-            };
-        }
-    </script>
-@endscript

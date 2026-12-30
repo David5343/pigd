@@ -122,15 +122,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('beneficiary-credential-created-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-beneficiaries-list');
-                channel.postMessage({ type: 'beneficiary-credential-created-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

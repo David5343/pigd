@@ -254,7 +254,6 @@ class BeneficiaryEditForm extends Component
             $message = 'Los datos del familiar '.$beneficiary->file_number.' se actualizaron correctamente.';
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('beneficiary-updated-cross-tab', message: $message);
             } else {
                 $this->dispatch('beneficiary-updated', message: $message)->to(Beneficiaries::class);
             }

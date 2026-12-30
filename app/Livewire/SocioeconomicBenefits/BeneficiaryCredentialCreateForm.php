@@ -145,7 +145,6 @@ class BeneficiaryCredentialCreateForm extends Component
             )->to(BeneficiaryCredentialsModal::class);
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('beneficiary-credential-created-cross-tab', message: $message);
             }
             $this->close();
         } catch (ValidationException $exception) {

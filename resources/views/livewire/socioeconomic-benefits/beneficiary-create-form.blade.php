@@ -351,17 +351,6 @@
         </section>
 </div>
 
-@script
-    <script>
-        Livewire.on('beneficiary-created-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-beneficiaries-list');
-                channel.postMessage({ type: 'beneficiary-created-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript
                 </div>
             </section>
         </div>

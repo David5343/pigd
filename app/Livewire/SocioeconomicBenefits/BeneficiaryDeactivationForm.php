@@ -160,7 +160,6 @@ class BeneficiaryDeactivationForm extends Component
             $message = $this->deactivateBeneficiary($validated);
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('beneficiary-deactivated-cross-tab', message: $message);
             } else {
                 $this->dispatch('beneficiary-deactivated', message: $message)
                     ->to(Beneficiaries::class);

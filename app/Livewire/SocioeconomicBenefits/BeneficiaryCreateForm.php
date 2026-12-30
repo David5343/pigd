@@ -320,7 +320,6 @@ class BeneficiaryCreateForm extends Component
                 ->to(Beneficiaries::class);
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('beneficiary-created-cross-tab', message: $message);
             }
             $this->close();
         } catch (ValidationException $exception) {

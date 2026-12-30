@@ -37,17 +37,6 @@ class Beneficiaries extends Component
             ->to(BeneficiaryEditForm::class);
     }
 
-    #[On('beneficiary-updated-cross-tab')]
-    #[On('beneficiary-deactivated-cross-tab')]
-    #[On('beneficiary-photo-updated-cross-tab')]
-    #[On('beneficiary-credential-created-cross-tab')]
-    public function refreshAfterCrossTabUpdate(string $message): void
-    {
-        $this->successTitle = 'Familiar actualizado';
-        $this->successMessage = $message;
-        $this->resetPage();
-    }
-
     public function openDeactivation(int $beneficiaryId): void
     {
         abort_unless(auth()->user()?->can('socioeconomic-benefits.beneficiaries.deactivate'), 403);
@@ -82,7 +71,6 @@ class Beneficiaries extends Component
     }
 
     #[On('beneficiary-created')]
-    #[On('beneficiary-created-cross-tab')]
     public function beneficiaryCreated(string $message): void
     {
         $this->successTitle = 'Familiar registrado';

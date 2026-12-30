@@ -401,15 +401,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('beneficiary-photo-updated-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-beneficiaries-list');
-                channel.postMessage({ type: 'beneficiary-photo-updated-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

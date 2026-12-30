@@ -101,9 +101,6 @@ class BeneficiaryPhotoCapture extends Component
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del familiar se guardó correctamente.';
-            if ($this->isPage) {
-                $this->dispatch('beneficiary-photo-updated-cross-tab', message: $this->successMessage);
-            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {

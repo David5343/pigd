@@ -125,15 +125,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('beneficiary-deactivated-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-beneficiaries-list');
-                channel.postMessage({ type: 'beneficiary-deactivated-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript
