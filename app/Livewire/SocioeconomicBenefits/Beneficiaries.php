@@ -124,29 +124,59 @@ class Beneficiaries extends Component
 
     public function render()
     {
-        $terms = preg_split('/\s+/', trim($this->search), -1, PREG_SPLIT_NO_EMPTY);
+        $search = trim((string) $this->search);
+        $searchLength = mb_strlen($search);
+        $normalizedSearch = mb_strtoupper($search);
+        $searchMode = 'name';
+        $searchLabel = 'nombre';
+
+        if (preg_match('/^[A-Z][AEIOUX][A-Z]{2}\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d$/', $normalizedSearch)) {
+            $searchMode = 'curp';
+            $searchLabel = 'CURP';
+        } elseif (preg_match('/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/', $normalizedSearch)) {
+            $searchMode = 'rfc';
+            $searchLabel = 'RFC';
+        } elseif (preg_match('/^(?=.*\d)[A-Z0-9-]+$/', $normalizedSearch)) {
+            $searchMode = 'identifier';
+            $searchLabel = 'folio o identificador';
+        }
+
+        $terms = $searchLength >= 3 && $searchMode === 'name'
+            ? preg_split('/\s+/', $normalizedSearch, -1, PREG_SPLIT_NO_EMPTY)
+            : [];
+        $shouldFilter = $searchLength >= 3;
+        $searchHint = match (true) {
+            $searchLength === 0 => 'Busca por nombre, folio, RFC o CURP.',
+            $searchLength < 3 => 'Escribe al menos 3 caracteres para iniciar la búsqueda.',
+            default => 'Búsqueda detectada: '.$searchLabel.'.',
+        };
+
         $numberRows = in_array((int) $this->numberRows, [10, 25, 50, 100], true)
             ? (int) $this->numberRows
             : 10;
 
         $query = Beneficiary::query();
 
-        if ($terms !== []) {
-            $query->where(function ($query) use ($terms) {
+        if ($shouldFilter) {
+            if ($searchMode === 'curp' || $searchMode === 'rfc') {
+                $query->where($searchMode, 'like', $normalizedSearch.'%');
+            } elseif ($searchMode === 'identifier') {
+                $query->where(function ($q) use ($normalizedSearch) {
+                    $q->where('file_number', 'like', $normalizedSearch.'%')
+                        ->orWhere('rfc', 'like', $normalizedSearch.'%')
+                        ->orWhere('curp', 'like', $normalizedSearch.'%');
+                });
+            } else {
                 foreach ($terms as $term) {
-                    $term = "%{$term}%";
-
                     $query->where(function ($q) use ($term) {
-                        $q->where('file_number', 'like', $term)
-                            ->orWhere('name', 'like', $term)
-                            ->orWhere('last_name_1', 'like', $term)
-                            ->orWhere('last_name_2', 'like', $term)
-                            ->orWhere('rfc', 'like', $term)
-                            ->orWhere('curp', 'like', $term)
-                            ->orWhereRaw("CONCAT(name, ' ', last_name_1, ' ', last_name_2) LIKE ?", [$term]);
+                        $containsTerm = '%'.$term.'%';
+
+                        $q->where('name', 'like', $containsTerm)
+                            ->orWhere('last_name_1', 'like', $containsTerm)
+                            ->orWhere('last_name_2', 'like', $containsTerm);
                     });
                 }
-            });
+            }
         }
 
         $lista = $query
@@ -156,6 +186,7 @@ class Beneficiaries extends Component
 
         return view('livewire.socioeconomic-benefits.beneficiaries', [
             'lista' => $lista,
+            'searchHint' => $searchHint,
         ]);
     }
 }
