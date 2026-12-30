@@ -250,20 +250,3 @@
         </div>
     @endif
 </div>
-
-@if ($isPage)
-    @script
-        <script>
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-pensioner-beneficiary-list');
-
-                $wire.on('pensioner-beneficiary-updated-cross-tab', (event) => {
-                    channel.postMessage({
-                        type: 'beneficiary-updated',
-                        message: event.detail.message,
-                    });
-                });
-            }
-        </script>
-    @endscript
-@endif

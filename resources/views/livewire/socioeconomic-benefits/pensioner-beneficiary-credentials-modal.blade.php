@@ -207,25 +207,3 @@
     <livewire:socioeconomic-benefits.pensioner-beneficiary-credential-create-form />
     @include('socioeconomic_benefits.partials.pensioner-beneficiary-credential-pdf-error-modal')
 </div>
-
-@if ($isPage && $beneficiaryId)
-    @script
-        <script>
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-pensioner-beneficiary-credentials');
-
-                channel.onmessage = (event) => {
-                    const data = event.data || {};
-                    if (data.type !== 'credential-created' || Number(data.beneficiaryId) !== Number(@js($beneficiaryId))) {
-                        return;
-                    }
-
-                    $wire.dispatch('pensioner-beneficiary-credential-created', {
-                        beneficiaryId: data.beneficiaryId,
-                        message: data.message,
-                    });
-                };
-            }
-        </script>
-    @endscript
-@endif

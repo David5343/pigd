@@ -34,7 +34,6 @@ class PensionerBeneficiaries extends Component
     }
 
     #[On('pensioner-beneficiary-created')]
-    #[On('pensioner-beneficiary-created-cross-tab')]
     public function beneficiaryCreated(string $message): void
     {
         $this->successTitle = 'Familiar de pensionado registrado';

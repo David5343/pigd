@@ -122,21 +122,3 @@
         </div>
     @endif
 </div>
-
-@if ($isPage)
-    @script
-        <script>
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-pensioner-beneficiary-credentials');
-
-                $wire.on('pensioner-beneficiary-credential-created-cross-tab', (event) => {
-                    channel.postMessage({
-                        type: 'credential-created',
-                        beneficiaryId: event.detail.beneficiaryId,
-                        message: event.detail.message,
-                    });
-                });
-            }
-        </script>
-    @endscript
-@endif

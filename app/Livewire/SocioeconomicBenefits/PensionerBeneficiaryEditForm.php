@@ -277,7 +277,6 @@ class PensionerBeneficiaryEditForm extends Component
 
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('pensioner-beneficiary-updated-cross-tab', message: $message);
             } else {
                 $this->dispatch('pensioner-beneficiary-updated', message: $message)
                     ->to(PensionerBeneficiaries::class);

@@ -205,25 +205,3 @@
         @endif
     </section>
 </div>
-
-@script
-    <script>
-        if ('BroadcastChannel' in window) {
-            const channel = new BroadcastChannel('pigd-pensioner-beneficiary-list');
-
-            channel.onmessage = (event) => {
-                const data = event.data || {};
-                if (!['beneficiary-updated', 'pensioner-beneficiary-created-cross-tab'].includes(data.type)
-                    || typeof data.message !== 'string') {
-                    return;
-                }
-
-                $wire.dispatch(data.type === 'pensioner-beneficiary-created-cross-tab'
-                    ? 'pensioner-beneficiary-created-cross-tab'
-                    : 'pensioner-beneficiary-updated', {
-                    message: data.message,
-                });
-            };
-        }
-    </script>
-@endscript

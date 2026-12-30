@@ -294,7 +294,6 @@ class PensionerBeneficiaryCreateForm extends Component
                 ->to(PensionerBeneficiaries::class);
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('pensioner-beneficiary-created-cross-tab', message: $message);
             }
             $this->close();
         } catch (ValidationException $exception) {

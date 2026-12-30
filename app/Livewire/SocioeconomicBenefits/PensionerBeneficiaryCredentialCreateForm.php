@@ -137,11 +137,6 @@ class PensionerBeneficiaryCredentialCreateForm extends Component
                 $this->successMessage = $message;
                 $this->expiresAt = '';
                 $this->loadBeneficiaryState();
-                $this->dispatch(
-                    'pensioner-beneficiary-credential-created-cross-tab',
-                    beneficiaryId: $beneficiaryId,
-                    message: $message
-                );
             } else {
                 $this->dispatch(
                     'pensioner-beneficiary-credential-created',
