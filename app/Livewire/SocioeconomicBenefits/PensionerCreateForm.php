@@ -221,12 +221,11 @@ class PensionerCreateForm extends Component
         $this->successMessage = $nombre
             ? "El pensionado {$nombre} se registró correctamente."
             : 'El pensionado se registró correctamente.';
-        if ($this->isPage) {
-            $this->dispatch('pensioner-created-cross-tab', message: $this->successMessage);
-        }
         $this->isOpen = false;
         $this->resetCreateForm();
-        $this->dispatch('pensioner-created')->to(Pensioners::class);
+        if (! $this->isPage) {
+            $this->dispatch('pensioner-created')->to(Pensioners::class);
+        }
     }
 
     public function dismissSuccessModal(): void

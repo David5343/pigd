@@ -117,9 +117,6 @@ class PensionerSignatureCapture extends Component
             $this->signatureImage = null;
             $this->hasLegacySignature = false;
             $this->successMessage = 'La firma del pensionado se guardó correctamente.';
-            if ($this->isPage) {
-                $this->dispatch('pensioner-signature-updated-cross-tab', message: $this->successMessage);
-            }
             $this->captureError = null;
         } catch (ValidationException $exception) {
             throw $exception;

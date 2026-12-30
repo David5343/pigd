@@ -109,9 +109,6 @@ class PensionerPhotoCapture extends Component
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del pensionado se guardó correctamente.';
-            if ($this->isPage) {
-                $this->dispatch('pensioner-photo-updated-cross-tab', message: $this->successMessage);
-            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {

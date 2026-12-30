@@ -150,9 +150,7 @@ class PensionerEditForm extends Component
         $this->successTitle = 'Pensionado actualizado';
         $this->isOpen = false;
         $this->resetForm();
-        if ($this->isPage) {
-            $this->dispatch('pensioner-updated-cross-tab', message: $this->successMessage);
-        } else {
+        if (! $this->isPage) {
             $this->dispatch('pensioner-updated')->to(Pensioners::class);
         }
     }

@@ -145,7 +145,6 @@ class PensionerCredentialCreateForm extends Component
             )->to(PensionerCredentialsModal::class);
             if ($this->isPage) {
                 $this->successMessage = 'La credencial se registró correctamente.';
-                $this->dispatch('pensioner-credential-created-cross-tab', message: $this->successMessage);
             }
             $this->close();
         } catch (ValidationException $exception) {

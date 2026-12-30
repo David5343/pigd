@@ -475,15 +475,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('pensioner-signature-updated-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-pensioners-list');
-                channel.postMessage({ type: 'pensioner-signature-updated-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

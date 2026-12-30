@@ -50,18 +50,6 @@ class Pensioners extends Component
         $this->resetPage();
     }
 
-    #[On('pensioner-updated-cross-tab')]
-    #[On('pensioner-deactivated-cross-tab')]
-    #[On('pensioner-photo-updated-cross-tab')]
-    #[On('pensioner-signature-updated-cross-tab')]
-    #[On('pensioner-credential-created-cross-tab')]
-    #[On('pensioner-created-cross-tab')]
-    public function refreshAfterCrossTabUpdate(string $message): void
-    {
-        $this->successMessage = $message;
-        $this->resetPage();
-    }
-
     public function dismissSuccessMessage(): void
     {
         $this->successMessage = null;

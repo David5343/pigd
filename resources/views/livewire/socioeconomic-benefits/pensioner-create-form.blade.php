@@ -580,15 +580,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('pensioner-created-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-pensioners-list');
-                channel.postMessage({ type: 'pensioner-created-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

@@ -147,7 +147,6 @@ class PensionerDeactivationForm extends Component
             $message = $this->successMessage($result);
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('pensioner-deactivated-cross-tab', message: $message);
             } else {
                 $this->dispatch('pensioner-deactivated', message: $message)
                     ->to(Pensioners::class);

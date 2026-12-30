@@ -43,6 +43,8 @@ it('renders permission-gated pensioner action links on the original listing rout
 
         $this->get(route('socioeconomic-benefits.pensioners.index'))
             ->assertOk()
+            ->assertDontSee('pigd-pensioners-list', false)
+            ->assertDontSee('pensioner-signature-updated-cross-tab', false)
             ->assertSee('title="Abrir alta de pensionado en una pestaña nueva"', false)
             ->assertSee('title="Editar pensionado"', false)
             ->assertSee('title="Tomar fotografía"', false)
@@ -103,11 +105,13 @@ it('serves each standalone pensioner action page and the nested credential page'
 
         $this->get(route('socioeconomic-benefits.pensioners.create-page'))
             ->assertOk()
+            ->assertDontSee('pigd-pensioners-list', false)
             ->assertSee('<title>Nuevo pensionado | PIGD</title>', false);
 
         foreach ($pages as [$routeName, $title]) {
             $response = $this->get(route($routeName, $pensioner->id))
                 ->assertOk()
+                ->assertDontSee('pigd-pensioners-list', false)
                 ->assertSee("<title>{$title}</title>", false);
 
             if ($routeName === 'socioeconomic-benefits.pensioners.signature.capture-page') {
