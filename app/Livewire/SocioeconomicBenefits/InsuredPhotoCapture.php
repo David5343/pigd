@@ -103,9 +103,6 @@ class InsuredPhotoCapture extends Component
 
             $this->photo = null;
             $this->successMessage = 'La fotografía del titular se guardó correctamente.';
-            if ($this->isPage) {
-                $this->dispatch('insured-photo-updated-cross-tab', message: $this->successMessage);
-            }
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {

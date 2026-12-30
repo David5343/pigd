@@ -433,15 +433,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('insured-photo-updated-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-insureds-list');
-                channel.postMessage({ type: 'insured-photo-updated-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

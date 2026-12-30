@@ -473,15 +473,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('insured-updated-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-insureds-list');
-                channel.postMessage({ type: 'insured-updated-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

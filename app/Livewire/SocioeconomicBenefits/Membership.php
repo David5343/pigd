@@ -124,18 +124,6 @@ class Membership extends Component
         $this->resetPage();
     }
 
-    #[\Livewire\Attributes\On('insured-updated-cross-tab')]
-    #[\Livewire\Attributes\On('insured-deactivated-cross-tab')]
-    #[\Livewire\Attributes\On('insured-photo-updated-cross-tab')]
-    #[\Livewire\Attributes\On('insured-signature-updated-cross-tab')]
-    #[\Livewire\Attributes\On('insured-credential-created-cross-tab')]
-    public function refreshAfterCrossTabUpdate(string $message): void
-    {
-        $this->successMessage = $message;
-        $this->successRows = [];
-        $this->resetPage();
-    }
-
     public function dismissSuccessModal(): void
     {
         $this->successMessage = null;

@@ -118,7 +118,6 @@ class DeactivationForm extends Component
             if ($this->isPage) {
                 $this->successMessage = $result['message'];
                 $this->successRows = $result['records'];
-                $this->dispatch('insured-deactivated-cross-tab', message: $result['message']);
             } else {
                 $this->dispatch(
                     'insured-deactivated',

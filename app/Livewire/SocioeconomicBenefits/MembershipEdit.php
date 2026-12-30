@@ -200,7 +200,6 @@ class MembershipEdit extends MembershipCreate
             $message = 'El titular con folio '.$titular->file_number.' se actualizó correctamente.';
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('insured-updated-cross-tab', message: $message);
             } else {
                 $this->dispatch('insured-updated', message: $message);
             }

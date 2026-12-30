@@ -143,7 +143,6 @@ class InsuredCredentialCreateForm extends Component
             );
             if ($this->isPage) {
                 $this->successMessage = $message;
-                $this->dispatch('insured-credential-created-cross-tab', message: $message);
             }
             $this->close();
         } catch (ValidationException $exception) {
