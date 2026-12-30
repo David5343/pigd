@@ -26,9 +26,9 @@
             </div>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label for="pensioner-search" class="sr-only">Buscar pensionados</label>
-                <input wire:model.live="search" id="pensioner-search" type="search"
+                <input wire:model.live.debounce.400ms="search" id="pensioner-search" type="search"
                     class="block w-full min-w-0 flex-1 rounded-lg border border-[#D9CBC5] bg-white px-3 py-2.5 text-base text-slate-800 outline-none focus:border-[#651F34] focus:ring-2 focus:ring-[#651F34]/20 sm:max-w-2xl"
-                    placeholder="Escribe un criterio de búsqueda"
+                    placeholder="Nombre, pensión, folio, RFC o CURP"
                     aria-label="Buscar pensionados por número de pensión, nombre, RFC, CURP o tipo de pensión">
                 <div class="flex shrink-0 items-center gap-2 text-sm text-slate-700 sm:ml-auto">
                     <label for="pensioner-rows" class="font-medium">Mostrar</label>
@@ -40,6 +40,7 @@
                     <span>por página</span>
                 </div>
             </div>
+            <p class="mt-2 text-xs text-slate-600" aria-live="polite">{{ $searchHint }}</p>
             <div wire:loading.delay class="mt-3 text-sm text-slate-500" role="status">Actualizando búsqueda…</div>
         </div>
 
