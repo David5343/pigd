@@ -106,9 +106,13 @@ it('serves each standalone pensioner action page and the nested credential page'
             ->assertSee('<title>Nuevo pensionado | PIGD</title>', false);
 
         foreach ($pages as [$routeName, $title]) {
-            $this->get(route($routeName, $pensioner->id))
+            $response = $this->get(route($routeName, $pensioner->id))
                 ->assertOk()
                 ->assertSee("<title>{$title}</title>", false);
+
+            if ($routeName === 'socioeconomic-benefits.pensioners.signature.capture-page') {
+                $response->assertSee('vendor/sigweb/SigWebTablet.js', false);
+            }
         }
     } finally {
         DB::rollBack();

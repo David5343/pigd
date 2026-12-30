@@ -92,9 +92,13 @@ it('serves each standalone insured action page including nested credential creat
         ];
 
         foreach ($pages as [$routeName, $title]) {
-            $this->get(route($routeName, $insured->id))
+            $response = $this->get(route($routeName, $insured->id))
                 ->assertOk()
                 ->assertSee("<title>{$title}</title>", false);
+
+            if ($routeName === 'socioeconomic-benefits.insureds.signature.capture-page') {
+                $response->assertSee('vendor/sigweb/SigWebTablet.js', false);
+            }
         }
 
         $this->get(route('socioeconomic-benefits.insureds.create-page'))
