@@ -449,15 +449,3 @@
         </div>
     @endif
 </div>
-
-@script
-    <script>
-        Livewire.on('insured-created-cross-tab', (event) => {
-            if ('BroadcastChannel' in window) {
-                const channel = new BroadcastChannel('pigd-insureds-list');
-                channel.postMessage({ type: 'insured-created-cross-tab', message: event.message });
-                channel.close();
-            }
-        });
-    </script>
-@endscript

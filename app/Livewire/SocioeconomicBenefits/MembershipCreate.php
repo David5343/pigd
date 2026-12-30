@@ -265,7 +265,6 @@ class MembershipCreate extends Component
             );
             if ($isStandalonePage) {
                 $this->successMessage = $createdMessage;
-                $this->dispatch('insured-created-cross-tab', message: $this->successMessage);
             }
         } catch (ValidationException $e) {
             DB::rollBack();
