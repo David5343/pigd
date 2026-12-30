@@ -248,7 +248,7 @@
                                 this.stopCapture();
                                 this.tabletConnected = false;
                                 this.tabletCommunicationEnabled = false;
-                                this.captureError = 'No se pudo comunicar con SigWeb. Revisa HTTPS, el permiso de red local y que el servicio esté activo.';
+                                this.captureError = 'La solicitud no pudo conectarse con el servicio SigWeb local. Verifica que esté activo y que el navegador tenga permiso de red local.';
                             }
                         },
                         stopCapture() {
